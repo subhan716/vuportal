@@ -1,235 +1,118 @@
-<header class="fixed top-0 left-0 right-0 z-[9999]">
-    {{-- Top University Utility Bar --}}
-    <div class="bg-[#0a192f] text-slate-300 text-xs py-1.5 px-4 hidden md:block border-b border-slate-800">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-5">
-                <span><i class="fa fa-university text-[#38bdf8] mr-1.5"></i>Campus Code: <strong class="text-white">PSKT01</strong></span>
-                <span><i class="fa fa-phone text-[#38bdf8] mr-1.5"></i>+92 52 4598908 - 10</span>
-                <a href="mailto:info@cci.edu.pk" class="hover:text-white transition"><i class="fa fa-envelope text-[#38bdf8] mr-1.5"></i>info@cci.edu.pk</a>
+<header class="site-header fixed inset-x-0 top-0 z-[9999]" data-solid="{{ request()->routeIs('home') ? 'false' : 'true' }}" data-condensed="false">
+    {{-- Utility bar --}}
+    <div class="utility-bar on-ink hidden h-[31px] text-[13px] md:block">
+        <div class="shell flex h-full items-center justify-between">
+            <div class="flex items-center gap-7">
+                <a href="tel:{{ $contact['campuses'][0]['tel'] }}" class="whitespace-nowrap transition-colors hover:text-white">{{ $contact['campuses'][0]['phone'] }}</a>
+                <a href="mailto:{{ $contact['email'] }}" class="transition-colors hover:text-white">{{ $contact['email'] }}</a>
             </div>
-            <div class="flex items-center gap-4">
-                <a href="{{ route('contact') }}" class="text-sky-300 hover:text-white font-semibold transition">
-                    Contact Us
-                </a>
+            <div class="flex items-center gap-7">
+                <span>Campus code PSKT01</span>
+                <a href="https://vulms.vu.edu.pk" target="_blank" rel="noopener" class="transition-colors hover:text-white">Student login (VULMS)</a>
             </div>
         </div>
     </div>
 
-    {{-- Main Glassmorphic Navbar --}}
-    <div class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4">
-            {{-- Brand --}}
-            <a href="{{ route('home') }}" class="flex items-center gap-3 shrink-0 group">
-                <img src="{{ asset('images/cci-logo.jpg') }}" alt="CCI Logo" class="h-11 w-11 rounded-lg object-cover border border-slate-200 shadow-sm">
-                <div class="leading-tight">
-                    <span class="block text-base sm:text-lg font-extrabold text-[#0a192f] tracking-tight group-hover:text-[#0066cc] transition">CCI • VU Sialkot</span>
-                    <span class="block text-[11px] font-medium text-slate-500">Computer Connection Institute</span>
-                </div>
-            </a>
+    <div class="shell flex h-[72px] items-center justify-between gap-4">
+        {{-- Brand --}}
+        <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3">
+            <img src="{{ asset('images/cci-logo.jpg') }}" alt="" width="44" height="44" class="h-11 w-11 rounded-full">
+            <span class="leading-tight">
+                <span class="block font-display text-[1.0625rem] font-semibold tracking-[-0.02em]">Computer Connection</span>
+                <span class="block text-[13px] opacity-80">Virtual University, Sialkot</span>
+            </span>
+        </a>
 
-            {{-- Desktop Navigation --}}
-            <nav class="hidden lg:flex items-center gap-1 text-[13px] font-semibold text-slate-700">
-                <a href="{{ route('home') }}"
-                   class="px-3.5 py-2 rounded-lg transition {{ request()->routeIs('home') ? 'text-[#0066cc] bg-blue-50/80' : 'hover:text-[#0066cc] hover:bg-slate-50' }}">
-                    Home
-                </a>
-
-                {{-- Campus Life Dropdown --}}
-                <div class="relative group">
-                    <button type="button" class="px-3.5 py-2 rounded-lg flex items-center gap-1.5 hover:text-[#0066cc] hover:bg-slate-50 transition cursor-pointer {{ request()->routeIs('campus.*') ? 'text-[#0066cc] bg-blue-50/80' : '' }}">
-                        <span>Campus Life</span>
-                        <i class="fa fa-chevron-down text-[10px] opacity-70"></i>
-                    </button>
-                    <div class="invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute left-0 top-full pt-2 w-60 z-50">
-                        <div class="bg-white rounded-xl shadow-xl border border-slate-100 py-2">
-                            {{-- Virtual Tours Sub-menu --}}
-                            <div class="relative group/sub">
-                                <a href="#" onclick="return false;" class="flex items-center justify-between px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">
-                                    <span>Virtual Tours</span>
-                                    <i class="fa fa-chevron-right text-[9px] opacity-60"></i>
-                                </a>
-                                <div class="invisible opacity-0 translate-x-1 group-hover/sub:visible group-hover/sub:opacity-100 group-hover/sub:translate-x-0 transition-all duration-150 absolute left-full top-0 pl-1 w-52">
-                                    <div class="bg-white rounded-xl shadow-xl border border-slate-100 py-2">
-                                        <a href="{{ route('campus.tour', 'railway-road') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Railway Road Campus</a>
-                                        <a href="{{ route('campus.tour', 'shahabpura') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Shahab Pura Campus</a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <a href="{{ route('campus.faculty') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Campus Faculty</a>
-
-                            {{-- Event Gallery Sub-menu --}}
-                            <div class="relative group/sub">
-                                <a href="#" onclick="return false;" class="flex items-center justify-between px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">
-                                    <span>Event Gallery</span>
-                                    <i class="fa fa-chevron-right text-[9px] opacity-60"></i>
-                                </a>
-                                <div class="invisible opacity-0 translate-x-1 group-hover/sub:visible group-hover/sub:opacity-100 group-hover/sub:translate-x-0 transition-all duration-150 absolute left-full top-0 pl-1 w-52">
-                                    <div class="bg-white rounded-xl shadow-xl border border-slate-100 py-2">
-                                        <a href="{{ route('campus.event', 'sports-gala-1') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Sport Gala</a>
-                                        <a href="{{ route('campus.event', 'itcd-inter-city-49') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">ITCD</a>
-                                        <a href="{{ route('campus.event', '1st-convocation-48') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Convocation</a>
-                                        <a href="{{ route('campus.event', 'independence-day-50') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Independence Day</a>
-                                        <a href="{{ route('campus.event', 'teacher-training-46') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Teacher Workshop</a>
-                                        <a href="{{ route('campus.event', 'programming-competition-47') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Program Competition</a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <a href="{{ route('campus.facilities') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Campus Facilities</a>
-                            <a href="{{ route('campus.gold-medalists') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Gold Medalist</a>
-                            <a href="{{ route('campus.position-holders') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Position Holder</a>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Academic Program Dropdown --}}
-                <div class="relative group">
-                    <button type="button" class="px-3.5 py-2 rounded-lg flex items-center gap-1.5 hover:text-[#0066cc] hover:bg-slate-50 transition cursor-pointer {{ request()->routeIs('programs.*') ? 'text-[#0066cc] bg-blue-50/80' : '' }}">
-                        <span>Academic Program</span>
-                        <i class="fa fa-chevron-down text-[10px] opacity-70"></i>
-                    </button>
-                    <div class="invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute left-0 top-full pt-2 w-56 z-50">
-                        <div class="bg-white rounded-xl shadow-xl border border-slate-100 py-2">
-                            {{-- VU Programs Sub-menu --}}
-                            <div class="relative group/sub">
-                                <a href="#" onclick="return false;" class="flex items-center justify-between px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">
-                                    <span>VU Programs</span>
-                                    <i class="fa fa-chevron-right text-[9px] opacity-60"></i>
-                                </a>
-                                <div class="invisible opacity-0 translate-x-1 group-hover/sub:visible group-hover/sub:opacity-100 group-hover/sub:translate-x-0 transition-all duration-150 absolute left-full top-0 pl-1 w-60">
-                                    <div class="bg-white rounded-xl shadow-xl border border-slate-100 py-2">
-                                        <a href="http://www.vu.edu.pk/pages/FacultyofArts.aspx" target="_blank" rel="noopener" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Faculty of Arts</a>
-                                        <a href="http://www.vu.edu.pk/pages/FacultyofCS_IT.aspx" target="_blank" rel="noopener" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Faculty of CS &amp; IT</a>
-                                        <a href="http://www.vu.edu.pk/pages/FacultyofEducation.aspx" target="_blank" rel="noopener" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Faculty of Education</a>
-                                        <a href="http://www.vu.edu.pk/pages/FacultyofManagement.aspx" target="_blank" rel="noopener" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Faculty of Management</a>
-                                        <a href="http://www.vu.edu.pk/pages/FacultyofScience_Technology.aspx" target="_blank" rel="noopener" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Faculty of Science &amp; Technology</a>
-                                        <a href="http://www.vu.edu.pk/pages/CertificateCourses" target="_blank" rel="noopener" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Certificate Courses</a>
-                                        <a href="http://www.vu.edu.pk/pages/ZeroSemester.aspx" target="_blank" rel="noopener" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Zero Semester</a>
-                                        <a href="http://www.vu.edu.pk/pages/AdditionalSpecialization.aspx" target="_blank" rel="noopener" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Specialization Certificate</a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {{-- CCI Programs Sub-menu --}}
-                            <div class="relative group/sub">
-                                <a href="#" onclick="return false;" class="flex items-center justify-between px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">
-                                    <span>CCI Programs</span>
-                                    <i class="fa fa-chevron-right text-[9px] opacity-60"></i>
-                                </a>
-                                <div class="invisible opacity-0 translate-x-1 group-hover/sub:visible group-hover/sub:opacity-100 group-hover/sub:translate-x-0 transition-all duration-150 absolute left-full top-0 pl-1 w-60">
-                                    <div class="bg-white rounded-xl shadow-xl border border-slate-100 py-2">
-                                        <a href="{{ route('programs.show', 'it-office') }}" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">IT Office</a>
-                                        <a href="{{ route('programs.show', 'web-designing') }}" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Web Page Designing</a>
-                                        <a href="{{ route('programs.show', 'graphic-design') }}" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Graphic Designing</a>
-                                        <a href="{{ route('programs.show', 'advance-hardware') }}" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Advance Hardware</a>
-                                        <a href="{{ route('programs.show', 'networking-plus') }}" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Networking Plus</a>
-                                        <a href="{{ route('programs.show', 'ccna') }}" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">CCNA</a>
-                                        <a href="{{ route('programs.show', 'peachtree') }}" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">PeachTree</a>
-                                        <a href="{{ route('programs.show', 'import-export') }}" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Import &amp; Export Management</a>
-                                        <a href="{{ route('programs.show', 'ielts') }}" class="block px-4 py-1.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">IELTS</a>
-                                    </div>
+        {{-- Desktop navigation --}}
+        <nav aria-label="Main" class="hidden xl:block">
+            <ul class="flex items-center">
+                @foreach ($navigation as $group)
+                    <li data-menu>
+                        <button type="button" data-menu-button aria-expanded="false" aria-controls="menu-{{ $group['id'] }}" data-active="{{ $group['active'] ? 'true' : 'false' }}"
+                                class="nav-link flex min-h-12 cursor-pointer items-center gap-2 px-3.5 text-[15px] font-medium">
+                            {{ $group['label'] }}
+                            <svg class="chevron h-2.5 w-2.5 opacity-70" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 3l4 4 4-4"/></svg>
+                        </button>
+                        <div id="menu-{{ $group['id'] }}" data-open="false" class="menu-panel absolute inset-x-0 top-full border-b border-rule bg-white text-ink">
+                            <div class="shell grid grid-cols-12 gap-10 pt-10 pb-14">
+                                <p class="menu-item col-span-4 font-display text-[2.5rem] leading-none font-medium tracking-[-0.035em]">{{ $group['label'] }}</p>
+                                <div class="col-span-8 grid grid-cols-2 gap-10">
+                                    @foreach ($group['columns'] as $column)
+                                        <div @class(['menu-item', 'col-span-2' => count($group['columns']) === 1]) style="--i: {{ $loop->iteration }}">
+                                            @if ($column['heading'])
+                                                <p class="mb-3 text-[15px] text-prose">{{ $column['heading'] }}</p>
+                                            @endif
+                                            <ul @class(['border-t border-rule', 'grid grid-cols-2 gap-x-10' => count($group['columns']) === 1])>
+                                                @foreach ($column['links'] as $link)
+                                                    <li class="border-b border-rule">
+                                                        <a href="{{ $link['url'] }}" class="flex min-h-11 items-center justify-between gap-4 text-base font-medium transition-colors hover:text-vu">{{ $link['label'] }} <x-arrow class="opacity-40" /></a>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endforeach
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
+                    </li>
+                @endforeach
+            </ul>
+        </nav>
 
-                {{-- About Dropdown --}}
-                <div class="relative group">
-                    <button type="button" class="px-3.5 py-2 rounded-lg flex items-center gap-1.5 hover:text-[#0066cc] hover:bg-slate-50 transition cursor-pointer {{ request()->routeIs('about.*') ? 'text-[#0066cc] bg-blue-50/80' : '' }}">
-                        <span>About</span>
-                        <i class="fa fa-chevron-down text-[10px] opacity-70"></i>
-                    </button>
-                    <div class="invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute left-0 top-full pt-2 w-52 z-50">
-                        <div class="bg-white rounded-xl shadow-xl border border-slate-100 py-2">
-                            <a href="{{ route('about.page', 'welcome') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Welcome Message</a>
-                            <a href="{{ route('about.page', 'ceo-message') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">CEO Message</a>
-                            <a href="{{ route('about.page', 'affiliations') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">Affiliations</a>
-                            <a href="{{ route('about.page', 'harassment-policy') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#0066cc]">HEC Harassment Policy</a>
-                        </div>
-                    </div>
-                </div>
-
-                <a href="{{ route('contact') }}"
-                   class="px-3.5 py-2 rounded-lg transition {{ request()->routeIs('contact') ? 'text-[#0066cc] bg-blue-50/80' : 'hover:text-[#0066cc] hover:bg-slate-50' }}">
-                    Contact
-                </a>
-            </nav>
-
-            {{-- Right Actions: Sleek Inline Search Bar + Apply CTA --}}
-            <div class="flex items-center gap-3">
-                <form action="{{ route('search') }}" method="GET"
-                      class="hidden sm:flex items-center bg-slate-100/90 hover:bg-slate-100 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0066cc]/30 focus-within:border-[#0066cc] border border-slate-200 rounded-full px-3.5 py-1.5 transition-all duration-200 w-48 lg:w-56 focus-within:w-64">
-                    <i class="fa fa-search text-slate-400 text-xs mr-2"></i>
-                    <input type="text" name="query" value="{{ request('query') }}"
-                           placeholder="Search campus, events..."
-                           class="w-full bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none">
-                </form>
-
-                {{-- Mobile / Tablet Hamburger --}}
-                <button type="button" id="mobile-menu-toggle" aria-label="Toggle Menu"
-                        class="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-                    <i class="fa fa-bars text-xl"></i>
-                </button>
-            </div>
-        </div>
-
-        {{-- Mobile / Tablet Drawer --}}
-        <div id="mobile-menu-drawer" class="hidden lg:hidden bg-white border-t border-slate-200 max-h-[80vh] overflow-y-auto px-4 py-4 space-y-3 shadow-lg">
-            <form action="{{ route('search') }}" method="GET" class="flex items-center bg-slate-100 border border-slate-200 rounded-full px-3.5 py-2">
-                <i class="fa fa-search text-slate-400 text-xs mr-2"></i>
-                <input type="text" name="query" value="{{ request('query') }}" placeholder="Search campus, events..."
-                       class="w-full bg-transparent text-xs text-slate-800 focus:outline-none">
+        <div class="flex items-center gap-1 sm:gap-3">
+            <form action="{{ route('search') }}" method="GET" role="search" class="hidden items-center border-b border-current/40 transition-colors focus-within:border-current lg:flex">
+                <label for="header-search" class="sr-only">Search the site</label>
+                <input id="header-search" type="search" name="query" value="{{ request('query') }}" placeholder="Search"
+                       class="h-10 w-28 bg-transparent px-1 text-[15px] text-current outline-none placeholder:text-current placeholder:opacity-80">
+                <button type="submit" aria-label="Search" class="h-10 w-9 cursor-pointer transition-opacity hover:opacity-70"><i class="fa fa-search" aria-hidden="true"></i></button>
             </form>
 
-            <nav class="space-y-1 text-sm font-semibold text-slate-700">
-                <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 hover:text-[#0066cc]">Home</a>
+            <a href="{{ route('contact') }}" class="btn hidden min-h-11 border border-current px-5 whitespace-nowrap hover:border-gold hover:bg-gold hover:text-ink sm:inline-flex">Contact us</a>
 
-                <details class="group">
-                    <summary class="px-3 py-2 rounded-lg hover:bg-blue-50 cursor-pointer flex items-center justify-between list-none">
-                        <span>Campus Life</span>
-                        <i class="fa fa-chevron-down text-xs opacity-60"></i>
-                    </summary>
-                    <div class="pl-5 space-y-1 py-1 text-xs font-medium text-slate-600">
-                        <a href="{{ route('campus.tour', 'railway-road') }}" class="block py-1.5 hover:text-[#0066cc]">Railway Road Campus Tour</a>
-                        <a href="{{ route('campus.tour', 'shahabpura') }}" class="block py-1.5 hover:text-[#0066cc]">Shahabpura Campus Tour</a>
-                        <a href="{{ route('campus.faculty') }}" class="block py-1.5 hover:text-[#0066cc]">Campus Faculty</a>
-                        <a href="{{ route('campus.facilities') }}" class="block py-1.5 hover:text-[#0066cc]">Campus Facilities</a>
-                        <a href="{{ route('campus.gold-medalists') }}" class="block py-1.5 hover:text-[#0066cc]">Gold Medalists</a>
-                        <a href="{{ route('campus.position-holders') }}" class="block py-1.5 hover:text-[#0066cc]">Position Holders</a>
+            {{-- Mobile and tablet menu --}}
+            <div data-menu class="xl:hidden">
+                <button type="button" data-menu-button aria-expanded="false" aria-controls="mobile-menu" class="burger relative flex h-11 w-11 cursor-pointer items-center justify-center">
+                    <span aria-hidden="true"></span><b class="sr-only">Menu</b><span aria-hidden="true"></span>
+                </button>
+                <div id="mobile-menu" data-open="false" class="menu-panel on-ink absolute inset-x-0 top-full h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain bg-ink text-white">
+                    <div class="shell flex min-h-full flex-col py-6">
+                        <form action="{{ route('search') }}" method="GET" role="search" class="menu-item mb-2 flex border-b border-white/40 focus-within:border-white lg:hidden">
+                            <label for="mobile-search" class="sr-only">Search the site</label>
+                            <input id="mobile-search" type="search" name="query" value="{{ request('query') }}" placeholder="Search"
+                                   class="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-mist">
+                            <button type="submit" aria-label="Search" class="h-12 w-11 cursor-pointer"><i class="fa fa-search" aria-hidden="true"></i></button>
+                        </form>
+                        <nav aria-label="Mobile">
+                            @foreach ($navigation as $group)
+                                <details class="menu-item group border-b border-white/15" name="mobile-navigation" style="--i: {{ $loop->iteration }}">
+                                    <summary class="flex min-h-[4.25rem] cursor-pointer list-none items-center justify-between font-display text-[1.75rem] font-medium tracking-[-0.03em]">
+                                        {{ $group['label'] }}
+                                        <svg class="h-4 w-4 transition-transform duration-300 group-open:rotate-180" viewBox="0 0 10 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 3l4 4 4-4"/></svg>
+                                    </summary>
+                                    <div class="grid gap-x-10 pb-6 sm:grid-cols-2">
+                                        @foreach ($group['columns'] as $column)
+                                            <div>
+                                                @if ($column['heading'])
+                                                    <p class="pt-2 pb-1 text-[15px] text-gold">{{ $column['heading'] }}</p>
+                                                @endif
+                                                <ul>
+                                                    @foreach ($column['links'] as $link)
+                                                        <li><a href="{{ $link['url'] }}" class="flex min-h-11 items-center text-base text-slate-200 hover:text-white">{{ $link['label'] }}</a></li>
+                                                    @endforeach
+                                                </ul>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </details>
+                            @endforeach
+                        </nav>
+                        <div class="menu-item mt-auto flex flex-wrap gap-3 pt-8" style="--i: 5">
+                            <a href="{{ route('contact') }}" class="btn flex-1 bg-white text-ink hover:bg-gold">Contact us</a>
+                            <a href="{{ $contact['whatsapp'] }}" target="_blank" rel="noopener" class="btn flex-1 border border-white/50 hover:border-white">WhatsApp</a>
+                        </div>
                     </div>
-                </details>
-
-                <details class="group">
-                    <summary class="px-3 py-2 rounded-lg hover:bg-blue-50 cursor-pointer flex items-center justify-between list-none">
-                        <span>Academic Program</span>
-                        <i class="fa fa-chevron-down text-xs opacity-60"></i>
-                    </summary>
-                    <div class="pl-5 space-y-1 py-1 text-xs font-medium text-slate-600">
-                        <a href="{{ route('programs.show', 'it-office') }}" class="block py-1.5 hover:text-[#0066cc]">IT Office</a>
-                        <a href="{{ route('programs.show', 'web-designing') }}" class="block py-1.5 hover:text-[#0066cc]">Web Page Designing</a>
-                        <a href="{{ route('programs.show', 'graphic-design') }}" class="block py-1.5 hover:text-[#0066cc]">Graphic Designing</a>
-                        <a href="{{ route('programs.show', 'ccna') }}" class="block py-1.5 hover:text-[#0066cc]">CCNA</a>
-                        <a href="{{ route('programs.show', 'ielts') }}" class="block py-1.5 hover:text-[#0066cc]">IELTS</a>
-                    </div>
-                </details>
-
-                <details class="group">
-                    <summary class="px-3 py-2 rounded-lg hover:bg-blue-50 cursor-pointer flex items-center justify-between list-none">
-                        <span>About</span>
-                        <i class="fa fa-chevron-down text-xs opacity-60"></i>
-                    </summary>
-                    <div class="pl-5 space-y-1 py-1 text-xs font-medium text-slate-600">
-                        <a href="{{ route('about.page', 'welcome') }}" class="block py-1.5 hover:text-[#0066cc]">Welcome Message</a>
-                        <a href="{{ route('about.page', 'ceo-message') }}" class="block py-1.5 hover:text-[#0066cc]">CEO Message</a>
-                        <a href="{{ route('about.page', 'affiliations') }}" class="block py-1.5 hover:text-[#0066cc]">Affiliations</a>
-                        <a href="{{ route('about.page', 'harassment-policy') }}" class="block py-1.5 hover:text-[#0066cc]">HEC Harassment Policy</a>
-                    </div>
-                </details>
-
-                <a href="{{ route('contact') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 hover:text-[#0066cc]">Contact</a>
-            </nav>
+                </div>
+            </div>
         </div>
     </div>
 </header>

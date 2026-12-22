@@ -1,123 +1,84 @@
-<footer class="mt-10 bg-[#0a192f] text-slate-300 border-t border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-start">
-            {{-- Brand & Summary --}}
-            <div class="md:col-span-4 space-y-3">
-                <div class="flex items-center gap-2.5">
-                    <img src="{{ asset('images/cci-logo.jpg') }}" alt="CCI" class="w-9 h-9 rounded-lg object-cover border border-slate-700">
-                    <div>
-                        <h2 class="text-white text-sm font-extrabold leading-tight">Computer Connection Institute</h2>
-                        <p class="text-[11px] text-sky-400">VU Sialkot Campus (PSKT01)</p>
-                    </div>
-                </div>
-                <p class="text-xs leading-relaxed text-slate-400">
-                    Two campuses with 360+ computer systems, modern labs, lecture halls &amp; library. Offering VU MS, BS, ADP, B.Ed &amp; CCI professional IT courses.
-                </p>
-                <div class="flex items-center gap-2 pt-1">
-                    <a href="https://www.facebook.com/pskt01" target="_blank" rel="noopener" title="Facebook" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#39579a] text-slate-300 hover:text-white flex items-center justify-center text-xs transition"><i class="fa fa-facebook"></i></a>
-                    <a href="https://twitter.com/pskt01" target="_blank" rel="noopener" title="Twitter" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#00abf0] text-slate-300 hover:text-white flex items-center justify-center text-xs transition"><i class="fa fa-twitter"></i></a>
-                    <a href="https://www.linkedin.com/company/pskt01" target="_blank" rel="noopener" title="LinkedIn" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#0077b5] text-slate-300 hover:text-white flex items-center justify-center text-xs transition"><i class="fa fa-linkedin"></i></a>
-                    <a href="https://www.pinterest.com/vusialkotofficial/" target="_blank" rel="noopener" title="Pinterest" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#c9171e] text-slate-300 hover:text-white flex items-center justify-center text-xs transition"><i class="fa fa-pinterest"></i></a>
-                </div>
-            </div>
+@php
+    $groups = [
+        'Explore' => [
+            'Programs' => route('home').'#programs',
+            'Admission information' => route('admissions'),
+            'Campus facilities' => route('campus.facilities'),
+            'Events and gallery' => route('campus.gallery'),
+        ],
+        'Students' => [
+            'VULMS' => config('portal.student_links')['VULMS'],
+            'VU Datesheet' => config('portal.student_links')['VU Datesheet'],
+            'All student links' => route('home').'#student-info',
+            'Contact' => route('contact'),
+        ],
+    ];
+@endphp
+<footer class="on-ink bg-ink text-[15px] text-slate-300">
+    <div class="shell grid grid-cols-2 gap-x-6 gap-y-7 py-8 lg:grid-cols-12 lg:gap-x-8 lg:py-10">
+        {{-- Identity and social --}}
+        <div class="col-span-2 flex flex-col justify-between gap-3 sm:max-lg:flex-row sm:max-lg:items-center lg:col-span-4">
+            <a href="{{ route('home') }}" class="flex items-center gap-4">
+                <img src="{{ asset('images/cci-logo.jpg') }}" alt="" width="56" height="56" loading="lazy" class="h-14 w-14 shrink-0 rounded-full">
+                <span>
+                    <span class="block font-display text-xl leading-tight font-medium tracking-[-0.02em] text-white">Computer Connection Institute</span>
+                    <span class="mt-0.5 block">Virtual University, Sialkot</span>
+                </span>
+            </a>
+            <ul class="-ml-3 flex">
+                @foreach ([
+                    ['Facebook', 'fa-facebook', 'https://www.facebook.com/pskt01'],
+                    ['Instagram', 'fa-instagram', 'https://www.instagram.com/vusialkotofficial/'],
+                    ['YouTube', 'fa-youtube-play', 'https://www.youtube.com/@VUSialkotCampusPSKT01'],
+                    ['LinkedIn', 'fa-linkedin', 'https://www.linkedin.com/in/vusialkotcampus/'],
+                    ['Pinterest', 'fa-pinterest-p', 'https://www.pinterest.com/vusialkotofficial/'],
+                    ['Twitter', 'fa-twitter', 'https://twitter.com/pskt01'],
+                    ['WhatsApp', 'fa-whatsapp', $contact['whatsapp']],
+                ] as [$label, $icon, $url])
+                    <li>
+                        <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $label }}" title="{{ $label }}" class="group flex h-10 w-10 items-center justify-center text-lg transition-colors duration-250 hover:text-gold">
+                            <i class="fa {{ $icon }} transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
 
-            {{-- Important Links (Accordion on Mobile, Open on Tablet/Desktop) --}}
-            <div class="md:col-span-4 border-t border-slate-800 pt-3 md:border-0 md:pt-0">
-                <details class="group md:hidden">
-                    <summary class="flex items-center justify-between text-white text-xs font-bold uppercase tracking-wider cursor-pointer list-none">
-                        <span>Important Links</span>
-                        <i class="fa fa-chevron-down text-[10px] text-slate-400 group-open:rotate-180 transition-transform"></i>
-                    </summary>
-                    <ul class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs mt-3">
-                        @foreach ([
-                            ['VULMS', 'http://vulms.vu.edu.pk'],
-                            ['VU Societies', 'http://societies.vu.edu.pk'],
-                            ['VU Email', 'http://gmail.vu.edu.pk'],
-                            ['VU Contact List', 'http://www.vu.edu.pk/contact.aspx'],
-                            ['We Care', 'http://wecare.vu.edu.pk'],
-                            ['Global Languages', 'http://gl.vu.edu.pk'],
-                            ['Open CourseWare', 'http://ocw.vu.edu.pk'],
-                            ['VU Datesheet', 'http://datesheet.vu.edu.pk'],
-                            ['Student Handbook', 'http://handbook.vu.edu.pk/'],
-                            ['MIT OCW', 'http://ocw.mit.edu/index.htm'],
-                            ['Khan Academy', 'http://www.khanacademy.org/'],
-                        ] as [$label, $href])
-                            <li><a href="{{ $href }}" target="_blank" rel="noopener" class="text-slate-400 hover:text-sky-400 transition truncate block">&rsaquo; {{ $label }}</a></li>
-                        @endforeach
-                    </ul>
-                </details>
-
-                <div class="hidden md:block">
-                    <h3 class="text-white text-xs font-bold uppercase tracking-wider mb-3">Important Links</h3>
-                    <ul class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-                        @foreach ([
-                            ['VULMS', 'http://vulms.vu.edu.pk'],
-                            ['VU Societies', 'http://societies.vu.edu.pk'],
-                            ['VU Email', 'http://gmail.vu.edu.pk'],
-                            ['VU Contact List', 'http://www.vu.edu.pk/contact.aspx'],
-                            ['We Care', 'http://wecare.vu.edu.pk'],
-                            ['Global Languages', 'http://gl.vu.edu.pk'],
-                            ['Open CourseWare', 'http://ocw.vu.edu.pk'],
-                            ['VU Datesheet', 'http://datesheet.vu.edu.pk'],
-                            ['Student Handbook', 'http://handbook.vu.edu.pk/'],
-                            ['MIT OCW', 'http://ocw.mit.edu/index.htm'],
-                            ['Khan Academy', 'http://www.khanacademy.org/'],
-                        ] as [$label, $href])
-                            <li><a href="{{ $href }}" target="_blank" rel="noopener" class="text-slate-400 hover:text-sky-400 transition truncate block">&rsaquo; {{ $label }}</a></li>
-                        @endforeach
-                    </ul>
+        {{-- Campuses --}}
+        <address class="col-span-2 grid grid-cols-2 gap-x-6 leading-normal not-italic lg:col-span-4">
+            @foreach ($contact['campuses'] as $campus)
+                <div>
+                    <h2 class="font-medium text-white">{{ $campus['name'] }}</h2>
+                    <p class="mt-1.5 text-sm">{{ $campus['address'] }}</p>
+                    <a href="tel:{{ $campus['tel'] }}" class="footer-link text-sm whitespace-nowrap text-white">{{ $campus['phone'] }}</a>
                 </div>
-            </div>
+            @endforeach
+        </address>
 
-            {{-- Contact Info (Accordion on Mobile, Open on Tablet/Desktop) --}}
-            <div class="md:col-span-4 border-t border-slate-800 pt-3 md:border-0 md:pt-0 text-xs">
-                <details class="group md:hidden">
-                    <summary class="flex items-center justify-between text-white text-xs font-bold uppercase tracking-wider cursor-pointer list-none">
-                        <span>Campuses &amp; Contact</span>
-                        <i class="fa fa-chevron-down text-[10px] text-slate-400 group-open:rotate-180 transition-transform"></i>
-                    </summary>
-                    <div class="space-y-2 mt-3">
-                        <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">
-                            <div class="font-bold text-white">Main Campus (Railway Road)</div>
-                            <div class="text-slate-400">Next to HBL, City Br., Sialkot • +92 52 4598908-10</div>
-                        </div>
-                        <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">
-                            <div class="font-bold text-white">Shahabpura Campus</div>
-                            <div class="text-slate-400">Near MCB, City Tower, Sialkot • +92 52 3258906-07</div>
-                        </div>
-                        <div class="text-slate-400 pt-0.5">
-                            <i class="fa fa-envelope text-sky-400 mr-1.5"></i>
-                            <a href="mailto:info@cci.edu.pk" class="hover:text-white">info@cci.edu.pk</a> &bull;
-                            <a href="mailto:pskt01@vu.edu.pk" class="hover:text-white">pskt01@vu.edu.pk</a>
-                        </div>
-                    </div>
-                </details>
+        {{-- Key links --}}
+        @foreach ($groups as $heading => $links)
+            <nav aria-label="{{ $heading }}" class="lg:col-span-2">
+                <h2 class="sr-only">{{ $heading }}</h2>
+                <ul class="lg:-mt-1">
+                    @foreach ($links as $label => $url)
+                        <li><a href="{{ $url }}" @unless (str_starts_with($url, url('/'))) target="_blank" rel="noopener" @endunless class="footer-link">{{ $label }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+        @endforeach
+    </div>
 
-                <div class="hidden md:block space-y-2.5">
-                    <h3 class="text-white text-xs font-bold uppercase tracking-wider mb-3">Campuses &amp; Contact</h3>
-                    <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">
-                        <div class="font-bold text-white">Main Campus (Railway Road)</div>
-                        <div class="text-slate-400">Next to HBL, City Br., Sialkot • +92 52 4598908-10</div>
-                    </div>
-                    <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">
-                        <div class="font-bold text-white">Shahabpura Campus</div>
-                        <div class="text-slate-400">Near MCB, City Tower, Sialkot • +92 52 3258906-07</div>
-                    </div>
-                    <div class="text-slate-400 pt-0.5">
-                        <i class="fa fa-envelope text-sky-400 mr-1.5"></i>
-                        <a href="mailto:info@cci.edu.pk" class="hover:text-white">info@cci.edu.pk</a> &bull;
-                        <a href="mailto:pskt01@vu.edu.pk" class="hover:text-white">pskt01@vu.edu.pk</a>
-                    </div>
-                </div>
+    <div class="border-t border-white/15">
+        <div class="shell flex flex-wrap items-center justify-between gap-x-8 py-2.5 text-sm">
+            <p>&copy; {{ date('Y') }} Computer Connection Institute (VU Sialkot)</p>
+            <div class="flex flex-wrap gap-x-6">
+                <a href="mailto:{{ $contact['email'] }}" class="footer-link">{{ $contact['email'] }}</a>
+                <a href="mailto:{{ $contact['vu_email'] }}" class="footer-link">{{ $contact['vu_email'] }}</a>
             </div>
         </div>
     </div>
 
-    <div class="border-t border-slate-800/80 py-3 px-4 text-center text-[11px] text-slate-500">
-        &copy; {{ date('Y') }} Computer Connection Institute (VU Sialkot). All Rights Reserved.
-    </div>
-
-    <a href="#home" class="scrollup hidden fixed bottom-12 right-4 w-9 h-9 rounded-full bg-[#003366] hover:bg-[#0066cc] text-white shadow-lg flex items-center justify-center z-50 transition" aria-label="Scroll to top">
-        <i class="fa fa-angle-up text-lg"></i>
+    <a href="#home" class="scrollup fixed right-4 bottom-4 z-50 flex hidden h-11 w-11 items-center justify-center border border-white/30 bg-ink text-white transition-colors hover:bg-gold hover:text-ink" aria-label="Scroll to top">
+        <x-arrow class="-rotate-90" />
     </a>
 </footer>

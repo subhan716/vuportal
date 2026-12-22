@@ -3,47 +3,34 @@
 @section('title', 'Campus Event Gallery - Computer Connection Institute VU Sialkot')
 
 @section('hero')
-<div class="himage"></div>
+    <x-page-hero title="Happenings at VUCCI" :lead="$events->total().' convocations, orientations, sports days, trips and workshops, with photographs from each.'" />
 @endsection
 
 @section('content')
-<section class="max-w-7xl mx-auto bg-white px-4 sm:px-6 py-10">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slate-200 pb-4 mb-8 gap-3">
-        <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-[#0066cc]">Campus Life Archive</span>
-            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">All Happenings at VUCCI ({{ $events->total() }} Events)</h1>
-        </div>
-        <a href="{{ route('home') }}" class="text-sm font-semibold text-[#0066cc] hover:underline">&larr; Back to Home</a>
-    </div>
+    <x-section-nav group="campus" />
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        @foreach ($events as $event)
-            <a href="{{ route('campus.event', $event->slug) }}"
-               class="group bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col">
-                <div class="relative h-52 overflow-hidden bg-slate-200">
-                    <img src="{{ asset($event->thumbnail_path) }}"
-                         alt="{{ $event->title }}"
-                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
-                    <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-[#0066cc] text-white text-[10px] font-bold uppercase tracking-wider">
-                        Campus Event
-                    </span>
-                </div>
-                <div class="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900 group-hover:text-[#0066cc] transition">{{ $event->title }}</h3>
-                        <p class="text-xs text-slate-500 mt-1">{{ $event->subtitle }}</p>
+    <section class="shell section-space">
+        <h2 class="sr-only">Events</h2>
+        <ul class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-16">
+            @foreach ($events as $event)
+                <li data-reveal="up" style="--i: {{ $loop->index % 3 }}" @class(['group relative', 'sm:col-span-2' => $loop->first])>
+                    <div class="overflow-hidden bg-paper">
+                        <x-photo :path="$event->coverPath()" alt="" :widths="[640, 1000]" :sizes="$loop->first ? '(min-width: 1024px) 870px, 100vw' : '(min-width: 1024px) 480px, (min-width: 640px) 50vw, 100vw'" :eager="$loop->first"
+                                 :style="'object-position: '.(config('portal.photo_focus')[$event->coverPath()] ?? '50%').' 50%'"
+                                 @class(['zoom w-full object-cover', 'aspect-[3/2]', 'lg:aspect-auto lg:h-[26rem]' => $loop->iteration <= 2]) />
                     </div>
-                    <span class="inline-flex items-center gap-1 text-xs font-bold text-[#0066cc] mt-4">
-                        View Gallery <i class="fa fa-arrow-right text-[10px] transition-transform group-hover:translate-x-1"></i>
-                    </span>
-                </div>
-            </a>
-        @endforeach
-    </div>
+                    <h3 class="mt-4 font-display text-2xl leading-tight font-medium tracking-[-0.03em] text-ink transition-colors group-hover:text-vu">
+                        <a href="{{ route('campus.event', $event->slug) }}" class="after:absolute after:inset-0">{{ $event->title }}</a>
+                    </h3>
+                    @if ($event->subtitle && $event->subtitle !== $event->title)
+                        <p class="mt-1.5 text-base text-prose">{{ $event->subtitle }}</p>
+                    @endif
+                    <p class="mt-1.5 text-[15px] text-prose">{{ $event->photos_count }} {{ Str::plural('photo', $event->photos_count) }}</p>
+                </li>
+            @endforeach
+        </ul>
+        <div class="mt-16">{{ $events->links('vendor.pagination.site') }}</div>
+    </section>
 
-    <div class="mt-8">
-        {{ $events->links() }}
-    </div>
-</section>
+    @include('partials.page-notices')
 @endsection

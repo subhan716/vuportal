@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             PortalDataSeeder::class,
+            OriginalSiteContentSeeder::class,
         ]);
     }
 }

@@ -1,42 +1,35 @@
 @extends('layouts.app')
 
-@section('title', $story['title'] . ' - Success Story - CCI VU Sialkot')
+@section('title', $story['name'].' - Success Story - CCI VU Sialkot')
 
 @section('hero')
-<div class="bg-gradient-to-r from-[#0a192f] via-[#003366] to-[#004b8d] text-white mt-[72px] md:mt-[103px] py-10 px-4 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto">
-        <span class="text-xs text-sky-300 font-semibold uppercase tracking-wider">Student Achievement</span>
-        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mt-1">{{ $story['title'] }}</h1>
-    </div>
-</div>
+    <x-page-hero :title="$story['name']" :lead="$story['subtitle']" :photo="$story['photo']" :alt="'Portrait of '.$story['name']" :focus="$story['focus']" focus-y="30%" />
 @endsection
 
 @section('content')
-<section class="max-w-7xl mx-auto bg-white px-4 sm:px-6 py-10 flex flex-col lg:flex-row gap-8">
-    <div class="w-full lg:w-[70%] space-y-6">
-        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row gap-6 items-start">
-            <img src="{{ asset($story['image']) }}" alt="{{ $story['title'] }}"
-                 class="w-full md:w-64 h-64 object-cover object-top rounded-xl border border-slate-200 shrink-0">
-            <div class="space-y-3 text-sm text-slate-700 leading-relaxed text-justify">
-                @foreach ($story['paragraphs'] as $p)
-                    <p>{{ $p }}</p>
-                @endforeach
-            </div>
-        </div>
+    <x-section-nav group="achievements" :current="route('home').'#stories'" />
 
-        <div class="pt-2">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">More Success Stories</h4>
-            <div class="flex flex-wrap gap-2">
-                @foreach ($allStories as $sSlug => $sData)
-                    <a href="{{ route('success-stories.show', $sSlug) }}"
-                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition {{ $sSlug === $slug ? 'bg-[#003366] text-white border-[#003366]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#0066cc] hover:text-[#0066cc]' }}">
-                        {{ $sData['title'] }}
-                    </a>
-                @endforeach
-            </div>
+    <article class="shell section-space">
+        <div class="max-w-[68ch] space-y-6 text-lg leading-[1.75] text-prose lg:ml-[33.333%]">
+            @foreach ($story['paragraphs'] as $paragraph)
+                <p @class(['font-display text-[clamp(1.375rem,1.1rem+1.2vw,1.875rem)] leading-[1.4] font-medium tracking-[-0.025em] text-ink' => $loop->first && ! $loop->last && Str::length($paragraph) < 400])>{{ $paragraph }}</p>
+            @endforeach
         </div>
-    </div>
+    </article>
 
-    @include('partials.sidebar')
-</section>
+    <section class="border-t border-rule">
+        <div class="shell py-14 lg:py-20">
+            <h2 class="font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] text-ink">More graduate stories</h2>
+            <ul class="mt-8 grid gap-8 sm:grid-cols-3">
+                @foreach (collect($allStories)->except($slug) as $otherSlug => $other)
+                    <li class="group relative">
+                        <div class="overflow-hidden bg-paper"><x-photo :path="$other['photo']" alt="" :widths="[640]" sizes="(min-width: 640px) 440px, 100vw" class="zoom aspect-[5/4] w-full object-cover" :style="'object-position: '.$other['focus'].' 20%'" /></div>
+                        <h3 class="mt-4 font-display text-xl leading-tight font-medium tracking-[-0.02em] text-ink transition-colors group-hover:text-vu"><a href="{{ route('success-stories.show', $otherSlug) }}" class="after:absolute after:inset-0">{{ $other['name'] }}</a></h3>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
+
+    @include('partials.page-notices')
 @endsection

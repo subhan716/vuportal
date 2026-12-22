@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class ImportantDate extends Model
 {
@@ -13,5 +14,29 @@ class ImportantDate extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true)->orderBy('sort_order');
+    }
+
+    /**
+     * The calendar date held in date_label (e.g. "06-JUL-2026"), or null when it is not a date.
+     */
+    public function calendarDate(): ?Carbon
+    {
+        $label = trim((string) $this->date_label);
+
+        if (preg_match('/^\d{1,2}-[A-Z]{3}-\d{4}$/i', $label) !== 1) {
+            return null;
+        }
+
+        return rescue(fn (): Carbon => Carbon::createFromFormat('!j-M-Y', $label, 'Asia/Karachi'), null, false);
+    }
+
+    public static function nextUpcoming(): ?self
+    {
+        $today = Carbon::today('Asia/Karachi');
+
+        return static::active()->get()
+            ->filter(fn (self $item): bool => $item->calendarDate()?->gte($today) ?? false)
+            ->sortBy(fn (self $item): int => $item->calendarDate()->getTimestamp())
+            ->first();
     }
 }

@@ -3,43 +3,40 @@
 @section('title', 'Position Holders - Computer Connection Institute VU Sialkot')
 
 @section('hero')
-<div class="bg-gradient-to-r from-[#0a192f] via-[#003366] to-[#004b8d] text-white mt-[72px] md:mt-[103px] py-10 px-4 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto">
-        <span class="text-xs text-sky-300 font-semibold uppercase tracking-wider">University Merit List</span>
-        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mt-1">Position Holders ({{ $achievers->total() }})</h1>
-    </div>
-</div>
+    <x-page-hero title="Position holders" lead="CCI students who took second and third positions in their Virtual University programs." photo="images/events/9th-vu-convocation-31/08.jpg" alt="Graduates seated beside a sign reading Position Holders at the 9th Convocation" />
 @endsection
 
 @section('content')
-<section class="max-w-7xl mx-auto bg-white px-4 sm:px-6 py-10 flex flex-col lg:flex-row gap-8">
-    <div class="w-full lg:w-[70%] space-y-8">
-        @foreach ($achievers->groupBy('convocation_group') as $groupName => $items)
-            <div>
-                <h2 class="text-sm font-bold uppercase tracking-wider text-[#003366] pb-2 mb-4 border-b border-slate-200">{{ $groupName }}</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    @foreach ($items as $item)
-                        <div class="flex items-center gap-4 bg-white border border-slate-200 p-4 rounded-xl shadow-sm hover:shadow-md transition">
-                            @if ($item->image_path)
-                                <img src="{{ asset($item->image_path) }}" alt="{{ $item->name }}"
-                                     class="w-24 h-24 object-cover object-top rounded-lg border border-slate-200 shrink-0">
-                            @endif
-                            <ul class="text-xs sm:text-sm space-y-1 text-slate-700">
-                                <li class="font-bold text-base text-slate-900">{{ $item->name }}</li>
-                                @if ($item->degree) <li>{{ $item->degree }}</li> @endif
-                                @if ($item->cgpa) <li>{{ $item->cgpa }}</li> @endif
-                            </ul>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        @endforeach
+    <x-section-nav group="achievements" />
 
-        <div class="pt-2">
-            {{ $achievers->links() }}
-        </div>
+    <div class="shell section-space">
+        @foreach ($achievers->groupBy(fn ($item): string => $item->convocation_group ?: 'Convocation') as $convocation => $items)
+            <section class="border-t border-rule py-10 first:border-t-0 first:pt-0 lg:py-14">
+                <h2 class="font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] text-ink">{{ Str::ucfirst($convocation) }}</h2>
+                <ul class="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($items as $item)
+                        <li data-reveal="up" style="--i: {{ $loop->index % 3 }}" class="group flex gap-5">
+                            @if ($item->image_path)
+                                <div class="h-32 w-28 shrink-0 overflow-hidden bg-paper">
+                                    <x-photo :path="$item->image_path" :alt="'Portrait of '.$item->name" :widths="[320]" sizes="140px" class="zoom -mt-1.5 h-[calc(100%+12px)] w-full object-cover" />
+                                </div>
+                            @endif
+                            <div>
+                                <h3 class="font-display text-xl leading-tight font-medium tracking-[-0.02em] text-ink">{{ $item->name }}</h3>
+                                @if ($item->degree)
+                                    <p class="mt-1.5 text-base leading-snug text-prose">{{ $item->degree }}</p>
+                                @endif
+                                @if ($item->cgpa)
+                                    <p class="mt-2 text-base text-prose"><span class="font-display text-xl font-medium text-ink tabular-nums">{{ trim(Str::after($item->cgpa, 'CGPA:')) }}</span> CGPA</p>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endforeach
+        {{ $achievers->links('vendor.pagination.site') }}
     </div>
 
-    @include('partials.sidebar')
-</section>
+    @include('partials.page-notices')
 @endsection

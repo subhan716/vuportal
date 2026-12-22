@@ -6,13 +6,22 @@ use App\Models\Achiever;
 use App\Models\Event;
 use App\Models\FacultyMember;
 use App\Models\ImportantDate;
+use App\Services\PortalLayout;
+use Illuminate\Database\Eloquent\Collection;
 
 class CampusLifeController extends Controller
 {
-    public function tour(string $campus)
+    public function tour(string $campus, PortalLayout $layout)
     {
+        $contact = $layout->contact();
+        [$current, $others] = collect($contact['campuses'])->partition(fn (array $item): bool => $item['slug'] === $campus);
+
+        abort_if($current->isEmpty(), 404);
+
         return view('pages.campus_life.tour', [
-            'campus' => $campus,
+            'campus' => $current->first(),
+            'otherCampuses' => $others,
+            'contact' => $contact,
             'importantDates' => ImportantDate::active()->get(),
         ]);
     }
@@ -35,7 +44,7 @@ class CampusLifeController extends Controller
     public function goldMedalists()
     {
         return view('pages.campus_life.gold_medalists', [
-            'achievers' => Achiever::active()->where('type', 'gold_medalist')->paginate(10),
+            'achievers' => Achiever::active()->where('type', 'gold_medalist')->paginate(24),
             'importantDates' => ImportantDate::active()->get(),
         ]);
     }
@@ -43,7 +52,7 @@ class CampusLifeController extends Controller
     public function positionHolders()
     {
         return view('pages.campus_life.position_holders', [
-            'achievers' => Achiever::active()->where('type', 'position_holder')->paginate(10),
+            'achievers' => Achiever::active()->where('type', 'position_holder')->paginate(24),
             'importantDates' => ImportantDate::active()->get(),
         ]);
     }
@@ -51,7 +60,7 @@ class CampusLifeController extends Controller
     public function gallery()
     {
         return view('pages.campus_life.gallery', [
-            'events' => Event::active()->paginate(10),
+            'events' => Event::active()->withCount('photos')->with(['photos' => fn ($query) => $query->limit(1)])->paginate(11),
             'importantDates' => ImportantDate::active()->get(),
         ]);
     }
@@ -62,7 +71,22 @@ class CampusLifeController extends Controller
 
         return view('pages.campus_life.event', [
             'event' => $event,
+            'moreEvents' => $this->eventsAfter($event),
             'importantDates' => ImportantDate::active()->get(),
         ]);
+    }
+
+    /**
+     * The three events listed after this one, continuing from the start of the list when it ends.
+     *
+     * @return Collection<int, Event>
+     */
+    private function eventsAfter(Event $event): Collection
+    {
+        $others = Event::active()->whereKeyNot($event->getKey())->get();
+        $following = $others->where('sort_order', '>', $event->sort_order);
+
+        return $following->concat($others)->unique('id')->take(3)
+            ->load(['photos' => fn ($query) => $query->limit(1)]);
     }
 }

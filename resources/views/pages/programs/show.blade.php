@@ -3,99 +3,84 @@
 @section('title', $course->title . ' - CCI VU Sialkot')
 
 @section('hero')
-<div class="bg-gradient-to-r from-[#0a192f] via-[#003366] to-[#004b8d] text-white mt-[72px] md:mt-[103px] py-10 px-4 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="space-y-2">
-            <div class="flex items-center gap-2 text-xs text-sky-300 font-semibold uppercase tracking-wider">
-                <a href="{{ route('home') }}" class="hover:underline">Home</a>
-                <span>/</span>
-                <span>CCI Professional Courses</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight">{{ $course->title }}</h1>
-            <p class="text-xs sm:text-sm text-slate-300">Hands-on career-focused training at Computer Connection Institute, Sialkot</p>
-        </div>
-        <div class="flex items-center gap-3 shrink-0">
-            <a href="{{ route('contact') }}" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg transition">
-                Enroll / Inquire Now &rarr;
-            </a>
-        </div>
-    </div>
-</div>
+    <x-page-hero :title="$course->title" lead="CCI professional course" />
 @endsection
 
 @section('content')
-<section class="max-w-7xl mx-auto bg-white px-4 sm:px-6 py-10 flex flex-col lg:flex-row gap-8">
-    <div class="w-full lg:w-[70%] space-y-6">
-        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-6 flex flex-col sm:flex-row items-start gap-6">
-            @if ($course->image_path)
-                <div class="w-full sm:w-44 h-44 shrink-0 bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center shadow-sm">
-                    <img src="{{ asset($course->image_path) }}" alt="{{ $course->title }}" class="max-h-full max-w-full object-contain rounded-lg">
-                </div>
+    <div class="shell section-space grid gap-x-10 gap-y-10 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+            <div class="flex items-start gap-6 lg:sticky lg:top-32 lg:block">
+                @if ($course->image_path)
+                    <img src="{{ asset($course->image_path) }}" alt="" width="300" height="250" class="h-auto w-36 shrink-0 border border-rule sm:w-56 lg:w-[300px]">
+                @endif
+                @if ($course->duration)
+                    <dl class="max-w-[300px] flex-1 border-t border-gold pt-4 lg:mt-8">
+                        <dt class="text-base text-prose">Duration</dt>
+                        <dd class="mt-1 font-display text-3xl leading-tight font-medium tracking-[-0.03em] text-ink">{{ $course->duration }}</dd>
+                    </dl>
+                @endif
+            </div>
+        </div>
+
+        <div class="space-y-14 lg:col-span-8 lg:space-y-20">
+            @if ($course->overview)
+                <section>
+                    <h2 class="font-display text-2xl font-medium tracking-[-0.03em] text-ink">Course overview</h2>
+                    <p class="mt-4 font-display text-[clamp(1.25rem,1.05rem+0.9vw,1.75rem)] leading-[1.45] tracking-[-0.02em] text-pretty text-prose">{{ $course->overview }}</p>
+                </section>
             @endif
-            <div class="space-y-2 text-sm text-slate-700 leading-relaxed">
-                <h2 class="text-lg font-bold text-[#0a192f]">Course Overview</h2>
-                <p>{{ $course->overview ?: 'Comprehensive practical training in ' . $course->title . ' designed for students and professionals.' }}</p>
-            </div>
-        </div>
 
-        <div class="space-y-3">
-            <div class="flex items-center justify-between">
-                <h2 class="text-xl font-extrabold text-slate-900">Course Outline &amp; Syllabus</h2>
-                <button type="button" id="toggle-all-modules" class="text-xs font-bold text-[#0066cc] hover:underline cursor-pointer">
-                    Expand All
-                </button>
-            </div>
-
-            <div class="space-y-2.5">
-                @foreach ($course->modules as $mod)
-                    <details class="curriculum-mod group bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden" {{ $loop->first ? 'open' : '' }}>
-                        <summary class="flex items-center justify-between px-5 py-3.5 cursor-pointer list-none bg-slate-50/70 hover:bg-slate-100/70 transition">
-                            <span class="text-sm font-bold uppercase tracking-wider text-[#003366]">{{ $mod->title }}</span>
-                            <div class="flex items-center gap-3">
-                                <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0066cc] text-[11px] font-bold">
-                                    {{ count($mod->topics ?? []) }} Topics
-                                </span>
-                                <i class="fa fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
-                            </div>
-                        </summary>
-                        <div class="px-5 py-4 border-t border-slate-100">
-                            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-slate-600 list-disc pl-4">
-                                @foreach ($mod->topics ?? [] as $topic)
-                                    <li>{{ $topic }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    </details>
-                @endforeach
-            </div>
-        </div>
-
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                const btn = document.getElementById('toggle-all-modules');
-                const mods = document.querySelectorAll('.curriculum-mod');
-                let expanded = false;
-                btn?.addEventListener('click', () => {
-                    expanded = !expanded;
-                    mods.forEach((m) => m.open = expanded);
-                    btn.textContent = expanded ? 'Collapse All' : 'Expand All';
-                });
-            });
-        </script>
-
-        <div class="pt-4">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Explore Other CCI Courses</h4>
-            <div class="flex flex-wrap gap-2">
-                @foreach ($allCourses as $c)
-                    <a href="{{ route('programs.show', $c->slug) }}"
-                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition {{ $c->slug === $slug ? 'bg-[#003366] text-white border-[#003366]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#0066cc] hover:text-[#0066cc]' }}">
-                        {{ $c->title }}
-                    </a>
-                @endforeach
-            </div>
+            @if ($course->modules->isNotEmpty())
+                <section data-outline>
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                        <h2 class="font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] text-ink">Course outline</h2>
+                        @if ($course->modules->count() > 1)
+                            <button type="button" data-outline-toggle class="min-h-11 cursor-pointer text-base text-vu"><span class="text-link">Open all</span></button>
+                        @endif
+                    </div>
+                    <div class="mt-6 border-b border-rule lg:mt-8">
+                        @foreach ($course->modules as $module)
+                            <details class="outline-module border-t border-rule" @if ($loop->first) open @endif>
+                                <summary class="group flex min-h-18 cursor-pointer list-none items-center justify-between gap-6 py-4">
+                                    <h3 class="font-display text-[clamp(1.25rem,1.1rem+0.7vw,1.625rem)] leading-tight font-medium tracking-[-0.03em] text-ink transition-colors group-hover:text-vu">{{ $module->title }}</h3>
+                                    <span class="flex shrink-0 items-center gap-5 text-base text-prose">
+                                        <span>{{ count($module->topics ?? []) }} {{ Str::plural('topic', count($module->topics ?? [])) }}</span>
+                                        <span class="outline-sign" aria-hidden="true"></span>
+                                    </span>
+                                </summary>
+                                <ul @class([
+                                    'list-disc space-y-2.5 pb-8 pl-5 text-base leading-relaxed text-prose marker:text-gold',
+                                    'gap-x-12 sm:columns-2' => collect($module->topics)->count() > 3 && collect($module->topics)->every(fn (string $topic): bool => Str::length($topic) <= 70),
+                                ])>
+                                    @foreach ($module->topics ?? [] as $topic)
+                                        <li class="break-inside-avoid">{{ $topic }}</li>
+                                    @endforeach
+                                </ul>
+                            </details>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
         </div>
     </div>
 
-    @include('partials.sidebar')
-</section>
+    @if ($allCourses->count() > 1)
+        <section class="on-ink bg-ink text-white">
+            <div class="shell grid gap-x-10 gap-y-8 py-14 lg:grid-cols-12 lg:py-24">
+                <h2 class="font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] lg:col-span-4">Other CCI courses</h2>
+                <ul data-reveal="up" class="grid gap-x-10 sm:grid-cols-2 lg:col-span-8">
+                    @foreach ($allCourses->where('slug', '!=', $slug) as $other)
+                        <li class="border-t border-white/20">
+                            <a href="{{ route('programs.show', $other->slug) }}" class="group flex min-h-16 items-center justify-between gap-4 py-3 transition-colors hover:text-gold">
+                                <span class="font-display text-xl leading-tight font-medium tracking-[-0.02em]">{{ $other->title }}</span>
+                                <span class="flex shrink-0 items-center gap-4 text-base text-mist">{{ $other->duration }} <x-arrow class="transition-transform group-hover:translate-x-1" /></span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
+    @include('partials.page-notices')
 @endsection

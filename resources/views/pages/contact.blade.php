@@ -13,7 +13,7 @@
 
 @section('content')
 <section class="max-w-7xl mx-auto bg-white px-4 sm:px-6 py-10 flex flex-col lg:flex-row gap-8">
-    <div class="w-full lg:w-[70%]">
+    <div class="w-full lg:w-[70%] space-y-8">
         <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
             @if (session('success'))
                 <div class="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
@@ -60,6 +60,8 @@
                 </div>
             </form>
         </div>
+
+        @include('partials.campus-contacts')
     </div>
 
     @include('partials.sidebar')

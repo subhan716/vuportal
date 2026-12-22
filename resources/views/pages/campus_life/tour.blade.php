@@ -1,42 +1,56 @@
 @extends('layouts.app')
 
-@section('title', 'Virtual Tour - Computer Connection Institute VU Sialkot')
+@section('title', $campus['name'].' Virtual Tour - Computer Connection Institute VU Sialkot')
 
 @section('hero')
-<div class="bg-gradient-to-r from-[#0a192f] via-[#003366] to-[#004b8d] text-white mt-[72px] md:mt-[103px] py-10 px-4 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto">
-        <span class="text-xs text-sky-300 font-semibold uppercase tracking-wider">Campus Life • Virtual Tour</span>
-        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mt-1">
-            {{ $campus === 'shahabpura' ? 'Shahabpura Campus Overview' : 'Railway Road Campus Overview' }}
-        </h1>
-    </div>
-</div>
+    <x-page-hero :title="$campus['name']" :lead="$campus['address'].'. Campus code '.$campus['code'].'.'" />
 @endsection
 
 @section('content')
-<section class="max-w-7xl mx-auto bg-white px-4 sm:px-6 py-10 flex flex-col lg:flex-row gap-8">
-    <div class="w-full lg:w-[70%] space-y-6">
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-            <h2 class="text-base font-bold text-[#0a192f] mb-3">Campus Video Tour</h2>
-            <div class="aspect-video w-full overflow-hidden rounded-xl bg-slate-900">
-                <iframe class="w-full h-full"
-                    src="{{ $campus === 'shahabpura' ? 'https://player.vimeo.com/video/120782658' : 'https://player.vimeo.com/video/121854587' }}"
-                    allowfullscreen></iframe>
-            </div>
-        </div>
+    <x-section-nav group="campus" />
 
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-            <h2 class="text-base font-bold text-[#0a192f] mb-3">Find Us on Google Maps</h2>
-            <div class="aspect-video w-full overflow-hidden rounded-xl bg-slate-100">
-                <iframe class="w-full h-full border-0"
-                    src="{{ $campus === 'shahabpura'
-                        ? 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3365.292802754006!2d74.52575107559599!3d32.491602398517536!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391eeb7ad6c54e3d%3A0xeed0d92de797ebc4!2sPSKTEXM%20-%20Computer%20Connection%2C%20Virtual%20University%20Sialkot%20Campus!5e0!3m2!1sen!2s!4v1694763645273!5m2!1sen!2s'
-                        : 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d885.7610267948997!2d74.53718429129042!3d32.494575687539594!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0000000000000000%3A0x3faa35bf467aba4c!2sComputer+Connection!5e1!3m2!1sen!2s!4v1450106873284' }}"
-                    loading="lazy" allowfullscreen></iframe>
-            </div>
+    <section class="shell pt-12 lg:pt-20">
+        <h2 class="heading-section text-ink">Virtual tour</h2>
+        <div class="mt-8 aspect-video w-full bg-ink lg:mt-12">
+            <iframe class="h-full w-full" src="https://player.vimeo.com/video/{{ $campus['video'] }}" title="Virtual tour of {{ $campus['name'] }}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
         </div>
-    </div>
+        <p class="mt-4 text-base text-vu"><a href="https://vimeo.com/{{ $campus['video'] }}" target="_blank" rel="noopener" class="text-link">Watch on Vimeo</a></p>
+    </section>
 
-    @include('partials.sidebar')
-</section>
+    <section class="shell section-space grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+            <h2 class="heading-section text-ink">Find us</h2>
+            <dl class="mt-8 border-b border-rule text-base">
+                @foreach ([
+                    ['Address', $campus['address'], null],
+                    ['Phone', $campus['phone'], 'tel:'.$campus['tel']],
+                    ['WhatsApp', $campus['whatsapp'], 'https://wa.me/92'.ltrim(str_replace(' ', '', $campus['whatsapp']), '0')],
+                    ['Email', $contact['email'], 'mailto:'.$contact['email']],
+                ] as [$label, $value, $url])
+                    <div class="border-t border-rule py-4">
+                        <dt class="text-[15px] text-prose">{{ $label }}</dt>
+                        <dd class="mt-0.5 font-medium text-ink">
+                            @if ($url)
+                                <a href="{{ $url }}" class="transition-colors hover:text-vu hover:underline">{{ $value }}</a>
+                            @else
+                                {{ $value }}
+                            @endif
+                        </dd>
+                    </div>
+                @endforeach
+            </dl>
+        </div>
+        <iframe src="{{ $campus['map'] }}" title="Map of {{ $campus['name'] }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen class="aspect-square w-full bg-paper sm:aspect-[16/9] lg:col-span-7 lg:col-start-6 lg:aspect-auto lg:h-full lg:min-h-[480px]"></iframe>
+    </section>
+
+    @foreach ($otherCampuses as $other)
+        <a href="{{ route('campus.tour', $other['slug']) }}" class="on-ink group block bg-ink text-white">
+            <span class="shell flex items-center justify-between gap-6 py-10 lg:py-14">
+                <span class="font-display text-[clamp(1.5rem,1.1rem+1.7vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] transition-colors group-hover:text-gold">Tour the {{ $other['name'] }}</span>
+                <x-arrow class="h-7 w-7 transition-transform group-hover:translate-x-2" />
+            </span>
+        </a>
+    @endforeach
+
+    @include('partials.page-notices')
 @endsection

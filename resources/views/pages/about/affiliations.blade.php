@@ -16,12 +16,7 @@
     <div class="w-full lg:w-[70%] space-y-4">
         <p class="text-sm text-slate-600">Computer Connection Institute is affiliated / accredited with the following organizations:</p>
         <div class="space-y-3 text-sm text-slate-700">
-            @foreach ([
-                ['Virtual University of Govt. of Pakistan', 'Computer Connection Institute is the Sialkot Virtual Campus of Virtual University of Government of Pakistan, offering MS, BS, M.Ed., Diplomas, ADP, B.Ed., Additional Specializations, Zero Semester, and Professional Certificate programs.'],
-                ['Pakistan Computer Bureau of Govt. of Pakistan', 'Ministry of Information Technology, Islamabad has chosen CCI as Computer Training Institute for Government Employees of Pakistan.'],
-                ['Skill Development Council of Govt. of Pakistan', 'Extended accreditation to CCI to conduct one-year advance diploma courses (DIT Advance).'],
-                ['The UN Information Center', 'Chosen CCI to conduct on-line training for journalists on World Press Freedom Day Workshop and ongoing programs.'],
-            ] as [$title, $desc])
+            @foreach (config('portal.affiliations') as $title => $desc)
                 <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
                     <h3 class="font-bold text-[#0a192f] mb-1">{{ $title }}</h3>
                     <p class="text-slate-600 leading-relaxed">{{ $desc }}</p>

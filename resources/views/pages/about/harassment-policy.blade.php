@@ -33,7 +33,7 @@
 
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-3 text-sm text-slate-700">
             <h3 class="text-base font-bold text-[#0a192f]">Campus Focal Persons</h3>
-            <p><strong>Railway Road Campus:</strong> <em>Ms. Memoona Ilyas</em> — Contact: 052 45898908-09 | Email: memoona@cci.edu.pk</p>
+            <p><strong>Railway Road Campus:</strong> <em>Ms. Memoona Ilyas</em> — Contact: 052 4598908-09 | Email: memoona@cci.edu.pk</p>
             <p><strong>Shahabpura Campus:</strong> <em>Ms. Fatima Jawad</em> — Contact: 052 3258906-07 | Email: fatima@cci.edu.pk</p>
         </div>
     </div>

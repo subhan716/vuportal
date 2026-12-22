@@ -17,10 +17,13 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5 text-sm text-slate-700 leading-relaxed">
             <div class="flex flex-col sm:flex-row gap-5 items-start">
                 <img src="{{ asset('images/ceo.jpg') }}" alt="Sohail Amir Khan - CEO of CCI"
-                     class="w-40 h-40 object-cover object-top rounded-xl border border-slate-200 shadow-sm shrink-0">
+                     class="w-40 h-40 object-cover object-[21%_50%] rounded-xl border border-slate-200 shadow-sm shrink-0">
                 <div class="space-y-3">
                     <p class="font-bold text-base text-[#0066cc]">Sohail Khan (CEO of CCI)</p>
-                    <p>Establishment of Virtual University in March 2002 by the Government of Pakistan is a dream come true both for the Male and Female students aspiring Higher Education (working or home based) and their parents. Virtual University of Pakistan provides quality education from Gwadar to Gilgit.</p>
+                    <p>Establishment of Virtual University in March 2002 by the Government of Pakistan is a dream come true both for the Male and Female students aspiring Higher Education (working or home based) and their parents.</p>
+                    <p>We are all aware that IT revolution has impacted the field of education all over the world. On-line universities are extending around the world and offering degree programs at a fraction of the cost of conventional universities.</p>
+                    <p>Underdeveloped countries like ours need to spread Higher Education on emergency bases, and it is not possible for the Government to establish universities all over Pakistan to accommodate large number of students and provide them quality education and afford world class professors.</p>
+                    <p>Virtual University of Pakistan provides quality education from Gwadar to Gilgit.</p>
                 </div>
             </div>
             <div class="pt-3 border-t border-slate-100">

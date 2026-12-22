@@ -14,7 +14,7 @@ class ProgramController extends Controller
         return view('pages.programs.show', [
             'slug' => $slug,
             'course' => $course,
-            'allCourses' => Course::active()->select('id', 'title', 'slug')->get(),
+            'allCourses' => Course::active()->select('id', 'title', 'slug', 'duration')->get(),
             'importantDates' => PortalCache::importantDates(),
         ]);
     }

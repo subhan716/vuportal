@@ -15,14 +15,18 @@ use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\SliderController as AdminSliderController;
 use App\Http\Controllers\Admin\SuccessStoryController as AdminSuccessStoryController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AdmissionsController;
 use App\Http\Controllers\CampusLifeController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SearchController;
+use App\Models\ImportantDate;
+use App\Services\StoryArchive;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/admissions', [AdmissionsController::class, 'index'])->name('admissions');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 Route::get('/search', [SearchController::class, 'index'])->name('search');
@@ -42,15 +46,14 @@ Route::get('/programs/{slug}', [ProgramController::class, 'show'])->name('progra
 Route::get('/about/{section}', [AboutController::class, 'page'])->name('about.page');
 
 Route::get('/success-stories/{slug}', function (string $slug) {
-    $raw = ltrim(file_get_contents(storage_path('app/success_stories.json')), "\xEF\xBB\xBF");
-    $stories = json_decode($raw, true) ?? [];
+    $stories = StoryArchive::all();
     abort_unless(isset($stories[$slug]), 404);
 
     return view('pages.success_stories.show', [
         'slug' => $slug,
         'story' => $stories[$slug],
         'allStories' => $stories,
-        'importantDates' => \App\Models\ImportantDate::active()->get(),
+        'importantDates' => ImportantDate::active()->get(),
     ]);
 })->name('success-stories.show');
 
@@ -74,6 +77,7 @@ Route::redirect('/other_page/academic-program/4_advance_hardware.html', '/progra
 Route::redirect('/other_page/academic-program/5_networking_plus.html', '/programs/networking-plus', 301);
 Route::redirect('/other_page/academic-program/6_CCNA.html', '/programs/ccna', 301);
 Route::redirect('/other_page/academic-program/7_peach_tree.html', '/programs/peachtree', 301);
+Route::redirect('/other_page/academic-program/8_import_&_ export.html', '/programs/import-export', 301);
 Route::redirect('/other_page/academic-program/9_IELTS.html', '/programs/ielts', 301);
 Route::redirect('/other_page/success_stories/ahmedhabib.html', '/success-stories/ahmed-habib', 301);
 Route::redirect('/other_page/success_stories/haroon.html', '/success-stories/haroon', 301);
