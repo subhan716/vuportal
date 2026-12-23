@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Position Holders - Computer Connection Institute VU Sialkot')
+@section('title', $labels->text('positions_seo_title'))
 
 @section('hero')
-    <x-page-hero title="Position holders" lead="CCI students who took second and third positions in their Virtual University programs." photo="images/events/9th-vu-convocation-31/08.jpg" alt="Graduates seated beside a sign reading Position Holders at the 9th Convocation" />
+    <x-page-hero :title="$labels->text('positions_title')" :lead="$labels->text('positions_lead')" :photo="$labels->text('positions_photo')" :alt="$labels->text('positions_photo_alt')" :focus="$labels->text('positions_photo_position').'%'" />
 @endsection
 
 @section('content')
@@ -18,7 +18,7 @@
                         <li data-reveal="up" style="--i: {{ $loop->index % 3 }}" class="group flex gap-5">
                             @if ($item->image_path)
                                 <div class="h-32 w-28 shrink-0 overflow-hidden bg-paper">
-                                    <x-photo :path="$item->image_path" :alt="'Portrait of '.$item->name" :widths="[320]" sizes="140px" class="zoom -mt-1.5 h-[calc(100%+12px)] w-full object-cover" />
+                                    <x-photo :path="$item->image_path" :alt="'Portrait of '.$item->name" :widths="[320]" sizes="140px" class="zoom -mt-1.5 h-[calc(100%+12px)] w-full object-cover" :style="'object-position: '.$item->photo_focus.'% 50%'" />
                                 </div>
                             @endif
                             <div>
@@ -27,7 +27,7 @@
                                     <p class="mt-1.5 text-base leading-snug text-prose">{{ $item->degree }}</p>
                                 @endif
                                 @if ($item->cgpa)
-                                    <p class="mt-2 text-base text-prose"><span class="font-display text-xl font-medium text-ink tabular-nums">{{ trim(Str::after($item->cgpa, 'CGPA:')) }}</span> CGPA</p>
+                                    <p class="mt-2 text-base text-prose"><span class="font-display text-xl font-medium text-ink tabular-nums">{{ $item->cgpa }}</span> {{ $labels->text('label_cgpa') }}</p>
                                 @endif
                             </div>
                         </li>

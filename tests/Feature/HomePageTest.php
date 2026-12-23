@@ -68,7 +68,7 @@ class HomePageTest extends TestCase
 
     public function test_medalist_gallery_keeps_position_holders_separate(): void
     {
-        $record = ['degree' => 'Gold medalist in BSCS', 'cgpa' => 'CGPA: 3.96'];
+        $record = ['degree' => 'Gold medalist in BSCS', 'cgpa' => '3.96'];
         Achiever::create([...$record, 'type' => 'gold_medalist', 'name' => 'Listed Medalist']);
         Achiever::create([...$record, 'type' => 'gold_medalist', 'name' => 'Hidden Medalist', 'is_active' => false]);
         Achiever::create([...$record, 'type' => 'position_holder', 'name' => 'Position Holder Person']);
@@ -96,5 +96,16 @@ class HomePageTest extends TestCase
     public function test_imported_text_encoding_is_repaired(): void
     {
         $this->assertSame('Haroon’s café', TextRepair::encoding("Haroon\u{E2}\u{80}\u{99}s café"));
+    }
+
+    public function test_the_header_names_the_university_and_the_footer_names_the_institute(): void
+    {
+        $html = $this->get(route('home'))->assertOk()->getContent();
+        [$header, $rest] = explode('</header>', $html, 2);
+        $header = substr($header, strpos($header, '<header'));
+
+        $this->assertStringContainsString('Virtual University, Sialkot', $header);
+        $this->assertStringNotContainsString('Computer Connection', $header);
+        $this->assertStringContainsString('Computer Connection Institute', substr($rest, strpos($rest, '<footer')));
     }
 }

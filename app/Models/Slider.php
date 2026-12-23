@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Slider extends Model
 {
-    protected $fillable = ['title', 'alt_text', 'image_path', 'tooltip_path', 'sort_order', 'is_active'];
+    protected $fillable = ['title', 'alt_text', 'image_path', 'tooltip_path', 'focus_wide', 'focus_narrow', 'sort_order', 'is_active'];
 
     protected $casts = ['is_active' => 'boolean'];
 

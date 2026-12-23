@@ -72,8 +72,8 @@ class CampusPagesTest extends TestCase
 
     public function test_achievement_pages_group_students_by_convocation(): void
     {
-        Achiever::create(['type' => 'gold_medalist', 'name' => 'Medal Student', 'degree' => 'Gold medalist in BSCS', 'cgpa' => 'CGPA: 3.96', 'position_title' => '9th Convocation', 'sort_order' => 1, 'is_active' => true]);
-        Achiever::create(['type' => 'position_holder', 'name' => 'Position Student', 'degree' => '2nd Position in BSCS', 'cgpa' => 'CGPA: 3.52', 'convocation_group' => '1st convocation', 'sort_order' => 1, 'is_active' => true]);
+        Achiever::create(['type' => 'gold_medalist', 'name' => 'Medal Student', 'degree' => 'Gold medalist in BSCS', 'cgpa' => '3.96', 'convocation_group' => '9th Convocation', 'sort_order' => 1, 'is_active' => true]);
+        Achiever::create(['type' => 'position_holder', 'name' => 'Position Student', 'degree' => '2nd Position in BSCS', 'cgpa' => '3.52', 'convocation_group' => '1st convocation', 'sort_order' => 1, 'is_active' => true]);
 
         $this->get(route('campus.gold-medalists'))->assertOk()->assertSeeInOrder(['9th', 'Medal Student', 'Gold medalist in BSCS', '3.96'])->assertDontSee('Position Student');
         $this->get(route('campus.position-holders'))->assertOk()->assertSeeInOrder(['1st convocation', 'Position Student', '2nd Position in BSCS', '3.52'])->assertDontSee('Medal Student');

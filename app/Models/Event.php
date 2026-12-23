@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Event extends Model
 {
-    protected $fillable = ['title', 'subtitle', 'slug', 'thumbnail_path', 'description', 'legacy_path', 'sort_order', 'is_active'];
+    protected $fillable = ['title', 'subtitle', 'slug', 'thumbnail_path', 'cover_path', 'cover_focus', 'description', 'legacy_path', 'sort_order', 'is_active'];
 
     protected $casts = ['is_active' => 'boolean'];
 
@@ -22,11 +22,19 @@ class Event extends Model
     }
 
     /**
-     * Preferred cover photo, falling back to the first gallery photo and then the thumbnail.
+     * The chosen cover photo, falling back to the first gallery photo and then the thumbnail.
      */
-    public function coverPath(): string
+    public function coverPath(): ?string
     {
-        return config('portal.event_covers')[$this->slug] ?? $this->photos->first()?->image_path ?? $this->thumbnail_path;
+        return $this->cover_path ?? $this->photos->first()?->image_path ?? ($this->thumbnail_path ?: null);
+    }
+
+    /**
+     * CSS position of the cover when it is cropped.
+     */
+    public function coverPosition(): string
+    {
+        return "object-position: {$this->cover_focus}% 50%";
     }
 
     /**

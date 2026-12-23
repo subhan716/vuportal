@@ -6,119 +6,151 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseModule;
 use App\Services\ActivityLogger;
+use App\Services\AdminList;
+use App\Services\ListOrder;
+use App\Services\PhotoStorage;
+use App\Services\TextLines;
+use App\Services\UniqueSlug;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Arr;
 
 class CourseController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
+        $list = new AdminList($request, 'courses');
+
         return view('admin.courses.index', [
-            'courses' => Course::withCount('modules')->orderBy('sort_order')->paginate(10),
+            'list' => $list,
+            'courses' => $list->paginate(Course::withCount('modules'), ['title', 'overview']),
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
-        return view('admin.courses.form', ['course' => new Course()]);
+        return view('admin.courses.form', ['course' => new Course(['is_active' => true])]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:150'],
-            'overview' => ['nullable', 'string'],
-            'duration' => ['nullable', 'string', 'max:80'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
+        $data = $this->validated($request);
         $course = Course::create([
-            'title' => $data['title'],
-            'slug' => Str::slug($data['title']),
-            'overview' => $data['overview'] ?? null,
-            'duration' => $data['duration'] ?? null,
-            'image_path' => $request->hasFile('image') ? 'storage/' . $request->file('image')->store('uploads/courses', 'public') : null,
-            'sort_order' => $data['sort_order'] ?? 0,
-            'is_active' => $request->boolean('is_active', true),
+            ...$data,
+            'slug' => UniqueSlug::for(Course::class, $data['title']),
+            'sort_order' => (int) Course::max('sort_order') + 1,
         ]);
-
         ActivityLogger::log('created_course', $course, "Added course: {$course->title}");
 
-        return redirect()->route('admin.courses.index')->with('success', 'Course created successfully.');
+        return redirect()->route('admin.courses.edit', $course)->with('success', 'Course saved. Now add its outline.');
     }
 
-    public function edit(Course $course)
+    public function edit(Course $course): View
     {
-        $course->load('modules');
-        return view('admin.courses.form', ['course' => $course]);
+        return view('admin.courses.form', ['course' => $course->load('modules')]);
     }
 
-    public function update(Request $request, Course $course)
+    public function update(Request $request, Course $course): RedirectResponse
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:150'],
-            'overview' => ['nullable', 'string'],
-            'duration' => ['nullable', 'string', 'max:80'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $data = $this->validated($request);
+        $previous = $course->image_path;
 
-        $payload = [
-            'title' => $data['title'],
-            'overview' => $data['overview'] ?? null,
-            'duration' => $data['duration'] ?? null,
-            'sort_order' => $data['sort_order'] ?? 0,
-            'is_active' => $request->boolean('is_active'),
-        ];
-
-        if ($request->hasFile('image')) {
-            $payload['image_path'] = 'storage/' . $request->file('image')->store('uploads/courses', 'public');
+        $course->update($data);
+        if ($course->image_path !== $previous) {
+            PhotoStorage::delete($previous);
         }
-
-        $course->update($payload);
         ActivityLogger::log('updated_course', $course, "Updated course: {$course->title}");
 
-        return redirect()->route('admin.courses.index')->with('success', 'Course updated successfully.');
+        return redirect()->route('admin.courses.edit', $course)->with('success', 'Course saved.');
     }
 
-    public function storeModule(Request $request, Course $course)
+    public function destroy(Course $course): RedirectResponse
+    {
+        $course->delete();
+        PhotoStorage::delete($course->image_path);
+        ActivityLogger::log('deleted_course', null, "Deleted course: {$course->title}");
+
+        return redirect()->to(AdminList::url('courses'))->with('success', "“{$course->title}” deleted.");
+    }
+
+    public function storeModule(Request $request, Course $course): RedirectResponse
+    {
+        $module = $course->modules()->create([
+            ...$this->validatedModule($request),
+            'sort_order' => (int) $course->modules()->max('sort_order') + 1,
+        ]);
+        ActivityLogger::log('added_course_module', $course, "Added “{$module->title}” to the {$course->title} outline");
+
+        return $this->backToOutline($course, "“{$module->title}” added.");
+    }
+
+    public function updateModule(Request $request, CourseModule $module): RedirectResponse
+    {
+        $module->update($this->validatedModule($request));
+        ActivityLogger::log('updated_course_module', $module->course, "Updated “{$module->title}” in the {$module->course->title} outline");
+
+        return $this->backToOutline($module->course, "“{$module->title}” saved.");
+    }
+
+    public function moveModule(Request $request, CourseModule $module): RedirectResponse
+    {
+        ListOrder::step($module, $this->direction($request), $module->course->modules()->reorder()->getQuery());
+
+        return $this->backToOutline($module->course);
+    }
+
+    public function destroyModule(CourseModule $module): RedirectResponse
+    {
+        $module->delete();
+        ActivityLogger::log('deleted_course_module', $module->course, "Deleted “{$module->title}” from the {$module->course->title} outline");
+
+        return $this->backToOutline($module->course, "“{$module->title}” deleted.");
+    }
+
+    private function backToOutline(Course $course, ?string $message = null): RedirectResponse
+    {
+        $redirect = redirect()->route('admin.courses.edit', $course)->withFragment('outline');
+
+        return $message ? $redirect->with('outline_saved', $message) : $redirect;
+    }
+
+    private function direction(Request $request): string
+    {
+        return $request->validate(['direction' => ['required', 'in:up,down']])['direction'];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validated(Request $request): array
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
-            'topics' => ['required', 'array', 'min:1'],
-            'topics.*' => ['required', 'string', 'max:255'],
-        ]);
+            'duration' => ['nullable', 'string', 'max:80'],
+            'overview' => ['nullable', 'string', 'max:5000'],
+            'image' => ['nullable', ...PhotoStorage::RULES],
+        ], ['image.*' => PhotoStorage::MESSAGE]);
 
-        $topics = array_values(array_filter(array_map('trim', $data['topics'])));
-        CourseModule::create([
-            'course_id' => $course->id,
-            'title' => $data['title'],
-            'topics' => $topics,
-            'sort_order' => ($course->modules()->max('sort_order') ?? 0) + 1,
-        ]);
+        if ($request->hasFile('image')) {
+            $data['image_path'] = PhotoStorage::store($request->file('image'), 'courses');
+        }
 
-        ActivityLogger::log('added_course_module', $course, "Added module '{$data['title']}' to {$course->title}");
-
-        return back()->with('success', 'Course module added.');
+        return [...Arr::except($data, 'image'), 'is_active' => $request->boolean('is_active')];
     }
 
-    public function destroyModule(CourseModule $module)
+    /**
+     * The course details are on the same page, so these errors get their own bag.
+     *
+     * @return array{title: string, topics: list<string>}
+     */
+    private function validatedModule(Request $request): array
     {
-        $module->delete();
-        ActivityLogger::log('deleted_course_module', null, 'Deleted course module');
+        $data = $request->validateWithBag('module', [
+            'module_title' => ['required', 'string', 'max:150'],
+            'module_topics' => ['required', 'string', 'max:10000'],
+        ], [], ['module_title' => 'heading', 'module_topics' => 'topics']);
 
-        return back()->with('success', 'Course module removed.');
-    }
-
-    public function destroy(Course $course)
-    {
-        $title = $course->title;
-        $course->delete();
-        ActivityLogger::log('deleted_course', null, "Deleted course: {$title}");
-
-        return redirect()->route('admin.courses.index')->with('success', 'Course deleted.');
+        return ['title' => $data['module_title'], 'topics' => TextLines::items($data['module_topics'])];
     }
 }

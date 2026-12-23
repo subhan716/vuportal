@@ -1,6 +1,6 @@
 @if ($paginator->hasPages())
     <nav aria-label="Pages" class="flex flex-wrap items-center justify-between gap-6 border-t border-rule pt-6 text-base">
-        <p class="text-prose">{{ $paginator->firstItem() }} to {{ $paginator->lastItem() }} of {{ $paginator->total() }}</p>
+        <p class="text-prose">{{ $labels->text('label_range', [':first' => $paginator->firstItem(), ':last' => $paginator->lastItem(), ':total' => $paginator->total()]) }}</p>
         <ul class="flex items-center gap-1">
             @if (! $paginator->onFirstPage())
                 <li><a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Previous page" class="flex h-11 w-11 items-center justify-center text-ink transition-colors hover:text-vu"><x-arrow class="-scale-x-100" /></a></li>

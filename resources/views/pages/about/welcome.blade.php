@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Welcome Message - Computer Connection Institute VU Sialkot')
+@section('title', $about->text('welcome_seo_title'))
 
 @section('hero')
-    <x-page-hero title="Welcome, new students" photo="images/events/orientation-fall-2022-9/09.jpg" alt="An instructor teaching from the front of a lecture hall at the Fall 2022 orientation" />
+    <x-page-hero :title="$about->text('welcome_title')" :photo="$about->text('welcome_photo')" :alt="$about->text('welcome_photo_alt')" :focus="$about->text('welcome_photo_position').'%'" />
 @endsection
 
 @section('content')
@@ -20,7 +20,7 @@
             @endforeach
         </div>
         <div class="lg:col-span-4 lg:col-start-9">
-            <h2 class="font-display text-2xl leading-tight font-medium tracking-[-0.03em] text-ink">At Orientation you will find out more about</h2>
+            <h2 class="font-display text-2xl leading-tight font-medium tracking-[-0.03em] text-ink">{{ $about->text('welcome_topics_title') }}</h2>
             <ul class="mt-5 border-b border-rule text-lg font-medium text-ink">
                 @foreach ($about->lines('welcome_topics') as $topic)
                     <li class="border-t border-rule py-3">{{ $topic }}</li>

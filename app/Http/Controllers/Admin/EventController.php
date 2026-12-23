@@ -6,132 +6,166 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\EventPhoto;
 use App\Services\ActivityLogger;
+use App\Services\AdminList;
+use App\Services\ListOrder;
+use App\Services\PhotoStorage;
+use App\Services\UniqueSlug;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class EventController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $q = trim((string) $request->query('q', ''));
-        $query = Event::withCount('photos')->orderBy('sort_order');
-        if ($q !== '') {
-            $query->where(fn ($sub) => $sub->where('title', 'like', "%{$q}%")->orWhere('subtitle', 'like', "%{$q}%"));
-        }
+        $list = new AdminList($request, 'events');
 
         return view('admin.events.index', [
-            'events' => $query->paginate(10)->withQueryString(),
-            'q' => $q,
+            'list' => $list,
+            'events' => $list->paginate(
+                Event::with(['photos' => fn ($query) => $query->limit(1)])->withCount('photos'),
+                ['title', 'subtitle'],
+            ),
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
-        return view('admin.events.form', ['event' => new Event()]);
+        return view('admin.events.form', ['event' => new Event]);
     }
 
-    public function store(Request $request)
+    /**
+     * A new event goes first and stays hidden until it has photos.
+     */
+    public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:180'],
-            'subtitle' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'thumbnail' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'photos.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        $thumbPath = 'storage/' . $request->file('thumbnail')->store('uploads/events/thumbnails', 'public');
-
         $event = Event::create([
-            'title' => $data['title'],
-            'subtitle' => $data['subtitle'] ?? null,
-            'slug' => Str::slug($data['title']) . '-' . time(),
-            'thumbnail_path' => $thumbPath,
-            'description' => $data['description'] ?? null,
-            'sort_order' => $data['sort_order'] ?? 0,
-            'is_active' => $request->boolean('is_active', true),
+            ...$this->validated($request),
+            'slug' => UniqueSlug::for(Event::class, $request->input('title')),
+            'thumbnail_path' => '',
+            'is_active' => false,
         ]);
+        ListOrder::place($event, 1);
 
-        if ($request->hasFile('photos')) {
-            foreach ($request->file('photos') as $i => $file) {
-                EventPhoto::create([
-                    'event_id' => $event->id,
-                    'image_path' => 'storage/' . $file->store("uploads/events/{$event->id}", 'public'),
-                    'sort_order' => $i + 1,
-                ]);
-            }
-        }
+        ActivityLogger::log('created_event', $event, "Added event: {$event->title}");
 
-        ActivityLogger::log('created_event', $event, "Created event: {$event->title}");
-
-        return redirect()->route('admin.events.index')->with('success', 'Event created successfully.');
+        return redirect()->route('admin.events.edit', $event)->with('success', 'Event saved but still hidden. Add its photos, then show it on the website.');
     }
 
-    public function edit(Event $event)
+    public function edit(Event $event): View
     {
-        $event->load('photos');
-        return view('admin.events.form', ['event' => $event]);
+        return view('admin.events.form', [
+            'event' => $event->load('photos'),
+            'position' => Event::where('sort_order', '<', $event->sort_order)->count() + 1,
+            'total' => Event::count(),
+        ]);
     }
 
-    public function update(Request $request, Event $event)
+    public function update(Request $request, Event $event): RedirectResponse
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:180'],
-            'subtitle' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'photos.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $data = $this->validated($request);
+        $position = $request->validate(['position' => ['nullable', 'integer', 'min:1', 'max:'.Event::count()]])['position'] ?? null;
+        $isActive = $request->boolean('is_active');
 
-        $payload = [
-            'title' => $data['title'],
-            'subtitle' => $data['subtitle'] ?? null,
-            'description' => $data['description'] ?? null,
-            'sort_order' => $data['sort_order'] ?? 0,
-            'is_active' => $request->boolean('is_active'),
-        ];
-
-        if ($request->hasFile('thumbnail')) {
-            $payload['thumbnail_path'] = 'storage/' . $request->file('thumbnail')->store('uploads/events/thumbnails', 'public');
+        if ($isActive && $event->coverPath() === null) {
+            throw ValidationException::withMessages(['is_active' => 'Add at least one photo before showing this event.']);
         }
 
-        $event->update($payload);
-
-        if ($request->hasFile('photos')) {
-            $maxOrder = $event->photos()->max('sort_order') ?? 0;
-            foreach ($request->file('photos') as $i => $file) {
-                EventPhoto::create([
-                    'event_id' => $event->id,
-                    'image_path' => 'storage/' . $file->store("uploads/events/{$event->id}", 'public'),
-                    'sort_order' => $maxOrder + $i + 1,
-                ]);
-            }
+        $event->update([...$data, 'is_active' => $isActive]);
+        if ($position !== null) {
+            ListOrder::place($event, (int) $position);
         }
 
         ActivityLogger::log('updated_event', $event, "Updated event: {$event->title}");
 
-        return redirect()->route('admin.events.edit', $event)->with('success', 'Event updated successfully.');
+        return redirect()->route('admin.events.edit', $event)->with('success', 'Event saved.');
     }
 
-    public function destroyPhoto(EventPhoto $photo)
+    /**
+     * Add one gallery photo. The page sends a selection one photo at a time, and the size of the batch with the last one.
+     */
+    public function storePhoto(Request $request, Event $event): JsonResponse
     {
-        $eventId = $photo->event_id;
+        $request->validate([
+            'photo' => ['required', ...PhotoStorage::RULES],
+            'batch' => ['nullable', 'integer', 'min:1', 'max:1000'],
+        ], ['photo.*' => PhotoStorage::MESSAGE]);
+
+        $event->photos()->create([
+            'image_path' => PhotoStorage::store($request->file('photo'), "events/{$event->id}"),
+            'sort_order' => (int) $event->photos()->max('sort_order') + 1,
+        ]);
+
+        if ($count = $request->integer('batch')) {
+            ActivityLogger::log('added_event_photos', $event, "Added {$count} ".Str::plural('photo', $count)." to {$event->title}");
+        }
+
+        return response()->json(['saved' => true], 201);
+    }
+
+    /**
+     * Choose the cover photo, or which part of it stays in view.
+     */
+    public function updateCover(Request $request, Event $event): RedirectResponse
+    {
+        $data = $request->validate([
+            'photo' => ['nullable', 'integer'],
+            'cover_focus' => ['nullable', 'integer', 'between:0,100'],
+        ]);
+
+        $changes = ['cover_focus' => (int) ($data['cover_focus'] ?? 50)];
+        if (isset($data['photo'])) {
+            $changes['cover_path'] = $event->photos()->findOrFail($data['photo'])->image_path;
+        }
+
+        $event->update($changes);
+        ActivityLogger::log('updated_event', $event, "Changed the cover of {$event->title}");
+
+        return redirect()->route('admin.events.edit', $event)->with('success', 'Cover saved.');
+    }
+
+    public function destroyPhoto(EventPhoto $photo): RedirectResponse
+    {
+        $event = $photo->event;
+
+        if ($event->is_active && $event->photos()->count() === 1) {
+            return redirect()->route('admin.events.edit', $event)->withErrors(['photos' => 'An event on the website needs at least one photo. Add another photo first, or hide the event.']);
+        }
+
+        if ($event->cover_path === $photo->image_path) {
+            $event->update(['cover_path' => null, 'cover_focus' => 50]);
+        }
+
         $photo->delete();
-        ActivityLogger::log('deleted_event_photo', null, "Deleted photo from event #{$eventId}");
+        PhotoStorage::delete($photo->image_path);
+        ActivityLogger::log('deleted_event_photo', $event, "Deleted a photo from {$event->title}");
 
-        return back()->with('success', 'Photo removed from gallery.');
+        return redirect()->route('admin.events.edit', $event)->with('success', 'Photo deleted.');
     }
 
-    public function destroy(Event $event)
+    public function destroy(Event $event): RedirectResponse
     {
-        $title = $event->title;
-        $event->delete();
-        ActivityLogger::log('deleted_event', null, "Deleted event: {$title}");
+        $photos = $event->photos()->pluck('image_path')->push($event->thumbnail_path);
 
-        return redirect()->route('admin.events.index')->with('success', 'Event deleted.');
+        $event->delete();
+        $photos->each(PhotoStorage::delete(...));
+        ActivityLogger::log('deleted_event', null, "Deleted event: {$event->title}");
+
+        return redirect()->to(AdminList::url('events'))->with('success', "“{$event->title}” deleted.");
+    }
+
+    /**
+     * @return array{title: string, subtitle: ?string, description: ?string}
+     */
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:180'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:20000'],
+        ], [], ['subtitle' => 'longer title', 'description' => 'write-up']);
     }
 }

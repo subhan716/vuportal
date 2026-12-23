@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ContactInquiry;
 use App\Models\ImportantDate;
+use App\Services\PortalLayout;
 use Illuminate\Http\Request;
 
 class ContactController extends Controller
@@ -15,7 +16,7 @@ class ContactController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, PortalLayout $layout)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -24,8 +25,11 @@ class ContactController extends Controller
             'inquiry' => ['required', 'string', 'max:2000'],
         ]);
 
-        ContactInquiry::create($validated);
+        // People never see this field, so only automated senders fill it in.
+        if (blank($request->input('contact_reference'))) {
+            ContactInquiry::create($validated);
+        }
 
-        return to_route('contact')->withFragment('inquiry-form')->with('success', 'Thank you! Your inquiry has been submitted successfully.');
+        return to_route('contact')->withFragment('inquiry-form')->with('success', $layout->labels()->text('contact_thanks'));
     }
 }

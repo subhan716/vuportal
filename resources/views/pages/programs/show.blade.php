@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', $course->title . ' - CCI VU Sialkot')
+@section('title', $labels->text('course_seo_title', [':course' => $course->title]))
 
 @section('hero')
-    <x-page-hero :title="$course->title" lead="CCI professional course" />
+    <x-page-hero :title="$course->title" :lead="$labels->text('course_lead')" />
 @endsection
 
 @section('content')
@@ -15,7 +15,7 @@
                 @endif
                 @if ($course->duration)
                     <dl class="max-w-[300px] flex-1 border-t border-gold pt-4 lg:mt-8">
-                        <dt class="text-base text-prose">Duration</dt>
+                        <dt class="text-base text-prose">{{ $labels->text('course_duration_label') }}</dt>
                         <dd class="mt-1 font-display text-3xl leading-tight font-medium tracking-[-0.03em] text-ink">{{ $course->duration }}</dd>
                     </dl>
                 @endif
@@ -25,7 +25,7 @@
         <div class="space-y-14 lg:col-span-8 lg:space-y-20">
             @if ($course->overview)
                 <section>
-                    <h2 class="font-display text-2xl font-medium tracking-[-0.03em] text-ink">Course overview</h2>
+                    <h2 class="font-display text-2xl font-medium tracking-[-0.03em] text-ink">{{ $labels->text('course_overview_title') }}</h2>
                     <p class="mt-4 font-display text-[clamp(1.25rem,1.05rem+0.9vw,1.75rem)] leading-[1.45] tracking-[-0.02em] text-pretty text-prose">{{ $course->overview }}</p>
                 </section>
             @endif
@@ -33,9 +33,9 @@
             @if ($course->modules->isNotEmpty())
                 <section data-outline>
                     <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                        <h2 class="font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] text-ink">Course outline</h2>
+                        <h2 class="font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] text-ink">{{ $labels->text('course_outline_title') }}</h2>
                         @if ($course->modules->count() > 1)
-                            <button type="button" data-outline-toggle class="min-h-11 cursor-pointer text-base text-vu"><span class="text-link">Open all</span></button>
+                            <button type="button" data-outline-toggle data-open-text="{{ $labels->text('label_open_all') }}" data-close-text="{{ $labels->text('label_close_all') }}" class="min-h-11 cursor-pointer text-base text-vu"><span class="text-link">{{ $labels->text('label_open_all') }}</span></button>
                         @endif
                     </div>
                     <div class="mt-6 border-b border-rule lg:mt-8">
@@ -44,7 +44,7 @@
                                 <summary class="group flex min-h-18 cursor-pointer list-none items-center justify-between gap-6 py-4">
                                     <h3 class="font-display text-[clamp(1.25rem,1.1rem+0.7vw,1.625rem)] leading-tight font-medium tracking-[-0.03em] text-ink transition-colors group-hover:text-vu">{{ $module->title }}</h3>
                                     <span class="flex shrink-0 items-center gap-5 text-base text-prose">
-                                        <span>{{ count($module->topics ?? []) }} {{ Str::plural('topic', count($module->topics ?? [])) }}</span>
+                                        <span>{{ $labels->count('label_topics', count($module->topics ?? [])) }}</span>
                                         <span class="outline-sign" aria-hidden="true"></span>
                                     </span>
                                 </summary>
@@ -67,7 +67,7 @@
     @if ($allCourses->count() > 1)
         <section class="on-ink bg-ink text-white">
             <div class="shell grid gap-x-10 gap-y-8 py-14 lg:grid-cols-12 lg:py-24">
-                <h2 class="font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] lg:col-span-4">Other CCI courses</h2>
+                <h2 class="font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] lg:col-span-4">{{ $labels->text('course_other_title') }}</h2>
                 <ul data-reveal="up" class="grid gap-x-10 sm:grid-cols-2 lg:col-span-8">
                     @foreach ($allCourses->where('slug', '!=', $slug) as $other)
                         <li class="border-t border-white/20">

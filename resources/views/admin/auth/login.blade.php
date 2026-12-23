@@ -3,67 +3,52 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login • CCI VU Sialkot</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    @vite(['resources/css/app.css'])
+    <meta name="robots" content="noindex, nofollow">
+    <title>Sign in - Virtual University, Sialkot</title>
+    <link rel="icon" href="{{ asset(app(\App\Services\PortalLayout::class)->settings()->text('logo')) }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+    @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
-<body class="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-    <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-        <div class="h-1.5 bg-gradient-to-r from-[#003366] via-[#0066cc] to-[#38bdf8]"></div>
+<body class="bg-white">
+    <div class="grid min-h-dvh lg:grid-cols-[minmax(28rem,2fr)_3fr]">
+        <main class="flex flex-col px-6 py-8 sm:px-12">
+            <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-3 self-start font-semibold">
+                <img src="{{ asset(app(\App\Services\PortalLayout::class)->settings()->text('logo')) }}" alt="" width="36" height="36" class="h-9 w-9 rounded-full object-cover">
+                Virtual University, Sialkot
+            </a>
 
-        <div class="p-8 space-y-6">
-            <div class="flex items-center gap-3.5">
-                <img src="{{ asset('images/cci-logo.jpg') }}" alt="CCI Logo" class="w-12 h-12 rounded-xl border border-slate-200 object-cover shrink-0">
-                <div>
-                    <h1 class="text-lg font-extrabold text-[#0a192f] leading-tight">CCI • VU Sialkot</h1>
-                    <p class="text-xs text-slate-500 font-medium">Admin Portal Sign In</p>
-                </div>
+            <div class="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
+                <h1 class="text-2xl font-semibold tracking-tight">Sign in to the admin panel</h1>
+
+                @if ($errors->any())
+                    <p role="alert" id="login-error" class="mt-6 flex gap-2.5 rounded-md border border-red-300 bg-red-50 px-3.5 py-3 text-red-800"><x-admin.icon name="alert" class="mt-0.5" /> <span class="min-w-0 wrap-anywhere">{{ $errors->first() }}</span></p>
+                @endif
+
+                <form action="{{ route('admin.login.submit') }}" method="POST" class="mt-6 space-y-5">
+                    @csrf
+                    <div>
+                        <label for="email" class="mb-1.5 block font-medium">Email</label>
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" required maxlength="150" autocomplete="username" autocapitalize="none" spellcheck="false" @if (! old('email')) autofocus @endif @if ($errors->any()) aria-describedby="login-error" @endif class="admin-input">
+                    </div>
+                    <div>
+                        <label for="password" class="mb-1.5 block font-medium">Password</label>
+                        <div class="relative">
+                            <input id="password" type="password" name="password" required maxlength="200" autocomplete="current-password" @if (old('email')) autofocus @endif class="admin-input pr-16">
+                            <button type="button" data-password-toggle aria-controls="password" aria-pressed="false" aria-label="Show password" class="absolute inset-y-0 right-0 min-w-14 rounded-r-md px-3 font-medium text-accent">Show</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="admin-btn admin-btn-primary min-h-11 w-full">Sign in</button>
+                </form>
+
+                <p class="mt-6 text-muted">Forgot your password? Ask a super admin to set a new one.</p>
             </div>
 
-            @if ($errors->any())
-                <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
-                    {{ $errors->first() }}
-                </div>
-            @endif
-
-            <form action="{{ route('admin.login.submit') }}" method="POST" class="space-y-4">
-                @csrf
-                <div>
-                    <label for="email" class="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
-                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
-                           placeholder="admin@cci.edu.pk"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-[#0066cc] focus:ring-2 focus:ring-[#0066cc]/20 transition">
-                </div>
-
-                <div>
-                    <label for="password" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
-                    <input id="password" type="password" name="password" required
-                           placeholder="••••••••"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-[#0066cc] focus:ring-2 focus:ring-[#0066cc]/20 transition">
-                </div>
-
-                <button type="submit" id="login-submit-btn"
-                        class="w-full py-2.5 rounded-xl bg-[#003366] hover:bg-[#0066cc] text-white font-bold text-sm shadow-sm transition cursor-pointer">
-                    Sign In
-                </button>
-            </form>
-
-            <script>
-                document.querySelector('form')?.addEventListener('submit', () => {
-                    const btn = document.getElementById('login-submit-btn');
-                    if (btn) {
-                        btn.disabled = true;
-                        btn.classList.add('opacity-75', 'cursor-not-allowed');
-                        btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-1.5"></i> Signing in...';
-                    }
-                });
-            </script>
-
-            <div class="pt-4 border-t border-slate-100 text-center">
-                <a href="{{ route('home') }}" class="text-xs font-semibold text-slate-500 hover:text-[#0066cc] transition">
-                    &larr; Back to Main Website
-                </a>
-            </div>
+            <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center self-start text-muted hover:text-ink hover:underline">Back to the website</a>
+        </main>
+        <div class="relative overflow-hidden bg-ink max-lg:hidden">
+            <x-photo path="images/events/orientation-fall-2017-33/04.jpg" alt="" :widths="[960, 1600]" sizes="60vw" eager class="absolute inset-0 h-full w-full object-cover object-[45%_50%]" />
         </div>
     </div>
 </body>

@@ -8,7 +8,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | Transcribed from the campus's own Fall 2026 faculty posters, stored in
-    | public/imagess/fac-*.webp. Update this list when new posters are issued.
+    | public/imagess/fac-*.webp. It only fills a new database: after that, the
+    | faculties are edited in the admin panel.
     |
     */
 
@@ -62,154 +63,95 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Admissions
+    | Degree Levels
     |--------------------------------------------------------------------------
     |
-    | Transcribed from the campus brochure and document checklist stored in
-    | public/images/admissions. The open session itself is an admin setting.
+    | Transcribed from the campus brochure in public/images/admissions. Like the
+    | faculties, they only fill a new database.
     |
     */
 
-    'admissions' => [
-        'levels' => [
-            ['name' => 'MS and MBA', 'url' => 'https://vu.edu.pk/AboutUs/ProgramsOffered?Degree=MS', 'programs' => ['MS Computer Science', 'MBA']],
-            ['name' => 'BS degrees', 'url' => 'https://vu.edu.pk/AboutUs/ProgramsOffered?Degree=BS', 'programs' => [
-                'Accounting & Finance', 'B.Ed. (Hons.) Elementary', 'B.Ed. (Hons.) Early Childhood Care and Education', 'BBIT (Bachelor of Business & Information Technology)',
-                'Bioinformatics', 'Biotechnology', 'Business Administration', 'Commerce', 'Computer Science', 'Data Science', 'Economics', 'English (Applied Linguistics)',
-                'Information Technology', 'Islamic Studies', 'Mass Communication', 'Mathematics', 'Psychology', 'Public Administration', 'Sociology', 'Software Engineering',
-                'Statistics', 'Zoology',
-            ]],
-            ['name' => 'Associate degrees (ADP)', 'url' => 'https://vu.edu.pk/AboutUs/ProgramsOffered?Degree=Associate%20Degree%20Programs', 'programs' => [
-                'Accounting & Finance', 'Biotechnology', 'Business Administration', 'Business Analytics', 'Commerce', 'Computer Networking', 'Computer Science', 'Data Science',
-                'DBMS (Database Management System)', 'Early Childhood Care & Education', 'Economics', 'Education', 'English (Applied Linguistics)', 'HRM (Human Resource Management)',
-                'Islamic Banking', 'Mass Communication', 'Mathematics', 'Operations Management', 'Psychology', 'Public Administration', 'Sales and Marketing', 'Sociology',
-                'Statistics', 'Supply Chain Management', 'Web Design & Development', 'Zoology',
-            ]],
-            ['name' => 'B.Ed.', 'url' => 'https://vu.edu.pk/AboutUs/ProgramsOffered?Degree=B.Ed', 'programs' => ['B.Ed. Elementary (2.5 years)', 'B.Ed. Secondary (1.5 years)']],
-            ['name' => 'Diplomas', 'url' => null, 'programs' => [
-                'Accounting', 'Accounting and Finance', 'Applied Psychology', 'Banking & Finance', 'Bioinformatics', 'Business Administration', 'Computer Science',
-                'ELT (English Language Teaching)', 'Entrepreneurship & SME Management', 'Finance', 'HRM', 'Information Technology', 'Linguistics', 'Marketing Management',
-                'Molecular Biology', 'Public Administration', 'Television Production',
-            ]],
-            ['name' => 'Specialization certificates', 'url' => null, 'programs' => ['Finance', 'Management', 'HRM', 'Marketing', 'Banking']],
-        ],
-        'routes' => [
-            'BS 5th semester (lateral entry)' => 'Equivalent to the old MA/MSc.',
-            'Associate degree in Arts or Science' => 'Equivalent to the old BA/BSc.',
-            'Zero Semester' => 'For applicants with less than 45% marks, in specific programs.',
-            'Certificate courses' => 'For professionals.',
-        ],
-        'short_courses' => [
-            'IT Basics Training' => '2 months',
-            'AI Graphic Design' => '2 months',
-            'Frontend Development' => '2 months',
-            'AI Basics Training' => '1 month',
-            'Video Editing' => '1 month',
-            'SPSS Data Analysis' => '1 month',
-        ],
+    'degree_levels' => [
+        ['name' => 'MS and MBA', 'url' => 'https://vu.edu.pk/AboutUs/ProgramsOffered?Degree=MS', 'programs' => ['MS Computer Science', 'MBA']],
+        ['name' => 'BS degrees', 'url' => 'https://vu.edu.pk/AboutUs/ProgramsOffered?Degree=BS', 'programs' => [
+            'Accounting & Finance', 'B.Ed. (Hons.) Elementary', 'B.Ed. (Hons.) Early Childhood Care and Education', 'BBIT (Bachelor of Business & Information Technology)',
+            'Bioinformatics', 'Biotechnology', 'Business Administration', 'Commerce', 'Computer Science', 'Data Science', 'Economics', 'English (Applied Linguistics)',
+            'Information Technology', 'Islamic Studies', 'Mass Communication', 'Mathematics', 'Psychology', 'Public Administration', 'Sociology', 'Software Engineering',
+            'Statistics', 'Zoology',
+        ]],
+        ['name' => 'Associate degrees (ADP)', 'url' => 'https://vu.edu.pk/AboutUs/ProgramsOffered?Degree=Associate%20Degree%20Programs', 'programs' => [
+            'Accounting & Finance', 'Biotechnology', 'Business Administration', 'Business Analytics', 'Commerce', 'Computer Networking', 'Computer Science', 'Data Science',
+            'DBMS (Database Management System)', 'Early Childhood Care & Education', 'Economics', 'Education', 'English (Applied Linguistics)', 'HRM (Human Resource Management)',
+            'Islamic Banking', 'Mass Communication', 'Mathematics', 'Operations Management', 'Psychology', 'Public Administration', 'Sales and Marketing', 'Sociology',
+            'Statistics', 'Supply Chain Management', 'Web Design & Development', 'Zoology',
+        ]],
+        ['name' => 'B.Ed.', 'url' => 'https://vu.edu.pk/AboutUs/ProgramsOffered?Degree=B.Ed', 'programs' => ['B.Ed. Elementary (2.5 years)', 'B.Ed. Secondary (1.5 years)']],
+        ['name' => 'Diplomas', 'url' => null, 'programs' => [
+            'Accounting', 'Accounting and Finance', 'Applied Psychology', 'Banking & Finance', 'Bioinformatics', 'Business Administration', 'Computer Science',
+            'ELT (English Language Teaching)', 'Entrepreneurship & SME Management', 'Finance', 'HRM', 'Information Technology', 'Linguistics', 'Marketing Management',
+            'Molecular Biology', 'Public Administration', 'Television Production',
+        ]],
+        ['name' => 'Specialization certificates', 'url' => null, 'programs' => ['Finance', 'Management', 'HRM', 'Marketing', 'Banking']],
     ],
 
     /*
     |--------------------------------------------------------------------------
-    | Student Links
-    |--------------------------------------------------------------------------
-    */
-
-    'student_links' => [
-        'VULMS' => 'https://vulms.vu.edu.pk',
-        'VU Datesheet' => 'https://datesheet.vu.edu.pk',
-        'VU Student Handbook' => 'https://handbook.vu.edu.pk/',
-        'VU Open CourseWare' => 'https://ocw.vu.edu.pk',
-        'VU Email' => 'http://gmail.vu.edu.pk',
-        'VU Societies' => 'http://societies.vu.edu.pk',
-        'VU Contact List' => 'https://www.vu.edu.pk/contact',
-        'We Care' => 'https://wecare.vu.edu.pk/',
-        'VU Global Languages' => 'https://gl.vu.edu.pk/',
-        'Computer Proficiency License' => 'https://cpl.vu.edu.pk/',
-        'DigiSkills' => 'https://digiskills.pk/',
-        'MIT Open CourseWare' => 'https://ocw.mit.edu/',
-        'Khan Academy' => 'https://www.khanacademy.org/',
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Affiliations
-    |--------------------------------------------------------------------------
-    */
-
-    'affiliations' => [
-        'Virtual University of Pakistan' => 'Computer Connection Institute is the Sialkot Virtual Campus of the Virtual University of the Government of Pakistan, whose founder is Dr. Atta-ur-Rehman / Dr. Naveed A Malik and whose Chancellor is the President of Pakistan. It offers MS, BS, M.Ed., diplomas, ADP, B.Ed., additional specializations, Zero Semester for students having a lower percentage, and various professional certificate programs. Established in March 2002.',
-        'Pakistan Computer Bureau' => 'The Pakistan Computer Bureau of the Ministry of Information Technology, Islamabad, has chosen Computer Connection Institute as a Computer Training Institute for Government Employees of Pakistan.',
-        'Skill Development Council' => 'The Skill Development Council of the Government of Pakistan has extended its accreditation to CCI to conduct one-year advance diploma courses (DIT Advance).',
-        'UN Information Center' => 'The UN Information Center has chosen Computer Connection Institute to conduct online training for journalists on the occasion of the World Press Freedom Day Workshop, and for ongoing such programmes.',
-        'Applied Excellence (Pvt.) Ltd. Islamabad' => 'Computer Connection Institute also trains Pakistan Government employees as data operators and for the Machine Readable Passport Project, in partnership with Applied Excellence.',
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Campuses
+    | Graduate Stories
     |--------------------------------------------------------------------------
     |
-    | Phone numbers come from the admin panel's site settings; "phone" is the
-    | fallback used when the setting is empty.
+    | The original site's story articles, keyed by their address. They only fill a
+    | new database: after that, stories are edited in the admin panel.
     |
     */
 
-    'campuses' => [
-        [
-            'slug' => 'railway-road',
-            'name' => 'Railway Road Campus',
-            'code' => 'PSKT01',
-            'address' => 'Next to HBL City Branch, Railway Road, Sialkot',
-            'whatsapp' => '0345 2882759',
-            'video' => '121854587',
-            'map' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3365.188681534743!2d74.53532177559612!3d32.4943857983764!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391eea670f4f738f%3A0x3faa35bf467aba4c!2sPSKT01%20-%20Computer%20Connection%2C%20Virtual%20University%20Sialkot%20Campus!5e0!3m2!1sen!2s!4v1694766018760!5m2!1sen!2s',
-            'phone_setting' => 'campus_phone',
-            'phone' => '+92 52 4598908 - 10',
+    'stories' => [
+        'ahmed-habib' => [
+            'name' => 'Ahmed Habib',
+            'subtitle' => 'Inter-UNI Ideas Evolution',
+            'photo_path' => 'images/AhmedHabib.jpg',
+            'photo_focus' => 80,
+            'feature_focus' => 50,
+            'is_featured' => false,
+            'content' => implode("\n\n", [
+                'Once again the talent of the students of Virtual University has been acknowledged among the other institutes. An event with the name “Inter-UNI Ideas Evolution” was held on 16th June 2015 at UMT Sialkot campus. This is the moment of pride for CCI that the idea of our student Ahmad Habib was rated the best. The core idea of Ahmad Habib was to create a new market entry strategy and business plan for students of fashion designing who are unaware of entering in practical fields to lead through their careers. Mian Hammad (Regional head JS Bank), Usman Dar (Director of VIP Ltd.) were honorable guests at the occasion. Performance of the students was rated by asking different questions by jury.',
+            ]),
         ],
-        [
-            'slug' => 'shahabpura',
-            'name' => 'Shahabpura Campus',
-            'code' => 'PSKTEXM',
-            'address' => 'Near MCB, City Tower, Shahabpura Road, Sialkot',
-            'whatsapp' => '0300 8678909',
-            'video' => '120782658',
-            'map' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3365.292802754006!2d74.52575107559599!3d32.491602398517536!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391eeb7ad6c54e3d%3A0xeed0d92de797ebc4!2sPSKTEXM%20-%20Computer%20Connection%2C%20Virtual%20University%20Sialkot%20Campus!5e0!3m2!1sen!2s!4v1694763645273!5m2!1sen!2s',
-            'phone_setting' => 'shahabpura_phone',
-            'phone' => '+92 52 3258906-07',
+        'haroon' => [
+            'name' => 'Dr. Haroon Mehmood',
+            'subtitle' => null,
+            'photo_path' => 'images/achievers/haroon-g.jpg',
+            'photo_focus' => 80,
+            'feature_focus' => 50,
+            'is_featured' => false,
+            'content' => implode("\n\n", [
+                'Dr. Haroon Mehmood is an Assistant Professor at National University of Computer and Emerging sciences. Haroon’s educational background is in Computer Science. He had been a Virtual University of Pakistan BS (Computer Science) student (Sep 2002 - Sep 2006) and achieved CGPA: 3.91/4.0 with Degree Project "Courier Management System" and was awarded with Gold medal in Bachelors degree. He explains that the Virtual University strengthened his determination and enabled him to consider careers such as a researcher and instructor in an academic institution or a quantitative researcher in the industry field on his own. He got a chance to study in Italy on scholarship on the basis of his excellent results in VU. So he moved to Italy and done his MS (Computer Engineering) Sep 2008 - Nov 2010 from Politecnico di Torino, Italy, scored 110/110 as final result with Final Thesis, "Validation Issues in Federated Identity Management Model". Moreover he completed his PhD (Jan 2011 - Feb 2014) from EDA Group, Dept. of Control and Computer Engineering Politecnico di Torino, Torino, Italy with Research area "Multi-criteria optimization for energy-efficient multi-core systems-on-chip"',
+                'He adds that his habit of self studying and familiarity with online education system made him able to Achieve Fully funded HEC scholarship for MS leading to PhD, Top score of 110/110 in Masters degree (according to Italian degree system). He explains these events and his interest in computer markets were his motivation to pursue a PhD in computer engineering. He shared that he wanted to study and research several aspects of embedded system design with particular emphasis on the design and modeling of reliable and power-efficient solutions. Moreover, he was interested in the analyses of how the various combinations and styles of memory and communication affect the real-time computation capability, reliability and its associated power consumption and propose new architectures and techniques to reduce overall aging and energy requirements of embedded systems.',
+                'Dr. Haroon Mehmood is grateful to the Virtual University of Pakistan for uprooting him as an achiever and he believes that if you have will only then you can win because the difference between a successful person and others is not a lack of strength, not a lack of knowledge, but rather lack of will.',
+            ]),
         ],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Homepage Graduate Stories
-    |--------------------------------------------------------------------------
-    |
-    | Slugs of the /success-stories/{slug} pages featured on the homepage, with
-    | the horizontal focus point used when cropping each portrait.
-    |
-    */
-
-    'featured_stories' => [
-        'sakeela' => ['image' => 'images/achievers/shkilanaeed-g.jpg', 'focus' => '88%'],
-        'rashid-ali' => ['image' => null, 'focus' => '55%'],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Graduate Story Profiles
-    |--------------------------------------------------------------------------
-    |
-    | Name, optional line under it, and photo for each story page. A story that
-    | is not listed uses its own title and image.
-    |
-    */
-
-    'story_profiles' => [
-        'ahmed-habib' => ['name' => 'Ahmed Habib', 'subtitle' => 'Inter-UNI Ideas Evolution', 'photo' => 'images/AhmedHabib.jpg', 'focus' => '80%'],
-        'haroon' => ['name' => 'Dr. Haroon Mehmood', 'subtitle' => null, 'photo' => 'images/achievers/haroon-g.jpg', 'focus' => '80%'],
-        'sakeela' => ['name' => 'Shakila Naheed', 'subtitle' => null, 'photo' => 'images/achievers/shkilanaeed-g.jpg', 'focus' => '75%'],
-        'rashid-ali' => ['name' => 'Rashid Ali', 'subtitle' => null, 'photo' => 'images/m-rashid.jpg', 'focus' => '50%'],
+        'sakeela' => [
+            'name' => 'Shakila Naheed',
+            'subtitle' => null,
+            'photo_path' => 'images/achievers/shkilanaeed-g.jpg',
+            'photo_focus' => 75,
+            'feature_focus' => 88,
+            'is_featured' => true,
+            'content' => implode("\n\n", [
+                'The journey had not been so easy for a married girl ShakilaNaheed who was awarded with a Gold medal from Virtual University on 6th Convocation. Shakila completed her Masters degree in Business studies with 3.98 CGPA. She got scholarships throughout her study tenure in VU. She also got first position in her bachelor’s degree. She said as she could not attend regular classes in VU but she attributes her success to her study planner. It gave her a sense of accomplishment and made her get things done, remember to do them.',
+                'She shared her motivation saying, “I want everyone to know the importance of getting education and chasing their dreams regardless of the circumstances they have. And now I feel I am armed with new knowledge, a lot of working experience and I am ready for the flight that will take me onwards to new horizons”.',
+            ]),
+        ],
+        'rashid-ali' => [
+            'name' => 'Rashid Ali',
+            'subtitle' => null,
+            'photo_path' => 'images/m-rashid.jpg',
+            'photo_focus' => 50,
+            'feature_focus' => 55,
+            'is_featured' => true,
+            'content' => implode("\n\n", [
+                'Rashid Ali a young, dynamic and self-motivated entrepreneur completed his 4 years bachelors in computer science from Virtual University of Pakistan Sialkot campus and then moved to Lahore after being selected in the Pakistan’s largest acceleration program PlanX run by Punjab Information Technology Board. He gained huge exposure and success; qualified the regional finals of Get in the Ring held in Riyadh, KSA; Selected and participated in the Startup Turkey among the top 50 global startups. He also qualified for the participation in Collision conference (USA) and many other achievements. Along with the professional career, he continued his study and now doing Master of Information Technology from Australia.',
+            ]),
+        ],
     ],
 
     /*
@@ -217,19 +159,11 @@ return [
     | Homepage Photo Direction
     |--------------------------------------------------------------------------
     |
-    | Horizontal focus points used when wide photos are cropped, and preferred
-    | cover photos for events. Anything not listed is centred, or uses the first
-    | photo in the event's gallery, so new admin uploads work without edits here.
+    | Horizontal focus points used when wide photos are cropped; anything not
+    | listed is centred. These only fill a new database: after that, covers and
+    | positions are chosen in the admin panel.
     |
     */
-
-    'slide_focus' => [
-        'data1/images/slider01.jpg' => ['wide' => '40%', 'narrow' => '55%'],
-        'data1/images/slider02.jpg' => ['wide' => '10%', 'narrow' => '39%'],
-        'data1/images/slider03.jpg' => ['wide' => '70%', 'narrow' => '76%'],
-        'data1/images/slider04.jpg' => ['wide' => '0%', 'narrow' => '22%'],
-        'data1/images/slider05.jpg' => ['wide' => '60%', 'narrow' => '66%'],
-    ],
 
     'photo_focus' => [
         'images/achievers/shakeel-11.jpg' => '78%',
@@ -251,28 +185,27 @@ return [
         'images/anum-g.jpg' => '95%',
         'images/waqas-g.jpg' => '98%',
         'images/anumtufail.jpg' => '70%',
-        'images/events/seminar-on-wp-and-job-fair-3/01.jpg' => '98%',
     ],
 
     'event_covers' => [
-        'sports-gala-1' => 'images/events/sports-gala-1/21.jpg',
-        'orientation-fall-2023-2' => 'images/events/orientation-fall-2023-2/22.jpg',
-        'seminar-on-wp-and-job-fair-3' => 'images/events/seminar-on-wp-and-job-fair-3/01.jpg',
-        'excursion-to-pipe-line-walk-4' => 'images/events/excursion-to-pipe-line-walk-4/08.jpg',
-        'rescue-1122-training-5' => 'images/events/rescue-1122-training-5/05.jpg',
-        'orientation-spring-2023-6' => 'images/events/orientation-spring-2023-6/04.jpg',
-        '12th-convocation-7' => 'images/events/12th-convocation-7/27.jpg',
-        'sports-gala-fall-2022-8' => 'images/events/sports-gala-fall-2022-8/36.jpg',
-        'anti-tobacco-session-13' => 'images/events/anti-tobacco-session-13/03.jpg',
-        'sports-gala-2021-15' => 'images/events/sports-gala-2021-15/05.jpg',
-        '11th-convocation-18' => 'images/events/11th-convocation-18/03.jpg',
-        'smeda-workshop-21' => 'images/events/smeda-workshop-21/02.jpg',
-        '10th-vu-convocation-24' => 'images/events/10th-vu-convocation-24/05.jpg',
-        'faculty-trip-2018-26' => 'images/events/faculty-trip-2018-26/02.jpg',
-        '9th-vu-convocation-31' => 'images/events/9th-vu-convocation-31/04.jpg',
-        'orientation-fall-2016-39' => 'images/events/orientation-fall-2016-39/08.jpg',
-        '7th-vu-convocation-43' => 'images/events/7th-vu-convocation-43/02.jpg',
-        '1st-convocation-48' => 'images/events/1st-convocation-48/11.jpg',
+        'sports-gala-1' => ['path' => 'images/events/sports-gala-1/21.jpg'],
+        'orientation-fall-2023-2' => ['path' => 'images/events/orientation-fall-2023-2/22.jpg'],
+        'seminar-on-wp-and-job-fair-3' => ['path' => 'images/events/seminar-on-wp-and-job-fair-3/01.jpg', 'focus' => 98],
+        'excursion-to-pipe-line-walk-4' => ['path' => 'images/events/excursion-to-pipe-line-walk-4/08.jpg'],
+        'rescue-1122-training-5' => ['path' => 'images/events/rescue-1122-training-5/05.jpg'],
+        'orientation-spring-2023-6' => ['path' => 'images/events/orientation-spring-2023-6/04.jpg'],
+        '12th-convocation-7' => ['path' => 'images/events/12th-convocation-7/27.jpg'],
+        'sports-gala-fall-2022-8' => ['path' => 'images/events/sports-gala-fall-2022-8/36.jpg'],
+        'anti-tobacco-session-13' => ['path' => 'images/events/anti-tobacco-session-13/03.jpg'],
+        'sports-gala-2021-15' => ['path' => 'images/events/sports-gala-2021-15/05.jpg'],
+        '11th-convocation-18' => ['path' => 'images/events/11th-convocation-18/03.jpg'],
+        'smeda-workshop-21' => ['path' => 'images/events/smeda-workshop-21/02.jpg'],
+        '10th-vu-convocation-24' => ['path' => 'images/events/10th-vu-convocation-24/05.jpg'],
+        'faculty-trip-2018-26' => ['path' => 'images/events/faculty-trip-2018-26/02.jpg'],
+        '9th-vu-convocation-31' => ['path' => 'images/events/9th-vu-convocation-31/04.jpg'],
+        'orientation-fall-2016-39' => ['path' => 'images/events/orientation-fall-2016-39/08.jpg'],
+        '7th-vu-convocation-43' => ['path' => 'images/events/7th-vu-convocation-43/02.jpg'],
+        '1st-convocation-48' => ['path' => 'images/events/1st-convocation-48/11.jpg'],
     ],
 
 ];

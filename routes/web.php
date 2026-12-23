@@ -6,12 +6,15 @@ use App\Http\Controllers\Admin\ActivityLogController as AdminActivityLogControll
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DegreeFacultyController as AdminDegreeFacultyController;
+use App\Http\Controllers\Admin\DegreeLevelController as AdminDegreeLevelController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\FacultyController as AdminFacultyController;
 use App\Http\Controllers\Admin\ImportantDateController as AdminImportantDateController;
 use App\Http\Controllers\Admin\InquiryController as AdminInquiryController;
+use App\Http\Controllers\Admin\ListController as AdminListController;
+use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
-use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\SliderController as AdminSliderController;
 use App\Http\Controllers\Admin\SuccessStoryController as AdminSuccessStoryController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -21,14 +24,13 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SearchController;
-use App\Models\ImportantDate;
-use App\Services\StoryArchive;
+use App\Http\Controllers\SuccessStoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/admissions', [AdmissionsController::class, 'index'])->name('admissions');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
-Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1')->name('contact.store');
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 
 Route::prefix('campus-life')->name('campus.')->group(function () {
@@ -45,17 +47,7 @@ Route::get('/programs/{slug}', [ProgramController::class, 'show'])->name('progra
 
 Route::get('/about/{section}', [AboutController::class, 'page'])->name('about.page');
 
-Route::get('/success-stories/{slug}', function (string $slug) {
-    $stories = StoryArchive::all();
-    abort_unless(isset($stories[$slug]), 404);
-
-    return view('pages.success_stories.show', [
-        'slug' => $slug,
-        'story' => $stories[$slug],
-        'allStories' => $stories,
-        'importantDates' => ImportantDate::active()->get(),
-    ]);
-})->name('success-stories.show');
+Route::get('/success-stories/{slug}', [SuccessStoryController::class, 'show'])->name('success-stories.show');
 
 // Legacy .html redirects
 Route::redirect('/index.html', '/', 301);
@@ -87,23 +79,42 @@ Route::redirect('/other_page/success_stories/rashid-ali.html', '/success-stories
 // Admin Panel Routes
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
+    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
 
-    Route::middleware(['auth', 'admin'])->group(function () {
+    Route::middleware(['auth', 'auth.session', 'admin'])->group(function () {
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
+        Route::delete('/profile/photo', [AdminProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
+        Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('profile.password');
+        Route::delete('/profile/devices', [AdminProfileController::class, 'signOutOtherDevices'])->name('profile.devices.destroy');
 
         Route::middleware('admin:super_admin,content_manager')->group(function () {
+            Route::get('/pages/{page}/{section?}', [AdminPageController::class, 'edit'])->name('pages.edit');
+            Route::put('/pages/{page}/{section}', [AdminPageController::class, 'update'])->name('pages.update');
+            Route::patch('/sliders/{slider}/move', [AdminSliderController::class, 'move'])->name('sliders.move');
             Route::resource('sliders', AdminSliderController::class)->except(['show']);
             Route::resource('important-dates', AdminImportantDateController::class)->except(['show']);
+            Route::controller(AdminListController::class)->prefix('lists/{list}')->name('lists.')->where(['list' => implode('|', array_keys(AdminListController::LISTS)), 'id' => '[0-9]+'])->group(function () {
+                Route::put('/order', 'updateOrder')->name('order');
+                Route::patch('/{id}/status', 'updateStatus')->name('status');
+                Route::patch('/{id}/top', 'moveToTop')->name('top');
+            });
             Route::resource('events', AdminEventController::class)->except(['show']);
+            Route::post('/events/{event}/photos', [AdminEventController::class, 'storePhoto'])->name('events.photos.store');
+            Route::put('/events/{event}/cover', [AdminEventController::class, 'updateCover'])->name('events.cover');
             Route::delete('/events/photos/{photo}', [AdminEventController::class, 'destroyPhoto'])->name('events.photos.destroy');
             Route::resource('success-stories', AdminSuccessStoryController::class)->except(['show']);
             Route::resource('courses', AdminCourseController::class)->except(['show']);
             Route::post('/courses/{course}/modules', [AdminCourseController::class, 'storeModule'])->name('courses.modules.store');
+            Route::put('/courses/modules/{module}', [AdminCourseController::class, 'updateModule'])->name('courses.modules.update');
+            Route::patch('/courses/modules/{module}/move', [AdminCourseController::class, 'moveModule'])->name('courses.modules.move');
             Route::delete('/courses/modules/{module}', [AdminCourseController::class, 'destroyModule'])->name('courses.modules.destroy');
+            Route::patch('/degree-faculties/{degree_faculty}/move', [AdminDegreeFacultyController::class, 'move'])->name('degree-faculties.move');
+            Route::resource('degree-faculties', AdminDegreeFacultyController::class)->except(['show']);
+            Route::patch('/degree-levels/{degree_level}/move', [AdminDegreeLevelController::class, 'move'])->name('degree-levels.move');
+            Route::resource('degree-levels', AdminDegreeLevelController::class)->except(['index', 'show']);
             Route::resource('achievers', AdminAchieverController::class)->except(['show']);
             Route::resource('faculty', AdminFacultyController::class)->except(['show']);
         });
@@ -111,13 +122,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('admin:super_admin,inquiry_officer')->group(function () {
             Route::get('/inquiries', [AdminInquiryController::class, 'index'])->name('inquiries.index');
             Route::get('/inquiries/export', [AdminInquiryController::class, 'exportCsv'])->name('inquiries.export');
+            Route::get('/inquiries/check', [AdminInquiryController::class, 'check'])->middleware('throttle:30,1')->name('inquiries.check');
+            Route::get('/inquiries/{inquiry}', [AdminInquiryController::class, 'show'])->name('inquiries.show');
             Route::patch('/inquiries/{inquiry}', [AdminInquiryController::class, 'update'])->name('inquiries.update');
             Route::delete('/inquiries/{inquiry}', [AdminInquiryController::class, 'destroy'])->name('inquiries.destroy');
         });
 
         Route::middleware('admin:super_admin')->group(function () {
-            Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
-            Route::post('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
+            Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.status');
             Route::resource('users', AdminUserController::class)->except(['show']);
             Route::get('/activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
         });

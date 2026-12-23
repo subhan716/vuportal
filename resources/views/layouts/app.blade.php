@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="VU Sialkot Campus, Higher Education in Sialkot, University Campus, Virtual University, BS, ADP, Diploma, B.Ed Degree Programs in Sialkot, Computer Courses in Sialkot, Computer Institute, Admissions">
+    <meta name="description" content="@yield('description', 'VU Sialkot Campus, Higher Education in Sialkot, University Campus, Virtual University, BS, ADP, Diploma, B.Ed Degree Programs in Sialkot, Computer Courses in Sialkot, Computer Institute, Admissions')">
     <meta name="keywords" content="Higher Education in Sialkot, University Campus, Virtual University, MS, BS, ADP, Diploma, B.Ed Degree Programs in Sialkot, Computer Courses in Sialkot, Computer Institute, Admissions">
     <meta name="author" content="VU Sialkot">
     <title>@yield('title', 'Computer Connection Institute VU Sialkot')</title>
-    <link rel="icon" href="{{ asset('images/cci-logo.jpg') }}" type="image/jpeg">
+    <link rel="icon" href="{{ asset($site->text('logo')) }}">
 
     <script>document.documentElement.classList.add('js')</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,27 +31,18 @@
 
     <script type="application/ld+json">
     {!! json_encode([
-        '@context' => 'https://schema.org',
+        '@'.'context' => 'https://schema.org',
         '@type' => 'CollegeOrUniversity',
         'name' => 'Computer Connection Institute',
         'alternateName' => 'VU Sialkot',
         'url' => 'https://www.cci.edu.pk',
-        'logo' => asset('images/cci-logo.jpg'),
-        'contactPoint' => [
-            ['@type' => 'ContactPoint', 'telephone' => '0524598909', 'contactType' => 'customer service', 'areaServed' => 'PK', 'availableLanguage' => ['en', 'Urdu']],
-            ['@type' => 'ContactPoint', 'telephone' => '0523258907', 'contactType' => 'customer service', 'areaServed' => 'PK', 'availableLanguage' => ['en', 'Urdu']],
-            ['@type' => 'ContactPoint', 'telephone' => '03452882759', 'contactType' => 'customer service', 'areaServed' => 'PK', 'availableLanguage' => ['en', 'Urdu']],
-        ],
-        'sameAs' => [
-            'https://www.facebook.com/pskt01',
-            'https://www.instagram.com/vusialkotofficial/',
-            'https://www.youtube.com/channel/UCkHrpq6IziMS05-387AvzDA',
-            'https://www.linkedin.com/company/pskt01',
-            'https://www.pinterest.com/vusialkotofficial/',
-            'https://www.cci.edu.pk',
-            'https://twitter.com/pskt01',
-        ],
-    ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+        'logo' => asset($site->text('logo')),
+        'contactPoint' => array_map(
+            fn (string $phone): array => ['@type' => 'ContactPoint', 'telephone' => $phone, 'contactType' => 'customer service', 'areaServed' => 'PK', 'availableLanguage' => ['en', 'Urdu']],
+            [...array_column($contact['campuses'], 'tel'), $contact['campuses'][0]['whatsapp']],
+        ),
+        'sameAs' => [...array_column($social, 'url'), 'https://www.cci.edu.pk'],
+    ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_HEX_TAG) !!}
     </script>
 
     @stack('scripts')

@@ -7,6 +7,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,15 +18,17 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Password::defaults(fn (): Password => Password::min(12)->letters()->numbers());
+
         Paginator::defaultView('vendor.pagination.tailwind');
 
-        View::composer(['partials.header', 'partials.footer', 'partials.home.contact', 'partials.campus-contacts', 'pages.admissions', 'pages.contact'], function ($view): void {
+        View::composer(['layouts.app', 'partials.header', 'partials.footer', 'partials.page-notices', 'partials.home.contact', 'partials.campus-contacts', 'components.search-form', 'vendor.pagination.site', 'pages.*', 'errors::*'], function ($view): void {
             $layout = app(PortalLayout::class);
 
-            $view->with(['navigation' => $layout->navigation(), 'contact' => $layout->contact()]);
+            $view->with(['navigation' => $layout->navigation(), 'contact' => $layout->contact(), 'site' => $layout->settings(), 'labels' => $layout->labels(), 'social' => $layout->social()]);
         });
 
-        if (request()->header('x-forwarded-proto') === 'https' || str_contains((string) request()->getHost(), 'ngrok')) {
+        if ($this->app->isProduction() || request()->header('x-forwarded-proto') === 'https' || str_contains((string) request()->getHost(), 'ngrok')) {
             URL::forceScheme('https');
         }
     }

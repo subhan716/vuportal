@@ -23,9 +23,9 @@ class OriginalSiteContentSeeder extends Seeder
             $this->seedFaculty();
             $this->seedEvents();
 
-            SiteSetting::firstOrCreate(['key' => 'admissions_session'], [
+            SiteSetting::firstOrCreate(['key' => 'admissions.session'], [
                 'label' => 'Admissions open for (e.g. Spring 2027; leave blank when closed)',
-                'group' => 'admissions',
+                'group' => 'pages',
                 'value' => 'Spring 2027',
                 'type' => 'text',
             ]);

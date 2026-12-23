@@ -1,87 +1,75 @@
 @extends('admin.layouts.app')
 
 @section('title', 'Dashboard')
-@section('page-title', 'Admin Dashboard')
+@section('page-title', 'Dashboard')
 
 @section('content')
-{{-- Quick Actions Bar --}}
-<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-    <div>
-        <h2 class="text-base font-bold text-slate-900">Welcome back, {{ auth()->user()->name }}</h2>
-        <p class="text-xs text-slate-500">Overview of Computer Connection Institute • VU Sialkot Portal</p>
-    </div>
-    <div class="flex flex-wrap gap-2">
-        <a href="{{ route('admin.events.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#003366] hover:bg-[#0066cc] text-white text-xs font-bold shadow-sm transition">
-            <i class="fa fa-plus"></i> New Event
-        </a>
-        <a href="{{ route('admin.sliders.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-[#0066cc] text-slate-700 hover:text-[#0066cc] text-xs font-bold shadow-sm transition">
-            <i class="fa fa-picture-o"></i> New Slider
-        </a>
-        <a href="{{ route('admin.important-dates.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-[#0066cc] text-slate-700 hover:text-[#0066cc] text-xs font-bold shadow-sm transition">
-            <i class="fa fa-calendar"></i> New Notice
-        </a>
-    </div>
-</div>
+    @php($busiest = max(1, ...array_column($days, 'count')))
+    @php($peak = array_sum(array_column($days, 'count')) > 0 ? array_search($busiest, array_column($days, 'count'), true) : null)
+    @php($largest = max(1, ...array_column($content, 'published') ?: [1]))
+    <div class="space-y-6">
+        <dl class="panel grid grid-cols-2 gap-px overflow-hidden bg-line lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+            @foreach ($figures as $figure)
+                <div class="relative flex flex-col bg-white px-5 py-4 hover:bg-canvas/60">
+                    <dt class="text-muted"><a href="{{ $figure['url'] }}" class="after:absolute after:inset-0">{{ $figure['label'] }}</a></dt>
+                    <dd class="mt-1 text-3xl font-semibold tracking-tight">{{ number_format($figure['value']) }}</dd>
+                </div>
+            @endforeach
+        </dl>
 
-{{-- KPI Cards --}}
-<div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
-    @foreach ([
-        ['Hero Sliders', $stats['sliders'], 'fa-picture-o', 'bg-blue-50 text-blue-600'],
-        ['Important Dates', $stats['important_dates'], 'fa-calendar', 'bg-sky-50 text-sky-600'],
-        ['Campus Events', $stats['events'], 'fa-camera', 'bg-indigo-50 text-indigo-600'],
-        ['Gallery Photos', $stats['event_photos'], 'fa-photo', 'bg-purple-50 text-purple-600'],
-        ['Success Stories', $stats['success_stories'], 'fa-trophy', 'bg-emerald-50 text-emerald-600'],
-        ['New Inquiries', $stats['pending_inquiries'], 'fa-envelope', 'bg-amber-50 text-amber-600'],
-    ] as [$label, $val, $icon, $cls])
-        <div class="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500">{{ $label }}</span>
-                <span class="w-8 h-8 rounded-lg {{ $cls }} flex items-center justify-center text-sm">
-                    <i class="fa {{ $icon }}"></i>
-                </span>
+        <div class="grid items-start gap-6 xl:grid-cols-5">
+            <div class="space-y-6 xl:col-span-3">
+                @include('admin.dashboard.attention')
+
+                <section class="panel" aria-labelledby="chart-heading">
+                    <h2 id="chart-heading" class="px-5 pt-4 font-semibold">{{ auth()->user()->role === 'super_admin' ? 'Admin activity' : 'Your activity' }}, last 14 days</h2>
+                    <div class="px-5 pt-8 pb-4">
+                        <ol class="flex h-40 items-end border-b border-line">
+                            @foreach ($days as $day)
+                                <li tabindex="0" aria-label="{{ $day['label'] }}: {{ $day['count'] }}" class="group relative flex h-full flex-1 items-end justify-center">
+                                    <span class="w-full max-w-6 rounded-t bg-accent group-hover:opacity-75 group-focus:opacity-75" style="height: {{ round($day['count'] / $busiest * 100, 1) }}%; margin-inline: 1px"></span>
+                                    @if ($loop->index === $peak)
+                                        <span aria-hidden="true" class="absolute -top-5 text-xs font-medium tabular-nums group-hover:hidden group-focus:hidden">{{ $day['count'] }}</span>
+                                    @endif
+                                    <span aria-hidden="true" class="pointer-events-none absolute top-0 z-10 hidden -translate-y-full rounded bg-ink px-2 py-1 text-xs whitespace-nowrap text-white group-hover:block group-focus:block {{ $loop->first ? 'left-0' : ($loop->last ? 'right-0' : '') }}"><strong>{{ $day['count'] }}</strong> {{ $day['label'] }}</span>
+                                </li>
+                            @endforeach
+                        </ol>
+                        <p aria-hidden="true" class="mt-1.5 flex justify-between text-xs text-muted"><span>{{ $days[0]['label'] }}</span><span>Today</span></p>
+                        <details class="mt-2">
+                            <summary class="inline-flex min-h-9 list-none items-center font-medium text-accent hover:underline">Show as a table</summary>
+                            <table class="mt-1 w-full max-w-xs text-left">
+                                <thead class="text-xs text-muted"><tr><th scope="col" class="py-1 font-medium">Day</th><th scope="col" class="py-1 text-right font-medium">Actions</th></tr></thead>
+                                <tbody>
+                                    @foreach ($days as $day)
+                                        <tr class="border-t border-line"><th scope="row" class="py-1 font-normal">{{ $day['label'] }}</th><td class="py-1 text-right tabular-nums">{{ $day['count'] }}</td></tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </details>
+                    </div>
+                </section>
+
+                @if ($content)
+                    <section class="panel" aria-labelledby="content-heading">
+                        <h2 id="content-heading" class="px-5 pt-4 pb-2 font-semibold">Published on the website</h2>
+                        <ul class="px-5 pb-3">
+                            @foreach ($content as $type)
+                                <li class="grid grid-cols-[8rem_1fr_auto] items-center gap-3 py-1">
+                                    <a href="{{ $type['index'] }}" class="flex min-h-9 items-center font-medium hover:text-accent hover:underline">{{ $type['label'] }}</a>
+                                    <span class="flex items-center gap-2"><span class="h-2.5 rounded-r bg-accent" style="width: {{ round($type['published'] / $largest * 70, 1) }}%"></span><span class="whitespace-nowrap tabular-nums">{{ $type['published'] }}@if ($type['hidden'])<span class="text-muted">, {{ $type['hidden'] }} hidden</span>@endif</span></span>
+                                    <a href="{{ $type['create'] }}" class="admin-btn w-9 px-0" aria-label="Add to {{ Str::lower($type['label']) }}"><x-admin.icon name="plus" class="h-4 w-4" /></a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
             </div>
-            <div class="text-2xl font-extrabold text-slate-900 mt-2">{{ number_format($val) }}</div>
+
+            <div class="space-y-6 xl:col-span-2">
+                @include('admin.dashboard.inquiries')
+                @include('admin.dashboard.activity')
+            </div>
         </div>
-    @endforeach
-</div>
-
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-        <h2 class="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">Recent Contact Inquiries</h2>
-        @if ($recentInquiries->isEmpty())
-            <p class="text-xs text-slate-500">No inquiries submitted yet.</p>
-        @else
-            <div class="space-y-3">
-                @foreach ($recentInquiries as $inq)
-                    <div class="p-3 rounded-lg bg-slate-50 border border-slate-100 text-xs">
-                        <div class="flex justify-between font-bold text-slate-800">
-                            <span>{{ $inq->name }}</span>
-                            <span class="uppercase text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800">{{ $inq->status }}</span>
-                        </div>
-                        <div class="text-slate-500 mt-0.5">{{ $inq->email }} • {{ $inq->phone }}</div>
-                    </div>
-                @endforeach
-            </div>
-        @endif
     </div>
-
-    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-        <h2 class="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">Recent Admin Activity</h2>
-        @if ($recentLogs->isEmpty())
-            <p class="text-xs text-slate-500">No activity recorded yet.</p>
-        @else
-            <div class="space-y-2.5 text-xs">
-                @foreach ($recentLogs as $log)
-                    <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
-                        <div>
-                            <span class="font-bold text-slate-800">{{ $log->user?->name ?? 'System' }}</span>
-                            <span class="text-slate-600">— {{ $log->description ?? $log->action }}</span>
-                        </div>
-                        <span class="text-[11px] text-slate-400">{{ $log->created_at->diffForHumans() }}</span>
-                    </div>
-                @endforeach
-            </div>
-        @endif
-    </div>
-</div>
 @endsection

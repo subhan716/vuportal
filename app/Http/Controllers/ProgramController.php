@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
-use App\Services\PortalCache;
+use App\Models\ImportantDate;
 
 class ProgramController extends Controller
 {
@@ -15,7 +15,7 @@ class ProgramController extends Controller
             'slug' => $slug,
             'course' => $course,
             'allCourses' => Course::active()->select('id', 'title', 'slug', 'duration')->get(),
-            'importantDates' => PortalCache::importantDates(),
+            'importantDates' => ImportantDate::active()->get(),
         ]);
     }
 }

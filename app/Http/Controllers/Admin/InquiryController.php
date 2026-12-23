@@ -5,61 +5,107 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ContactInquiry;
 use App\Services\ActivityLogger;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InquiryController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $status = $request->query('status');
-        $query = ContactInquiry::latest();
-        if (in_array($status, ['new', 'in_progress', 'resolved'], true)) {
-            $query->where('status', $status);
-        }
+        return $this->inbox($request);
+    }
 
-        return view('admin.inquiries.index', [
-            'inquiries' => $query->paginate(10)->withQueryString(),
-            'status' => $status,
+    public function show(Request $request, ContactInquiry $inquiry): View
+    {
+        return $this->inbox($request, $inquiry);
+    }
+
+    /**
+     * Polled by open admin pages: unanswered messages, and how many arrived since the page loaded.
+     */
+    public function check(Request $request): JsonResponse
+    {
+        return response()->json([
+            'new' => ContactInquiry::where('status', 'new')->count(),
+            'arrived' => ContactInquiry::where('id', '>', $request->integer('after'))->count(),
         ]);
     }
 
-    public function update(Request $request, ContactInquiry $inquiry)
+    public function update(Request $request, ContactInquiry $inquiry): RedirectResponse
     {
         $data = $request->validate([
-            'status' => ['required', 'in:new,in_progress,resolved'],
+            'status' => ['required', Rule::in(array_keys(ContactInquiry::STATUSES))],
             'admin_notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $inquiry->update($data);
-        ActivityLogger::log('updated_inquiry', $inquiry, "Updated inquiry #{$inquiry->id} status to {$inquiry->status}");
+        ActivityLogger::log('updated_inquiry', $inquiry, "Updated inquiry #{$inquiry->id} (".ContactInquiry::STATUSES[$inquiry->status].')');
 
-        return back()->with('success', 'Inquiry status updated.');
+        return redirect()->route('admin.inquiries.show', [$inquiry, ...$this->filters($request)])->with('success', 'Inquiry saved.');
     }
 
-    public function exportCsv()
+    public function exportCsv(Request $request): StreamedResponse
     {
-        $rows = ContactInquiry::latest()->get();
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="cci-inquiries-' . date('Y-m-d') . '.csv"',
-        ];
+        $inquiries = ContactInquiry::filtered($this->filters($request))->latest()->latest('id');
 
-        return response()->stream(function () use ($rows) {
+        return response()->streamDownload(function () use ($inquiries): void {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['ID', 'Name', 'Phone', 'Email', 'Inquiry', 'Status', 'Submitted At']);
-            foreach ($rows as $r) {
-                fputcsv($out, [$r->id, $r->name, $r->phone, $r->email, $r->inquiry, $r->status, $r->created_at]);
+            fwrite($out, "\u{FEFF}"); // Lets Excel read Urdu and other non-English text.
+            fputcsv($out, ['ID', 'Name', 'Phone', 'Email', 'Inquiry', 'Status', 'Notes', 'Received'], escape: '');
+            foreach ($inquiries->lazy() as $inquiry) {
+                $row = [$inquiry->id, $inquiry->name, $inquiry->phone, $inquiry->email, $inquiry->inquiry, ContactInquiry::STATUSES[$inquiry->status] ?? $inquiry->status, $inquiry->admin_notes, $inquiry->receivedAt()->format('Y-m-d H:i')];
+                fputcsv($out, array_map($this->spreadsheetSafe(...), $row), escape: '');
             }
             fclose($out);
-        }, 200, $headers);
+        }, 'inquiries-'.now(config('app.display_timezone'))->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public function destroy(ContactInquiry $inquiry)
+    public function destroy(Request $request, ContactInquiry $inquiry): RedirectResponse
     {
         $id = $inquiry->id;
         $inquiry->delete();
         ActivityLogger::log('deleted_inquiry', null, "Deleted inquiry #{$id}");
 
-        return back()->with('success', 'Inquiry deleted.');
+        return redirect()->route('admin.inquiries.index', $this->filters($request))->with('success', 'Inquiry deleted.');
+    }
+
+    private function inbox(Request $request, ?ContactInquiry $selected = null): View
+    {
+        $filters = $this->filters($request);
+        $totals = ContactInquiry::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+
+        return view('admin.inquiries.index', [
+            'inquiries' => ContactInquiry::filtered($filters)->latest()->latest('id')->paginate(15)
+                ->withPath(route('admin.inquiries.index'))->appends($filters),
+            'selected' => $selected,
+            'filters' => $filters,
+            'totals' => $totals,
+        ]);
+    }
+
+    /**
+     * @return array{status?: string, search?: string}
+     */
+    private function filters(Request $request): array
+    {
+        $status = $request->query('status');
+        $search = $request->query('search');
+
+        return array_filter([
+            'status' => is_string($status) && isset(ContactInquiry::STATUSES[$status]) ? $status : null,
+            'search' => is_string($search) ? mb_substr(trim($search), 0, 100) : null,
+        ], filled(...));
+    }
+
+    /**
+     * Spreadsheet apps run cells that start with these characters as formulas, so mark them as text.
+     */
+    private function spreadsheetSafe(mixed $value): mixed
+    {
+        return is_string($value) && preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
     }
 }

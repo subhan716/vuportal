@@ -19,20 +19,22 @@ class PortalDataSeeder extends Seeder
         Event::truncate();
 
         $sliders = [
-            ['Virtual Campus Sialkot', 'Virtual Campus Sialkot', 'data1/images/slider01.jpg', 'data1/tooltips/slider01.jpg'],
-            ['Dr. Naveed at CCI Open House', 'Dr. Naveed at CCI Open House', 'data1/images/slider02.jpg', 'data1/tooltips/slider02.jpg'],
-            ['Campus Reception', 'Campus Reception', 'data1/images/slider03.jpg', 'data1/tooltips/slider03.jpg'],
-            ['Sohail Amir Khan CEO', 'Sohail Amir Khan CEO', 'data1/images/slider04.jpg', 'data1/tooltips/slider04.jpg'],
-            ['Convocation at Sialkot', 'Convocation at Sialkot', 'data1/images/slider05.jpg', 'data1/tooltips/slider05.jpg'],
-            ['Excursion to Khewera', 'Excursion to Khewera', 'data1/images/slider06.jpg', 'data1/tooltips/slider06.jpg'],
+            ['Virtual Campus Sialkot', 'Virtual Campus Sialkot', 'data1/images/slider01.jpg', 'data1/tooltips/slider01.jpg', 40, 55],
+            ['Dr. Naveed at CCI Open House', 'Dr. Naveed at CCI Open House', 'data1/images/slider02.jpg', 'data1/tooltips/slider02.jpg', 10, 39],
+            ['Campus Reception', 'Campus Reception', 'data1/images/slider03.jpg', 'data1/tooltips/slider03.jpg', 70, 76],
+            ['Sohail Amir Khan CEO', 'Sohail Amir Khan CEO', 'data1/images/slider04.jpg', 'data1/tooltips/slider04.jpg', 0, 22],
+            ['Convocation at Sialkot', 'Convocation at Sialkot', 'data1/images/slider05.jpg', 'data1/tooltips/slider05.jpg', 60, 66],
+            ['Excursion to Khewera', 'Excursion to Khewera', 'data1/images/slider06.jpg', 'data1/tooltips/slider06.jpg', 50, 50],
         ];
 
-        foreach ($sliders as $i => [$title, $alt, $img, $tip]) {
+        foreach ($sliders as $i => [$title, $alt, $img, $tip, $wide, $narrow]) {
             Slider::create([
                 'title' => $title,
                 'alt_text' => $alt,
                 'image_path' => $img,
                 'tooltip_path' => $tip,
+                'focus_wide' => $wide,
+                'focus_narrow' => $narrow,
                 'sort_order' => $i + 1,
             ]);
         }
@@ -77,12 +79,16 @@ class PortalDataSeeder extends Seeder
         ];
 
         foreach ($stories as $i => [$name, $img, $url]) {
+            $slug = basename($url);
+            $article = config("portal.stories.{$slug}");
             SuccessStory::create([
                 'name' => $name,
-                'slug' => Str::slug($name),
+                'slug' => $article ? $slug : Str::slug($name),
                 'image_path' => $img,
-                'target_url' => $url,
+                'image_focus' => (int) (config('portal.photo_focus')[$img] ?? 50),
+                'target_url' => $article ? '' : $url,
                 'sort_order' => $i + 1,
+                ...$article ?? [],
             ]);
         }
 
@@ -143,11 +149,16 @@ class PortalDataSeeder extends Seeder
         ];
 
         foreach ($events as $i => [$title, $sub, $img, $legacy]) {
+            $slug = Str::slug($title.'-'.($i + 1));
+            $cover = config('portal.event_covers')[$slug] ?? [];
+
             Event::create([
                 'title' => $title,
                 'subtitle' => $sub,
-                'slug' => Str::slug($title . '-' . ($i + 1)),
+                'slug' => $slug,
                 'thumbnail_path' => $img,
+                'cover_path' => $cover['path'] ?? null,
+                'cover_focus' => $cover['focus'] ?? 50,
                 'legacy_path' => $legacy,
                 'sort_order' => $i + 1,
             ]);

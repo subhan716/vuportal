@@ -3,9 +3,8 @@
         <div class="hero-parallax absolute inset-0">
             @foreach ($slides as $slide)
                 @php($srcset = \App\Services\ResponsiveImage::srcset($slide->image_path, [960, 1600]))
-                @php($focus = config('portal.slide_focus')[$slide->image_path] ?? ['wide' => '50%', 'narrow' => '50%'])
                 <div class="slide" data-active="{{ $loop->first ? 'true' : 'false' }}" data-caption="{{ $slide->title }}" aria-hidden="{{ $loop->first ? 'false' : 'true' }}"
-                     style="--wide: {{ $focus['wide'] }}; --narrow: {{ $focus['narrow'] }}">
+                     style="--wide: {{ $slide->focus_wide }}%; --narrow: {{ $slide->focus_narrow }}%">
                     <img alt="{{ $slide->alt_text ?: $slide->title }}" decoding="async" sizes="(min-width: 1024px) 1600px, 150vw"
                          @if ($loop->first) src="{{ asset($slide->image_path) }}" srcset="{{ $srcset }}" fetchpriority="high" @else data-src="{{ asset($slide->image_path) }}" data-srcset="{{ $srcset }}" @endif>
                 </div>
@@ -16,15 +15,15 @@
 
     <div class="shell relative flex flex-col justify-end pb-6 lg:h-full lg:pb-8">
         <h1 class="rise max-w-[26ch] font-display text-[clamp(2.625rem,2rem+2.6vw,4.75rem)] leading-none font-medium tracking-[-0.045em] text-balance">
-            World-class education at your doorstep
+            {{ $content->text('hero_title') }}
         </h1>
         <div class="mt-5 grid gap-7 lg:mt-6 lg:grid-cols-12 lg:items-end">
             <p class="rise lede max-w-[60ch] text-slate-200 lg:col-span-6" style="--i: 1">
-                Computer Connection Institute is the Sialkot campus of Virtual University of Pakistan, a federal government university established in 2002.
+                {{ $content->text('hero_intro') }}
             </p>
             <div class="rise flex flex-wrap gap-3 lg:col-span-6 lg:justify-end" style="--i: 2">
-                <a href="#programs" class="btn bg-white text-ink hover:bg-gold">Explore programs <x-arrow /></a>
-                <a href="#campus-life" class="btn border border-white/50 hover:border-white hover:bg-white/10">See campus life</a>
+                <a href="#programs" class="btn bg-white text-ink hover:bg-gold">{{ $content->text('hero_programs_button') }} <x-arrow /></a>
+                <a href="#campus-life" class="btn border border-white/50 hover:border-white hover:bg-white/10">{{ $content->text('hero_campus_button') }}</a>
             </div>
         </div>
 

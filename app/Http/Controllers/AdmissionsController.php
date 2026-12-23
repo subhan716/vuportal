@@ -2,18 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DegreeFaculty;
+use App\Models\DegreeLevel;
 use App\Models\ImportantDate;
-use App\Models\SiteSetting;
+use App\Services\PageContent;
 use Illuminate\Contracts\View\View;
 
 class AdmissionsController extends Controller
 {
     public function index(): View
     {
+        $content = new PageContent('admissions');
+
         return view('pages.admissions', [
-            'session' => SiteSetting::getValue('admissions_session', ''),
-            'admissions' => config('portal.admissions'),
-            'faculties' => config('portal.faculties'),
+            'content' => $content,
+            'session' => $content->text('session'),
+            'levels' => DegreeLevel::active()->get(),
+            'faculties' => DegreeFaculty::active()->get(),
             'dates' => ImportantDate::active()->get()->filter(fn (ImportantDate $date): bool => $date->calendarDate() !== null),
         ]);
     }

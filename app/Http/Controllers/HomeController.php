@@ -4,65 +4,45 @@ namespace App\Http\Controllers;
 
 use App\Models\Achiever;
 use App\Models\Course;
+use App\Models\DegreeFaculty;
+use App\Models\DegreeLevel;
 use App\Models\Event;
 use App\Models\ImportantDate;
-use App\Models\SiteSetting;
 use App\Models\Slider;
 use App\Models\SuccessStory;
 use App\Services\AboutContent;
-use App\Services\StoryArchive;
-use App\Services\TextRepair;
+use App\Services\PageContent;
+use App\Services\PortalLayout;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Collection;
 
 class HomeController extends Controller
 {
-    public function index(AboutContent $about): View
+    public function index(AboutContent $about, PortalLayout $layout): View
     {
         $medalists = Achiever::active()->where('type', 'gold_medalist');
+        [$stories, $graduates] = SuccessStory::active()->get()->partition(fn (SuccessStory $story): bool => $story->is_featured && $story->hasArticle());
 
         return view('pages.home', [
             'about' => $about,
+            'content' => new PageContent('home'),
             'slides' => Slider::active()->get(),
             'notice' => ImportantDate::nextUpcoming(),
             'dates' => ImportantDate::active()->get()->filter(fn (ImportantDate $date): bool => $date->calendarDate() !== null),
-            'faculties' => config('portal.faculties'),
+            'faculties' => DegreeFaculty::active()->get(),
+            'degreeLevels' => DegreeLevel::active()->get(),
+            'admissions' => new PageContent('admissions'),
             'courses' => Course::active()->get(['title', 'slug', 'duration']),
             'stats' => [
-                'campuses' => max(0, (int) SiteSetting::getValue('stat_campuses', '2')),
-                'systems' => max(0, (int) SiteSetting::getValue('stat_systems', '360')),
+                'campuses' => max(0, (int) $layout->settings()->text('campus_count')),
+                'systems' => max(0, (int) $layout->settings()->text('computer_count')),
                 'events' => Event::where('is_active', true)->count(),
                 'medalists' => (clone $medalists)->count(),
             ],
             'medalists' => $medalists->take(8)->get(),
             'positionHolders' => Achiever::active()->where('type', 'position_holder')->get(),
-            'stories' => $this->featuredStories(),
-            'graduates' => SuccessStory::active()->get()->reject(
-                fn (SuccessStory $story): bool => array_key_exists(basename($story->target_url), config('portal.featured_stories')),
-            ),
+            'stories' => $stories,
+            'graduates' => $graduates,
             'events' => Event::active()->with(['photos' => fn ($query) => $query->limit(1)])->take(16)->get(),
         ]);
-    }
-
-    /**
-     * Featured graduates that have both a database record and a published article.
-     *
-     * @return Collection<int, array{name: string, image: string, focus: string, excerpt: string, url: string}>
-     */
-    private function featuredStories(): Collection
-    {
-        $articles = StoryArchive::all();
-        $records = SuccessStory::active()->get()->keyBy(fn (SuccessStory $story): string => basename($story->target_url));
-
-        return collect(config('portal.featured_stories'))
-            ->filter(fn (array $photo, string $slug): bool => isset($articles[$slug], $records[$slug]))
-            ->map(fn (array $photo, string $slug): array => [
-                'name' => $records[$slug]->name,
-                'image' => $photo['image'] ?? $records[$slug]->image_path,
-                'focus' => $photo['focus'],
-                'excerpt' => TextRepair::excerpt($articles[$slug]['paragraphs'][0] ?? '', 240),
-                'url' => route('success-stories.show', $slug),
-            ])
-            ->values();
     }
 }

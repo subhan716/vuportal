@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Achiever extends Model
 {
-    protected $fillable = ['type', 'name', 'convocation_group', 'degree', 'cgpa', 'position_title', 'image_path', 'sort_order', 'is_active'];
+    public const array TYPES = ['gold_medalist' => 'Gold medalists', 'position_holder' => 'Position holders'];
+
+    protected $fillable = ['type', 'name', 'convocation_group', 'degree', 'cgpa', 'image_path', 'photo_focus', 'sort_order', 'is_active'];
 
     protected $casts = ['is_active' => 'boolean'];
 

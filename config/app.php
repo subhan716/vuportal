@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Times are stored in the zone above and shown to admins in this one.
+    'display_timezone' => 'Asia/Karachi',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

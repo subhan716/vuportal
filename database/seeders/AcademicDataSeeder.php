@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\CourseModule;
 use App\Models\FacultyMember;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class AcademicDataSeeder extends Seeder
 {
@@ -21,10 +22,10 @@ class AcademicDataSeeder extends Seeder
             $modules = [];
             $curMod = 'Curriculum Modules';
             foreach ($cData['lines'] ?? [] as $line) {
-                if (!$overview && strlen($line) > 60) {
+                if (! $overview && strlen($line) > 60) {
                     $overview = $line;
                 }
-                if (strlen($line) < 45 && !str_contains($line, '.') && !str_contains($line, ',')) {
+                if (strlen($line) < 45 && ! str_contains($line, '.') && ! str_contains($line, ',')) {
                     $curMod = $line;
                     $modules[$curMod] ??= [];
                 } else {
@@ -41,7 +42,7 @@ class AcademicDataSeeder extends Seeder
             $course->modules()->delete();
             $mOrder = 1;
             foreach ($modules as $mTitle => $topics) {
-                if (!empty($topics)) {
+                if (! empty($topics)) {
                     CourseModule::create([
                         'course_id' => $course->id,
                         'title' => $mTitle,
@@ -62,11 +63,11 @@ class AcademicDataSeeder extends Seeder
                 Achiever::create([
                     'type' => $type,
                     'name' => $details[0] ?? 'Student',
-                    'convocation_group' => $item['group'] ?? 'Convocation',
+                    'convocation_group' => $details[3] ?? $item['group'] ?? 'Convocation',
                     'degree' => $details[1] ?? null,
-                    'cgpa' => $details[2] ?? null,
-                    'position_title' => $details[3] ?? null,
+                    'cgpa' => trim(Str::after($details[2] ?? '', 'CGPA:')) ?: null,
                     'image_path' => $item['image'] ?? null,
+                    'photo_focus' => (int) (config('portal.photo_focus')[$item['image'] ?? ''] ?? 50),
                     'sort_order' => $idx + 1,
                 ]);
             }

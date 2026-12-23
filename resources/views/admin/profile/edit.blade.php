@@ -1,115 +1,101 @@
 @extends('admin.layouts.app')
 
-@section('title', 'My Profile')
-@section('page-title', 'My Profile & Security')
+@section('title', 'Your profile')
+@section('page-title', 'Your profile')
 
 @section('content')
-<div class="max-w-xl bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-    @if ($errors->any())
-        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">{{ $errors->first() }}</div>
-    @endif
+    <div class="max-w-4xl">
+        <x-admin.form-section title="Personal details" description="Other admins see your name in the activity log.">
+            <form action="{{ route('admin.profile.update') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                @method('PUT')
+                <div class="space-y-5 p-5">
+                    <div data-photo data-photo-limit="3" class="flex flex-wrap items-center gap-4">
+                        <span class="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-soft text-2xl font-semibold text-accent">
+                            <span aria-hidden="true">{{ Str::upper(Str::substr($user->name, 0, 1)) }}</span>
+                            <img data-photo-preview src="{{ $user->avatar_path ? asset($user->avatar_path) : '' }}" alt="Your photo" @if (! $user->avatar_path) hidden @endif class="absolute inset-0 h-full w-full object-cover">
+                        </span>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap gap-2">
+                                <label for="avatar" class="admin-btn min-h-10 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+                                    <input id="avatar" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" data-photo-input aria-describedby="avatar-hint" @error('avatar') aria-invalid="true" @enderror class="sr-only">
+                                    {{ $user->avatar_path ? 'Change photo' : 'Add photo' }}
+                                </label>
+                                @if ($user->avatar_path)
+                                    <button type="submit" form="remove-photo" class="admin-btn min-h-10">Remove</button>
+                                @endif
+                            </div>
+                            <p id="avatar-hint" data-photo-hint aria-live="polite" class="mt-2 {{ $errors->has('avatar') ? 'text-red-700' : 'text-muted' }}">{{ $errors->first('avatar') ?: 'JPG, PNG or WebP, up to 3 MB.' }}</p>
+                        </div>
+                    </div>
+                    <x-admin.field label="Name" name="name" :value="$user->name" required maxlength="120" autocomplete="name" />
+                    <dl class="grid gap-4 sm:grid-cols-2">
+                        <div class="min-w-0">
+                            <dt class="font-medium">Sign-in email</dt>
+                            <dd class="mt-1 wrap-anywhere text-muted">{{ $user->email }}</dd>
+                        </div>
+                        <div>
+                            <dt class="font-medium">Role</dt>
+                            <dd class="mt-1 text-muted">{{ Str::ucfirst(str_replace('_', ' ', $user->role)) }}</dd>
+                        </div>
+                    </dl>
+                    <p class="text-muted">
+                        @if ($user->role === 'super_admin')
+                            You can change your email in <a href="{{ route('admin.users.edit', $user) }}" class="font-medium text-accent hover:underline">Admin users</a>.
+                        @else
+                            Ask a super admin to change your email or role.
+                        @endif
+                    </p>
+                </div>
+                <div class="flex justify-end border-t border-line px-5 py-3">
+                    <button type="submit" class="admin-btn admin-btn-primary min-h-10">Save details</button>
+                </div>
+            </form>
+            @if ($user->avatar_path)
+                <form id="remove-photo" action="{{ route('admin.profile.avatar.destroy') }}" method="POST" data-confirm="Your initial will be shown instead." data-confirm-title="Remove your photo?" data-confirm-action="Remove">
+                    @csrf
+                    @method('DELETE')
+                </form>
+            @endif
+        </x-admin.form-section>
 
-    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-        <div class="flex items-center gap-4">
-            <img id="avatar-preview"
-                 src="{{ $user->avatar_path ? asset($user->avatar_path) : asset('images/cci-logo.jpg') }}"
-                 alt="{{ $user->name }}"
-                 class="w-16 h-16 rounded-full object-cover border-2 border-slate-200 shadow-sm shrink-0">
-            <div>
-                <h2 class="text-base font-extrabold text-slate-900">{{ $user->name }}</h2>
-                <p class="text-xs text-slate-500 uppercase tracking-wider">{{ str_replace('_', ' ', $user->role) }}</p>
-            </div>
-        </div>
+        <x-admin.form-section title="Password" description="Changing it signs you out on every other device.">
+            <form action="{{ route('admin.profile.password') }}" method="POST">
+                @csrf
+                @method('PUT')
+                <input type="text" name="username" value="{{ $user->email }}" autocomplete="username" readonly hidden>
+                <div class="space-y-5 p-5">
+                    <x-admin.field label="Current password" name="current_password" type="password" bag="password" required maxlength="200" autocomplete="current-password" />
+                    <x-admin.field label="New password" name="password" type="password" bag="password" required minlength="12" maxlength="200" autocomplete="new-password" hint="At least 12 characters, with letters and numbers." />
+                    <x-admin.field label="Repeat new password" name="password_confirmation" type="password" bag="password" required maxlength="200" autocomplete="new-password" />
+                </div>
+                <div class="flex justify-end border-t border-line px-5 py-3">
+                    <button type="submit" class="admin-btn admin-btn-primary min-h-10">Change password</button>
+                </div>
+            </form>
+        </x-admin.form-section>
 
-        <button type="button" id="unlock-profile-btn"
-                class="px-4 py-2 rounded-xl bg-[#003366] hover:bg-[#0066cc] text-white text-xs font-bold shadow-sm cursor-pointer transition">
-            <i class="fa fa-pencil mr-1"></i> Edit Profile
-        </button>
+        @if ($devices !== null)
+            <x-admin.form-section title="Signed-in devices" description="If you don't recognize one, sign it out and change your password.">
+                <ul>
+                    @foreach ($devices as $device)
+                        <li class="flex items-center justify-between gap-4 border-line px-5 py-3.5 not-last:border-b">
+                            <div class="min-w-0">
+                                <p class="font-medium">{{ $device['name'] }}</p>
+                                <p class="wrap-anywhere text-muted">{{ $device['ip'] ?? 'Unknown address' }}</p>
+                            </div>
+                            <p class="shrink-0 text-right {{ $device['current'] ? 'font-medium text-emerald-700' : 'text-muted' }}">@if ($device['current']) This device @else Last active<br><x-admin.time :at="$device['seen']" /> @endif</p>
+                        </li>
+                    @endforeach
+                </ul>
+                @if (count($devices) > 1)
+                    <form action="{{ route('admin.profile.devices.destroy') }}" method="POST" data-confirm="You stay signed in here. Every other device will need your password again." data-confirm-title="Sign out other devices?" data-confirm-action="Sign out" class="flex justify-end border-t border-line px-5 py-3">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="admin-btn min-h-10">Sign out other devices</button>
+                    </form>
+                @endif
+            </x-admin.form-section>
+        @endif
     </div>
-
-    <form action="{{ route('admin.profile.update') }}" method="POST" enctype="multipart/form-data" id="profile-form" class="space-y-4">
-        @csrf
-        @method('PUT')
-
-        <div id="avatar-upload-row" class="hidden">
-            <label class="inline-block px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-[#0066cc] hover:text-white text-slate-700 text-xs font-bold cursor-pointer transition">
-                Change Profile Photo
-                <input type="file" name="avatar" accept="image/*" class="hidden profile-field" disabled
-                       onchange="const f=this.files[0]; if(f){document.getElementById('avatar-preview').src=URL.createObjectURL(f);}">
-            </label>
-            <span class="text-[11px] text-slate-400 ml-2">JPG, PNG, WEBP up to 3MB</span>
-        </div>
-
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-            <input type="text" name="name" value="{{ old('name', $user->name) }}" required disabled
-                   class="profile-field w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-sm disabled:cursor-not-allowed">
-        </div>
-
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
-            <input type="email" value="{{ $user->email }}" disabled class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 text-sm cursor-not-allowed">
-        </div>
-
-        <div id="password-section" class="hidden space-y-4 pt-2">
-            <hr class="border-slate-100">
-            <p class="text-xs font-bold text-slate-500 uppercase">Change Password (Optional)</p>
-
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Current Password</label>
-                <input type="password" name="current_password" disabled class="profile-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">New Password</label>
-                    <input type="password" name="password" disabled class="profile-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Confirm New Password</label>
-                    <input type="password" name="password_confirmation" disabled class="profile-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                </div>
-            </div>
-        </div>
-
-        <div id="profile-actions" class="hidden flex gap-2.5 pt-2">
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#003366] hover:bg-[#0066cc] text-white text-xs font-bold cursor-pointer transition">
-                Save Changes
-            </button>
-            <button type="button" id="cancel-profile-btn" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition">
-                Cancel
-            </button>
-        </div>
-    </form>
-</div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const unlockBtn = document.getElementById('unlock-profile-btn');
-        const cancelBtn = document.getElementById('cancel-profile-btn');
-        const actions = document.getElementById('profile-actions');
-        const avatarRow = document.getElementById('avatar-upload-row');
-        const pwdSection = document.getElementById('password-section');
-        const fields = document.querySelectorAll('.profile-field');
-
-        const setEditing = (editing) => {
-            fields.forEach((f) => {
-                f.disabled = !editing;
-                if (f.type !== 'file') {
-                    f.classList.toggle('bg-slate-50', !editing);
-                    f.classList.toggle('bg-white', editing);
-                    f.classList.toggle('border-slate-200', !editing);
-                    f.classList.toggle('border-slate-300', editing);
-                }
-            });
-            actions.classList.toggle('hidden', !editing);
-            avatarRow.classList.toggle('hidden', !editing);
-            pwdSection.classList.toggle('hidden', !editing);
-            unlockBtn.classList.toggle('hidden', editing);
-        };
-
-        unlockBtn?.addEventListener('click', () => setEditing(true));
-        cancelBtn?.addEventListener('click', () => window.location.reload());
-    });
-</script>
 @endsection

@@ -13,12 +13,15 @@ class EnsureUserIsAdmin
     {
         $user = Auth::user();
 
-        if (!$user || !$user->is_active) {
+        if (! $user || ! $user->is_active) {
             Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
             return redirect()->route('admin.login')->withErrors(['email' => 'Please sign in with an active admin account.']);
         }
 
-        if (!empty($roles) && !in_array($user->role, $roles, true) && $user->role !== 'super_admin') {
+        if (! empty($roles) && ! in_array($user->role, $roles, true) && $user->role !== 'super_admin') {
             abort(403, 'You do not have permission to access this section.');
         }
 

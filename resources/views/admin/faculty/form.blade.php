@@ -1,61 +1,29 @@
 @extends('admin.layouts.app')
-@section('title', $member->exists ? 'Edit Faculty' : 'Add Faculty')
-@section('page-title', $member->exists ? 'Edit Faculty Member' : 'Add Faculty Member')
+
+@section('title', $member->exists ? 'Edit '.$member->name : 'Add person')
+@section('page-title', $member->exists ? 'Edit person' : 'Add person')
 
 @section('content')
-<div class="max-w-xl bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-    @if ($errors->any())
-        <div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs">{{ $errors->first() }}</div>
-    @endif
+    <a href="{{ \App\Services\AdminList::url('faculty') }}" class="-mt-2 mb-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent"><x-admin.icon name="chevron" class="h-4 w-4 rotate-90" /> Faculty and staff</a>
 
-    <form action="{{ $member->exists ? route('admin.faculty.update', $member) : route('admin.faculty.store') }}" method="POST" class="space-y-4">
+    <form action="{{ $member->exists ? route('admin.faculty.update', $member) : route('admin.faculty.store') }}" method="POST" data-warn-unsaved class="panel max-w-3xl">
         @csrf
-        @if ($member->exists) @method('PUT') @endif
-
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-            <input type="text" name="name" value="{{ old('name', $member->name) }}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+        @if ($member->exists)
+            @method('PUT')
+        @endif
+        <div class="grid gap-5 p-5 sm:grid-cols-2">
+            <x-admin.field label="Name" name="name" :value="$member->name" required maxlength="150" />
+            <x-admin.field label="Job title" name="designation" :value="$member->designation" required maxlength="150" />
+            <x-admin.field label="Qualification" name="qualification" :value="$member->qualification" maxlength="150" hint="If empty, the site says Not listed." />
+            <x-admin.field label="Area" name="department" :value="$member->department" maxlength="150" hint="For example Networks and Hardware." />
+            <x-admin.field label="Email (optional)" name="email" type="email" :value="$member->email" maxlength="150" hint="Visitors can see this address." />
+            <label class="flex min-h-10 items-center gap-2.5 font-medium sm:col-span-2">
+                <input type="checkbox" name="is_active" value="1" @checked($errors->any() ? old('is_active') : $member->is_active) class="h-4 w-4 accent-accent"> Show on the website
+            </label>
         </div>
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Designation</label>
-            <input type="text" name="designation" value="{{ old('designation', $member->designation) }}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-        </div>
-        <div class="grid grid-cols-2 gap-4">
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Qualification</label>
-                <input type="text" name="qualification" value="{{ old('qualification', $member->qualification) }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Campus</label>
-                <select name="campus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                    @foreach (['Both', 'Railway Road', 'Shahabpura'] as $c)
-                        <option value="{{ $c }}" @selected(old('campus', $member->campus) === $c)>{{ $c }}</option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Department / Area</label>
-            <input type="text" name="department" value="{{ old('department', $member->department) }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-        </div>
-        <div class="grid grid-cols-2 gap-4">
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
-                <input type="email" name="email" value="{{ old('email', $member->email) }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Sort Order</label>
-                <input type="number" name="sort_order" value="{{ old('sort_order', $member->sort_order ?? 0) }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-            </div>
-        </div>
-        <label class="flex items-center gap-2 text-xs font-bold text-slate-700">
-            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $member->exists ? $member->is_active : true))>
-            <span>Active</span>
-        </label>
-        <div class="flex gap-3 pt-2">
-            <button type="submit" class="px-5 py-2 rounded-xl bg-[#003366] hover:bg-[#0066cc] text-white text-xs font-bold cursor-pointer">Save</button>
-            <a href="{{ route('admin.faculty.index') }}" class="px-5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</a>
+        <div class="flex justify-end gap-2 border-t border-line px-5 py-3">
+            <a href="{{ \App\Services\AdminList::url('faculty') }}" class="admin-btn min-h-10">Cancel</a>
+            <button type="submit" class="admin-btn admin-btn-primary min-h-10">{{ $member->exists ? 'Save person' : 'Add person' }}</button>
         </div>
     </form>
-</div>
 @endsection

@@ -7,20 +7,17 @@
                 <a href="mailto:{{ $contact['email'] }}" class="transition-colors hover:text-white">{{ $contact['email'] }}</a>
             </div>
             <div class="flex items-center gap-7">
-                <span>Campus code PSKT01</span>
-                <a href="https://vulms.vu.edu.pk" target="_blank" rel="noopener" class="transition-colors hover:text-white">Student login (VULMS)</a>
+                <span>{{ $labels->text('label_code') }} {{ $contact['campuses'][0]['code'] }}</span>
+                <a href="{{ $site->text('login_url') }}" target="_blank" rel="noopener" class="transition-colors hover:text-white">{{ $site->text('login_label') }}</a>
             </div>
         </div>
     </div>
 
     <div class="shell flex h-[72px] items-center justify-between gap-4">
         {{-- Brand --}}
-        <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3">
-            <img src="{{ asset('images/cci-logo.jpg') }}" alt="" width="44" height="44" class="h-11 w-11 rounded-full">
-            <span class="leading-tight">
-                <span class="block font-display text-[1.0625rem] font-semibold tracking-[-0.02em]">Computer Connection</span>
-                <span class="block text-[13px] opacity-80">Virtual University, Sialkot</span>
-            </span>
+        <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3">
+            <img src="{{ asset($site->text('logo')) }}" alt="" width="44" height="44" class="h-11 w-11 shrink-0 rounded-full object-cover">
+            <span class="font-display text-base leading-tight font-semibold tracking-[-0.02em] sm:text-lg xl:whitespace-nowrap">{{ $site->text('header_name') }}</span>
         </a>
 
         {{-- Desktop navigation --}}
@@ -62,12 +59,12 @@
         <div class="flex items-center gap-1 sm:gap-3">
             <form action="{{ route('search') }}" method="GET" role="search" class="hidden items-center border-b border-current/40 transition-colors focus-within:border-current lg:flex">
                 <label for="header-search" class="sr-only">Search the site</label>
-                <input id="header-search" type="search" name="query" value="{{ is_string(request('query')) ? request('query') : '' }}" placeholder="Search"
+                <input id="header-search" type="search" name="query" value="{{ is_string(request('query')) ? request('query') : '' }}" placeholder="{{ $labels->text('search_button') }}"
                        class="h-10 w-28 bg-transparent px-1 text-[15px] text-current outline-none placeholder:text-current placeholder:opacity-80">
                 <button type="submit" aria-label="Search" class="h-10 w-9 cursor-pointer transition-opacity hover:opacity-70"><i class="fa fa-search" aria-hidden="true"></i></button>
             </form>
 
-            <a href="{{ route('contact') }}" class="btn hidden min-h-11 border border-current px-5 whitespace-nowrap hover:border-gold hover:bg-gold hover:text-ink sm:inline-flex">Contact us</a>
+            <a href="{{ route('contact') }}" class="btn hidden min-h-11 border border-current px-5 whitespace-nowrap hover:border-gold hover:bg-gold hover:text-ink sm:inline-flex">{{ $site->text('contact_button') }}</a>
 
             {{-- Mobile and tablet menu --}}
             <div data-menu class="xl:hidden">
@@ -78,7 +75,7 @@
                     <div class="shell flex min-h-full flex-col py-6">
                         <form action="{{ route('search') }}" method="GET" role="search" class="menu-item mb-2 flex border-b border-white/40 focus-within:border-white lg:hidden">
                             <label for="mobile-search" class="sr-only">Search the site</label>
-                            <input id="mobile-search" type="search" name="query" value="{{ is_string(request('query')) ? request('query') : '' }}" placeholder="Search"
+                            <input id="mobile-search" type="search" name="query" value="{{ is_string(request('query')) ? request('query') : '' }}" placeholder="{{ $labels->text('search_button') }}"
                                    class="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-mist">
                             <button type="submit" aria-label="Search" class="h-12 w-11 cursor-pointer"><i class="fa fa-search" aria-hidden="true"></i></button>
                         </form>
@@ -107,8 +104,8 @@
                             @endforeach
                         </nav>
                         <div class="menu-item mt-auto flex flex-wrap gap-3 pt-8" style="--i: 5">
-                            <a href="{{ route('contact') }}" class="btn flex-1 bg-white text-ink hover:bg-gold">Contact us</a>
-                            <a href="{{ $contact['whatsapp'] }}" target="_blank" rel="noopener" class="btn flex-1 border border-white/50 hover:border-white">WhatsApp</a>
+                            <a href="{{ route('contact') }}" class="btn flex-1 bg-white text-ink hover:bg-gold">{{ $site->text('contact_button') }}</a>
+                            <a href="{{ $contact['whatsapp'] }}" target="_blank" rel="noopener" class="btn flex-1 border border-white/50 hover:border-white">{{ $labels->text('label_whatsapp') }}</a>
                         </div>
                     </div>
                 </div>

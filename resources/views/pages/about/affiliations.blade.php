@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Affiliations - Computer Connection Institute VU Sialkot')
+@section('title', $about->text('affiliations_seo_title'))
 
 @section('hero')
-    <x-page-hero title="Affiliations" lead="Computer Connection Institute is affiliated or accredited with the following organizations." />
+    <x-page-hero :title="$about->text('affiliations_title')" :lead="$about->text('affiliations_lead')" />
 @endsection
 
 @section('content')

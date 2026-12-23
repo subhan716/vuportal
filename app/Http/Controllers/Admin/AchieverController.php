@@ -5,111 +5,130 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Achiever;
 use App\Services\ActivityLogger;
+use App\Services\AdminList;
+use App\Services\ListOrder;
+use App\Services\PhotoStorage;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AchieverController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $type = $request->query('type');
-        $q = trim((string) $request->query('q', ''));
-        $query = Achiever::orderBy('sort_order');
-        if (in_array($type, ['gold_medalist', 'position_holder'], true)) {
-            $query->where('type', $type);
-        }
-        if ($q !== '') {
-            $query->where(fn ($sub) => $sub->where('name', 'like', "%{$q}%")->orWhere('degree', 'like', "%{$q}%"));
-        }
+        $type = $this->type($request);
+        $convocations = Achiever::where('type', $type)->whereNotNull('convocation_group')->orderBy('sort_order')->pluck('convocation_group')->unique();
+        $list = new AdminList($request, "achievers.{$type}", [
+            'convocation' => ['label' => 'Convocation', 'all' => 'All convocations', 'options' => $convocations->mapWithKeys(fn (string $name): array => [$name => Str::ucfirst($name)])->all()],
+            'status' => AdminList::STATUS,
+        ]);
 
         return view('admin.achievers.index', [
-            'achievers' => $query->paginate(10)->withQueryString(),
             'type' => $type,
-            'q' => $q,
+            'list' => $list,
+            'achievers' => $list->paginate(
+                Achiever::where('type', $type)->when($list->chosen['convocation'] ?? null, fn (Builder $query, string $name) => $query->where('convocation_group', $name)),
+                ['name', 'degree', 'convocation_group'],
+            ),
+            'counts' => Achiever::selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type'),
         ]);
     }
 
-    public function create()
+    public function create(Request $request): View
     {
-        return view('admin.achievers.form', ['achiever' => new Achiever()]);
+        return $this->form(new Achiever(['type' => $this->type($request), 'is_active' => true, 'photo_focus' => 50]));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'type' => ['required', 'in:gold_medalist,position_holder'],
-            'name' => ['required', 'string', 'max:150'],
-            'convocation_group' => ['nullable', 'string', 'max:100'],
-            'degree' => ['nullable', 'string', 'max:180'],
-            'cgpa' => ['nullable', 'string', 'max:20'],
-            'position_title' => ['nullable', 'string', 'max:120'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        $achiever = Achiever::create([
-            'type' => $data['type'],
-            'name' => $data['name'],
-            'convocation_group' => $data['convocation_group'] ?? null,
-            'degree' => $data['degree'] ?? null,
-            'cgpa' => $data['cgpa'] ?? null,
-            'position_title' => $data['position_title'] ?? null,
-            'image_path' => $request->hasFile('image') ? 'storage/' . $request->file('image')->store('uploads/achievers', 'public') : null,
-            'sort_order' => $data['sort_order'] ?? 0,
-            'is_active' => $request->boolean('is_active', true),
-        ]);
-
+        $achiever = Achiever::create($this->validated($request));
+        $this->placeFirst($achiever);
         ActivityLogger::log('created_achiever', $achiever, "Added achiever: {$achiever->name}");
 
-        return redirect()->route('admin.achievers.index')->with('success', 'Achiever added.');
+        return redirect()->route('admin.achievers.index', ['type' => $achiever->type])->with('success', "“{$achiever->name}” added at the top of the list.");
     }
 
-    public function edit(Achiever $achiever)
+    public function edit(Achiever $achiever): View
     {
-        return view('admin.achievers.form', ['achiever' => $achiever]);
+        return $this->form($achiever);
     }
 
-    public function update(Request $request, Achiever $achiever)
+    public function update(Request $request, Achiever $achiever): RedirectResponse
     {
-        $data = $request->validate([
-            'type' => ['required', 'in:gold_medalist,position_holder'],
-            'name' => ['required', 'string', 'max:150'],
-            'convocation_group' => ['nullable', 'string', 'max:100'],
-            'degree' => ['nullable', 'string', 'max:180'],
-            'cgpa' => ['nullable', 'string', 'max:20'],
-            'position_title' => ['nullable', 'string', 'max:120'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $data = $this->validated($request);
+        $previousPhoto = $achiever->image_path;
 
-        $payload = [
-            'type' => $data['type'],
-            'name' => $data['name'],
-            'convocation_group' => $data['convocation_group'] ?? null,
-            'degree' => $data['degree'] ?? null,
-            'cgpa' => $data['cgpa'] ?? null,
-            'position_title' => $data['position_title'] ?? null,
-            'sort_order' => $data['sort_order'] ?? 0,
-            'is_active' => $request->boolean('is_active'),
-        ];
-
-        if ($request->hasFile('image')) {
-            $payload['image_path'] = 'storage/' . $request->file('image')->store('uploads/achievers', 'public');
+        $achiever->update($data);
+        if ($achiever->wasChanged('image_path')) {
+            PhotoStorage::delete($previousPhoto);
         }
-
-        $achiever->update($payload);
+        if ($achiever->wasChanged('type')) {
+            $this->placeFirst($achiever);
+        }
         ActivityLogger::log('updated_achiever', $achiever, "Updated achiever: {$achiever->name}");
 
-        return redirect()->route('admin.achievers.index')->with('success', 'Achiever updated.');
+        return $this->toList($achiever, "“{$achiever->name}” saved.");
     }
 
-    public function destroy(Achiever $achiever)
+    public function destroy(Achiever $achiever): RedirectResponse
     {
-        $name = $achiever->name;
         $achiever->delete();
-        ActivityLogger::log('deleted_achiever', null, "Deleted achiever: {$name}");
+        PhotoStorage::delete($achiever->image_path);
+        ActivityLogger::log('deleted_achiever', null, "Deleted achiever: {$achiever->name}");
 
-        return redirect()->route('admin.achievers.index')->with('success', 'Achiever deleted.');
+        return $this->toList($achiever, "“{$achiever->name}” deleted.");
+    }
+
+    private function form(Achiever $achiever): View
+    {
+        return view('admin.achievers.form', [
+            'achiever' => $achiever,
+            'convocations' => Achiever::whereNotNull('convocation_group')->orderBy('sort_order')->pluck('convocation_group')->unique(),
+        ]);
+    }
+
+    private function type(Request $request): string
+    {
+        $type = $request->query('type');
+
+        return is_string($type) && isset(Achiever::TYPES[$type]) ? $type : array_key_first(Achiever::TYPES);
+    }
+
+    private function placeFirst(Achiever $achiever): void
+    {
+        ListOrder::place($achiever, 1, Achiever::where('type', $achiever->type));
+    }
+
+    private function toList(Achiever $achiever, ?string $message = null): RedirectResponse
+    {
+        $redirect = redirect()->to(AdminList::url("achievers.{$achiever->type}", ['type' => $achiever->type]));
+
+        return $message ? $redirect->with('success', $message) : $redirect;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validated(Request $request): array
+    {
+        $data = $request->validate([
+            'type' => ['required', Rule::in(array_keys(Achiever::TYPES))],
+            'name' => ['required', 'string', 'max:150'],
+            'degree' => ['required', 'string', 'max:180'],
+            'convocation_group' => ['required', 'string', 'max:100'],
+            'cgpa' => ['nullable', 'numeric', 'between:0,4'],
+            'image' => ['nullable', ...PhotoStorage::RULES],
+            'photo_focus' => ['required', 'integer', 'between:0,100'],
+        ], ['image.*' => PhotoStorage::MESSAGE], ['degree' => 'achievement', 'convocation_group' => 'convocation', 'cgpa' => 'CGPA']);
+
+        if ($request->hasFile('image')) {
+            $data['image_path'] = PhotoStorage::store($request->file('image'), 'achievers');
+        }
+
+        return [...Arr::except($data, 'image'), 'is_active' => $request->boolean('is_active')];
     }
 }

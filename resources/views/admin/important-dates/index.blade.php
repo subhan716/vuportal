@@ -1,55 +1,55 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Important Dates')
-@section('page-title', 'Important Dates & Notices')
+@section('title', 'Important dates')
+@section('page-title', 'Important dates')
 
 @section('content')
-<div class="flex justify-between items-center mb-5">
-    <p class="text-xs text-slate-500">Manage the sidebar Important Dates ticker.</p>
-    <a href="{{ route('admin.important-dates.create') }}" class="px-4 py-2 rounded-lg bg-[#003366] hover:bg-[#0066cc] text-white text-xs font-bold transition">+ Add Notice</a>
-</div>
-
-<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-    <table class="w-full text-left text-xs">
-        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
-            <tr>
-                <th class="px-4 py-3 w-12">Sr#</th>
-                <th class="px-4 py-3">Date Label</th>
-                <th class="px-4 py-3">Title</th>
-                <th class="px-4 py-3">Order</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3 text-right">Actions</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-            @foreach ($dates as $d)
-                <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-3 font-bold text-slate-500">{{ $loop->iteration }}</td>
-                    <td class="px-4 py-3 font-bold text-blue-700">{{ $d->date_label ?? '—' }}</td>
-                    <td class="px-4 py-3 text-slate-900 font-semibold">{{ $d->title }}</td>
-                    <td class="px-4 py-3 text-slate-600">{{ $d->sort_order }}</td>
-                    <td class="px-4 py-3">
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $d->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">
-                            {{ $d->is_active ? 'Active' : 'Hidden' }}
-                        </span>
-                    </td>
-                    <td class="px-4 py-3 text-right">
-                        <div class="inline-flex items-center gap-1.5">
-                            <a href="{{ route('admin.important-dates.edit', $d) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-[#0066cc] text-[#0066cc] hover:text-white text-[11px] font-bold transition">
-                                <i class="fa fa-pencil"></i> Edit
-                            </a>
-                            <form action="{{ route('admin.important-dates.destroy', $d) }}" method="POST" class="inline" onsubmit="return confirm('Delete this notice?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-[11px] font-bold transition cursor-pointer">
-                                    <i class="fa fa-trash"></i> Delete
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
-<div class="mt-4">{{ $dates->links() }}</div>
+    <div class="max-w-4xl space-y-8">
+        @foreach ([
+            ['Upcoming', 'Shown on the homepage and at the bottom of the other pages. The nearest one also gets the yellow bar on the homepage.', $upcoming, 'Add date', null, 'No upcoming dates. Every date on the website has passed.'],
+            ['Passed', 'Still on the website, marked as passed. Hide or delete the ones you no longer need.', $passed, null, null, null],
+            ['Useful links', 'Links without a date, shown beside the dates on every page except the homepage and Admissions.', $links, 'Add link', 'link', 'No links yet.'],
+        ] as [$heading, $description, $items, $action, $type, $empty])
+            @continue($items->isEmpty() && ! $empty)
+            <section>
+                <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
+                    <div class="max-w-xl">
+                        <h2 class="text-base font-semibold">{{ $heading }}</h2>
+                        <p class="mt-1 text-muted">{{ $description }}</p>
+                    </div>
+                    @if ($action)
+                        <a href="{{ route('admin.important-dates.create', array_filter(['type' => $type])) }}" @class(['admin-btn min-h-10', 'admin-btn-primary' => ! $type])><x-admin.icon name="plus" /> {{ $action }}</a>
+                    @endif
+                </div>
+                <ul class="panel divide-y divide-line">
+                    @forelse ($items as $item)
+                        <li class="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:flex-nowrap">
+                            @if ($item->date_label)
+                                <span class="w-24 shrink-0 font-medium tabular-nums {{ $heading === 'Passed' ? 'text-muted' : '' }}">{{ $item->calendarDate()?->format('j M Y') ?? $item->date_label }}</span>
+                            @endif
+                            <div class="min-w-0 flex-1 max-sm:basis-48">
+                                <p class="font-medium wrap-anywhere">{{ $item->title }}</p>
+                                @if ($item->url)
+                                    <p class="truncate text-muted">{{ $item->url }}</p>
+                                @endif
+                                @if (! $item->is_active || $next?->is($item))
+                                    <p class="{{ $item->is_active ? 'text-accent' : 'text-muted' }}">{{ $item->is_active ? 'Next on the homepage' : 'Hidden' }}</p>
+                                @endif
+                            </div>
+                            <div class="flex gap-2 max-sm:w-full">
+                                <a href="{{ route('admin.important-dates.edit', $item) }}" aria-label="Edit {{ $item->title }}" class="admin-btn min-h-10">Edit</a>
+                                <form action="{{ route('admin.important-dates.destroy', $item) }}" method="POST" data-confirm="“{{ $item->title }}” will be removed from the website." data-confirm-title="Delete this {{ $item->date_label ? 'date' : 'link' }}?">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" aria-label="Delete {{ $item->title }}" class="admin-btn min-h-10 text-red-700">Delete</button>
+                                </form>
+                            </div>
+                        </li>
+                    @empty
+                        <li class="px-4 py-6 text-center text-muted">{{ $empty }}</li>
+                    @endforelse
+                </ul>
+            </section>
+        @endforeach
+    </div>
 @endsection

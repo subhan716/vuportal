@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\Course;
-use App\Models\SiteSetting;
+use App\Models\DegreeFaculty;
 use Illuminate\Support\Str;
 
 class PortalLayout
@@ -15,21 +15,23 @@ class PortalLayout
      */
     public function navigation(): array
     {
+        $menu = fn (string $key): string => $this->labels()->text("menu_{$key}");
+
         return once(fn (): array => [
             [
                 'id' => 'programs',
-                'label' => 'Programs',
+                'label' => $menu('programs'),
                 'active' => request()->routeIs('programs.*'),
                 'columns' => [
                     [
-                        'heading' => 'Virtual University degrees',
-                        'links' => array_map(fn (array $faculty): array => [
-                            'label' => $faculty['name'],
-                            'url' => route('home').'#faculty-'.$faculty['slug'],
-                        ], config('portal.faculties')),
+                        'heading' => $menu('degrees'),
+                        'links' => DegreeFaculty::active()->get(['name', 'slug'])->map(fn (DegreeFaculty $faculty): array => [
+                            'label' => $faculty->name,
+                            'url' => route('home').'#faculty-'.$faculty->slug,
+                        ])->all(),
                     ],
                     [
-                        'heading' => 'CCI professional courses',
+                        'heading' => $menu('courses'),
                         'links' => Course::active()->get(['title', 'slug'])->map(fn (Course $course): array => [
                             'label' => $course->title,
                             'url' => route('programs.show', $course->slug),
@@ -39,44 +41,43 @@ class PortalLayout
             ],
             [
                 'id' => 'campus',
-                'label' => 'Campus',
+                'label' => $menu('campus'),
                 'active' => request()->routeIs('campus.tour', 'campus.faculty', 'campus.facilities', 'campus.gallery', 'campus.event'),
                 'columns' => [[
                     'heading' => null,
                     'links' => [
-                        ['label' => 'Railway Road tour', 'url' => route('campus.tour', 'railway-road')],
-                        ['label' => 'Shahabpura tour', 'url' => route('campus.tour', 'shahabpura')],
-                        ['label' => 'Facilities', 'url' => route('campus.facilities')],
-                        ['label' => 'Faculty and staff', 'url' => route('campus.faculty')],
-                        ['label' => 'Events and gallery', 'url' => route('campus.gallery')],
+                        ...array_map(fn (array $campus): array => ['label' => $this->tourName($campus['name']), 'url' => route('campus.tour', $campus['slug'])], $this->contact()['campuses']),
+                        ['label' => $menu('facilities'), 'url' => route('campus.facilities')],
+                        ['label' => $menu('faculty'), 'url' => route('campus.faculty')],
+                        ['label' => $menu('gallery'), 'url' => route('campus.gallery')],
                     ],
                 ]],
             ],
             [
                 'id' => 'achievements',
-                'label' => 'Achievements',
+                'label' => $menu('achievements'),
                 'active' => request()->routeIs('campus.gold-medalists', 'campus.position-holders', 'success-stories.*'),
                 'columns' => [[
                     'heading' => null,
                     'links' => [
-                        ['label' => 'Gold medalists', 'url' => route('campus.gold-medalists')],
-                        ['label' => 'Position holders', 'url' => route('campus.position-holders')],
-                        ['label' => 'Graduate stories', 'url' => route('home').'#stories'],
+                        ['label' => $menu('medalists'), 'url' => route('campus.gold-medalists')],
+                        ['label' => $menu('positions'), 'url' => route('campus.position-holders')],
+                        ['label' => $menu('stories'), 'url' => route('home').'#stories'],
                     ],
                 ]],
             ],
             [
                 'id' => 'about',
-                'label' => 'About',
+                'label' => $menu('about'),
                 'active' => request()->routeIs('about.*', 'contact'),
                 'columns' => [[
                     'heading' => null,
                     'links' => [
-                        ['label' => 'Welcome message', 'url' => route('about.page', 'welcome')],
-                        ['label' => 'CEO message', 'url' => route('about.page', 'ceo-message')],
-                        ['label' => 'Affiliations', 'url' => route('about.page', 'affiliations')],
-                        ['label' => 'HEC harassment policy', 'url' => route('about.page', 'harassment-policy')],
-                        ['label' => 'Contact', 'url' => route('contact')],
+                        ['label' => $menu('welcome'), 'url' => route('about.page', 'welcome')],
+                        ['label' => $menu('ceo'), 'url' => route('about.page', 'ceo-message')],
+                        ['label' => $menu('affiliations'), 'url' => route('about.page', 'affiliations')],
+                        ['label' => $menu('policy'), 'url' => route('about.page', 'harassment-policy')],
+                        ['label' => $menu('contact'), 'url' => route('contact')],
                     ],
                 ]],
             ],
@@ -84,28 +85,93 @@ class PortalLayout
     }
 
     /**
-     * Contact details, taken from the admin panel's site settings.
-     *
-     * @return array{campuses: list<array{slug: string, name: string, address: string, phone: string, tel: string}>, email: string, vu_email: string, mobile: string, whatsapp: string}
+     * Name of a campus tour in the menu and in search, such as "Shahabpura tour".
+     */
+    public function tourName(string $campus): string
+    {
+        return $this->labels()->text('label_tour', [':campus' => Str::chopEnd($campus, ' Campus')]);
+    }
+
+    /**
+     * Headings and labels of the pages that have no editor of their own, and the menu names.
+     */
+    public function labels(): PageContent
+    {
+        return once(fn (): PageContent => new PageContent('other'));
+    }
+
+    /**
+     * Site-wide names, numbers and links, edited in the admin panel's site settings.
+     */
+    public function settings(): PageContent
+    {
+        return once(fn (): PageContent => new PageContent('settings'));
+    }
+
+    /**
+     * @return array{campuses: list<array{slug: string, name: string, code: string, address: string, phone: string, tel: string, whatsapp: string, whatsapp_url: string, map: string, video: string, video_site: string, video_player: string}>, email: string, vu_email: string, mobile: string, whatsapp: string}
      */
     public function contact(): array
     {
         return once(function (): array {
-            $settings = SiteSetting::where('group', 'contact')->pluck('value', 'key');
-            $mobile = $settings->get('campus_mobile') ?: '+92 300 8678909';
+            $settings = $this->settings();
 
             return [
-                'campuses' => array_map(function (array $campus) use ($settings): array {
-                    $phone = $settings->get($campus['phone_setting']) ?: $campus['phone'];
-
-                    return [...$campus, 'phone' => $phone, 'tel' => $this->dialable($phone)];
-                }, config('portal.campuses')),
-                'email' => $settings->get('primary_email') ?: 'info@cci.edu.pk',
-                'vu_email' => $settings->get('vu_email') ?: 'pskt01@vu.edu.pk',
-                'mobile' => $mobile,
-                'whatsapp' => 'https://wa.me/'.ltrim($this->dialable($mobile), '+'),
+                'campuses' => [$this->campus('railway-road', 'railway'), $this->campus('shahabpura', 'shahabpura')],
+                'email' => $settings->text('email'),
+                'vu_email' => $settings->text('vu_email'),
+                'mobile' => $settings->text('mobile'),
+                'whatsapp' => $this->whatsappUrl($settings->text('mobile')),
             ];
         });
+    }
+
+    /**
+     * Social links by name, with the icon of the sites that have one.
+     *
+     * @return array<string, array{url: string, icon: string}>
+     */
+    public function social(): array
+    {
+        $icons = ['facebook' => 'fa-facebook', 'instagram' => 'fa-instagram', 'youtube' => 'fa-youtube-play', 'linkedin' => 'fa-linkedin', 'pinterest' => 'fa-pinterest-p', 'twitter' => 'fa-twitter'];
+
+        return collect($this->settings()->pairs('social_links'))
+            ->map(fn (string $url, string $name): array => ['url' => $url, 'icon' => $icons[Str::lower($name)] ?? 'fa-link'])
+            ->all();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function campus(string $slug, string $prefix): array
+    {
+        $text = fn (string $key): string => $this->settings()->text("{$prefix}_{$key}");
+        $video = VideoLink::parse($text('video'));
+
+        return [
+            'slug' => $slug,
+            'name' => $text('name'),
+            'code' => $text('code'),
+            'address' => $text('address'),
+            'phone' => $text('phone'),
+            'tel' => $this->dialable($text('phone')),
+            'whatsapp' => $text('whatsapp'),
+            'whatsapp_url' => $this->whatsappUrl($text('whatsapp')),
+            'map' => $text('map'),
+            'video' => $text('video'),
+            'video_site' => $video['site'] ?? '',
+            'video_player' => $video['player'] ?? '',
+        ];
+    }
+
+    /**
+     * WhatsApp needs the country code, so 0300 becomes 92300.
+     */
+    private function whatsappUrl(string $phone): string
+    {
+        $digits = preg_replace('/^00/', '', ltrim($this->dialable($phone), '+'));
+
+        return 'https://wa.me/'.preg_replace('/^0/', '92', $digits);
     }
 
     /**
@@ -113,6 +179,6 @@ class PortalLayout
      */
     private function dialable(string $phone): string
     {
-        return preg_replace('/[^\d+]/', '', Str::before($phone, '-'));
+        return preg_replace('/[^\d+]/', '', preg_split('/\h*-\h*(?=\d{1,3}$)/', trim($phone))[0]);
     }
 }

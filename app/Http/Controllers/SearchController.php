@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Achiever;
 use App\Models\Course;
+use App\Models\DegreeLevel;
 use App\Models\Event;
 use App\Models\FacultyMember;
 use App\Models\ImportantDate;
 use App\Models\SuccessStory;
+use App\Services\PageContent;
+use App\Services\PortalLayout;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class SearchController extends Controller
@@ -23,11 +25,7 @@ class SearchController extends Controller
         $input = $request->query('query');
         $query = is_string($input) ? Str::limit(trim($input), 100, '') : '';
 
-        $groups = $query === '' ? [] : Cache::remember(
-            'search_v5_'.md5(mb_strtolower($query)),
-            300,
-            fn (): array => $this->search($query),
-        );
+        $groups = $query === '' ? [] : $this->search($query);
 
         return view('pages.search', [
             'query' => $query,
@@ -37,7 +35,7 @@ class SearchController extends Controller
     }
 
     /**
-     * Matching records, grouped under the heading they are listed by.
+     * Matching records by group. Each group has its heading among the labels, as "results_" and its key.
      *
      * @return array<string, list<array{title: string, detail: ?string, url: string}>>
      */
@@ -46,8 +44,8 @@ class SearchController extends Controller
         $term = "%{$query}%";
 
         return [
-            'Degree programs' => $this->matching($query, $this->degreePrograms()),
-            'CCI professional courses' => Course::active()
+            'degrees' => $this->matching($query, $this->degreePrograms()),
+            'courses' => Course::active()
                 ->whereAny(['title', 'overview'], 'like', $term)
                 ->limit(self::RESULTS_PER_GROUP)
                 ->get(['title', 'slug', 'duration'])
@@ -56,9 +54,9 @@ class SearchController extends Controller
                     'detail' => $course->duration,
                     'url' => route('programs.show', $course->slug, false),
                 ])->all(),
-            'CCI short courses' => $this->matching($query, $this->shortCourses()),
-            'Pages' => $this->matching($query, $this->pages()),
-            'Gold medalists and position holders' => Achiever::active()
+            'short' => $this->matching($query, $this->shortCourses()),
+            'pages' => $this->matching($query, $this->pages()),
+            'achievers' => Achiever::active()
                 ->whereAny(['name', 'degree'], 'like', $term)
                 ->limit(self::RESULTS_PER_GROUP)
                 ->get(['name', 'type', 'degree'])
@@ -67,16 +65,16 @@ class SearchController extends Controller
                     'detail' => $achiever->degree,
                     'url' => route($achiever->type === 'gold_medalist' ? 'campus.gold-medalists' : 'campus.position-holders', [], false),
                 ])->all(),
-            'Success stories' => SuccessStory::active()
+            'stories' => SuccessStory::active()
                 ->where('name', 'like', $term)
                 ->limit(self::RESULTS_PER_GROUP)
-                ->get(['name', 'target_url'])
+                ->get(['name', 'slug', 'content', 'target_url'])
                 ->map(fn (SuccessStory $story): array => [
                     'title' => $story->name,
                     'detail' => null,
-                    'url' => $story->target_url,
+                    'url' => $story->link() ?? route('home', [], false).'#stories',
                 ])->all(),
-            'Faculty and staff' => FacultyMember::active()
+            'faculty' => FacultyMember::active()
                 ->whereAny(['name', 'designation', 'department'], 'like', $term)
                 ->limit(self::RESULTS_PER_GROUP)
                 ->get(['name', 'designation'])
@@ -85,7 +83,7 @@ class SearchController extends Controller
                     'detail' => $member->designation,
                     'url' => route('campus.faculty', [], false),
                 ])->all(),
-            'Events' => Event::active()
+            'events' => Event::active()
                 ->whereAny(['title', 'subtitle'], 'like', $term)
                 ->limit(self::RESULTS_PER_GROUP)
                 ->get(['title', 'subtitle', 'slug'])
@@ -138,11 +136,11 @@ class SearchController extends Controller
      */
     private function degreePrograms(): array
     {
-        return collect(config('portal.admissions.levels'))->flatMap(fn (array $level): array => array_map(fn (string $program): array => [
+        return DegreeLevel::active()->get()->toBase()->flatMap(fn (DegreeLevel $level): array => array_map(fn (string $program): array => [
             'title' => $program,
-            'detail' => $level['name'],
+            'detail' => $level->name,
             'url' => route('admissions', [], false).'#programs',
-        ], $level['programs']))->all();
+        ], $level->programs))->all();
     }
 
     /**
@@ -150,7 +148,7 @@ class SearchController extends Controller
      */
     private function shortCourses(): array
     {
-        return collect(config('portal.admissions.short_courses'))->map(fn (string $duration, string $course): array => [
+        return collect((new PageContent('admissions'))->pairs('short_courses'))->map(fn (string $duration, string $course): array => [
             'title' => $course,
             'detail' => $duration,
             'url' => route('admissions', [], false).'#short-courses',
@@ -164,25 +162,27 @@ class SearchController extends Controller
      */
     private function pages(): array
     {
+        $layout = app(PortalLayout::class);
+        $labels = $layout->labels();
+
         return array_map(fn (array $page): array => [
             'title' => $page[0],
             'detail' => null,
             'url' => $page[1],
             'keywords' => $page[2],
         ], [
-            ['Admission information', route('admissions', [], false), 'admissions apply requirements documents checklist credit transfer eligibility scholarships fee installments dates'],
-            ['Contact', route('contact', [], false), 'phone email whatsapp address map location inquiry'],
-            ['Railway Road tour', route('campus.tour', 'railway-road', false), 'campus video map address PSKT01'],
-            ['Shahabpura tour', route('campus.tour', 'shahabpura', false), 'campus video map address PSKTEXM'],
-            ['Facilities', route('campus.facilities', [], false), 'campus labs library lecture halls classrooms computers'],
-            ['Faculty and staff', route('campus.faculty', [], false), 'teachers instructors'],
-            ['Events and gallery', route('campus.gallery', [], false), 'photos pictures'],
-            ['Gold medalists', route('campus.gold-medalists', [], false), 'achievements convocation'],
-            ['Position holders', route('campus.position-holders', [], false), 'achievements convocation'],
-            ['Welcome message', route('about.page', 'welcome', false), 'orientation new students'],
-            ['CEO message', route('about.page', 'ceo-message', false), 'Sohail Amir Khan'],
-            ['Affiliations', route('about.page', 'affiliations', false), 'accreditation accredited Pakistan Computer Bureau Skill Development Council UN Information Center'],
-            ['HEC harassment policy', route('about.page', 'harassment-policy', false), 'protection against sexual harassment women workplace complaint focal person'],
+            [$labels->text('footer_admission'), route('admissions', [], false), 'admissions apply requirements documents checklist credit transfer eligibility scholarships fee installments dates'],
+            [$labels->text('menu_contact'), route('contact', [], false), 'phone email whatsapp address map location inquiry'],
+            ...array_map(fn (array $campus): array => [$layout->tourName($campus['name']), route('campus.tour', $campus['slug'], false), "campus video map address {$campus['code']}"], $layout->contact()['campuses']),
+            [$labels->text('menu_facilities'), route('campus.facilities', [], false), 'campus labs library lecture halls classrooms computers'],
+            [$labels->text('menu_faculty'), route('campus.faculty', [], false), 'teachers instructors'],
+            [$labels->text('menu_gallery'), route('campus.gallery', [], false), 'photos pictures'],
+            [$labels->text('menu_medalists'), route('campus.gold-medalists', [], false), 'achievements convocation'],
+            [$labels->text('menu_positions'), route('campus.position-holders', [], false), 'achievements convocation'],
+            [$labels->text('menu_welcome'), route('about.page', 'welcome', false), 'orientation new students'],
+            [$labels->text('menu_ceo'), route('about.page', 'ceo-message', false), 'Sohail Amir Khan'],
+            [$labels->text('menu_affiliations'), route('about.page', 'affiliations', false), 'accreditation accredited Pakistan Computer Bureau Skill Development Council UN Information Center'],
+            [$labels->text('menu_policy'), route('about.page', 'harassment-policy', false), 'protection against sexual harassment women workplace complaint focal person'],
         ]);
     }
 }

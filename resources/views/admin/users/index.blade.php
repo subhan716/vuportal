@@ -1,61 +1,56 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Admin Users')
-@section('page-title', 'Admin Users & Roles')
+@section('title', 'Admin users')
+@section('page-title', 'Admin users')
 
 @section('content')
-<div class="flex justify-between items-center mb-5">
-    <p class="text-xs text-slate-500">Manage administrator accounts and role-based access control.</p>
-    <a href="{{ route('admin.users.create') }}" class="px-4 py-2 rounded-lg bg-[#003366] hover:bg-[#0066cc] text-white text-xs font-bold transition">
-        + Add Admin User
-    </a>
-</div>
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-muted">People who can sign in to this panel, and what each of them can do.</p>
+        <a href="{{ route('admin.users.create') }}" class="admin-btn admin-btn-primary min-h-10"><x-admin.icon name="plus" /> Add admin</a>
+    </div>
 
-<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-    <table class="w-full text-left text-xs">
-        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
-            <tr>
-                <th class="px-4 py-3 w-12">Sr#</th>
-                <th class="px-4 py-3">Name</th>
-                <th class="px-4 py-3">Email</th>
-                <th class="px-4 py-3">Role</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3">Last Login</th>
-                <th class="px-4 py-3 text-right">Actions</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-            @foreach ($users as $u)
-                <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-3 font-bold text-slate-500">{{ $loop->iteration }}</td>
-                    <td class="px-4 py-3 font-bold text-slate-900">{{ $u->name }}</td>
-                    <td class="px-4 py-3 text-slate-600">{{ $u->email }}</td>
-                    <td class="px-4 py-3 uppercase font-semibold text-blue-700">{{ str_replace('_', ' ', $u->role) }}</td>
-                    <td class="px-4 py-3">
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $u->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">
-                            {{ $u->is_active ? 'Active' : 'Inactive' }}
-                        </span>
-                    </td>
-                    <td class="px-4 py-3 text-slate-500">{{ $u->last_login_at?->diffForHumans() ?? 'Never' }}</td>
-                    <td class="px-4 py-3 text-right">
-                        <div class="inline-flex items-center gap-1.5">
-                            <a href="{{ route('admin.users.edit', $u) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-[#0066cc] text-[#0066cc] hover:text-white text-[11px] font-bold transition">
-                                <i class="fa fa-pencil"></i> Edit
-                            </a>
-                            @if ($u->id !== auth()->id())
-                                <form action="{{ route('admin.users.destroy', $u) }}" method="POST" class="inline" onsubmit="return confirm('Delete this user?')">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-[11px] font-bold transition cursor-pointer">
-                                        <i class="fa fa-trash"></i> Delete
-                                    </button>
-                                </form>
-                            @endif
+    <div class="panel">
+        <div aria-hidden="true" class="hidden grid-cols-[minmax(0,1fr)_9rem_10.5rem_5rem_7rem] items-center gap-x-3 border-b border-line px-4 py-2.5 text-xs font-medium text-muted md:grid">
+            <span>Name</span><span>Role</span><span>Last sign-in</span><span>Access</span><span></span>
+        </div>
+        <ul class="divide-y divide-line">
+            @foreach ($users as $user)
+                @php($isSelf = $user->is(auth()->user()))
+                <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 last:rounded-b-lg hover:bg-canvas/60 md:grid-cols-[minmax(0,1fr)_9rem_10.5rem_5rem_7rem]">
+                    <div class="flex min-w-0 items-center gap-3 max-md:items-start">
+                        <x-admin.avatar :user="$user" />
+                        <div class="min-w-0">
+                            <p class="md:truncate"><a href="{{ route('admin.users.edit', $user) }}" class="font-semibold hover:text-accent hover:underline">{{ $user->name }}</a>@if ($isSelf)<span class="text-muted"> (you)</span>@endif</p>
+                            <p class="wrap-anywhere text-muted md:truncate">{{ $user->email }}</p>
+                            <p class="text-muted md:hidden">{{ $user->roleLabel() }}</p>
+                            <p class="text-muted md:hidden">Last sign-in: @if ($user->last_login_at)<x-admin.time :at="$user->last_login_at" />@else never @endif</p>
+                            <div class="mt-1.5 md:hidden"><x-admin.user-status :user="$user" /></div>
                         </div>
-                    </td>
-                </tr>
+                    </div>
+                    <p class="max-md:hidden">{{ $user->roleLabel() }}</p>
+                    <p class="text-muted max-md:hidden">@if ($user->last_login_at)<x-admin.time :at="$user->last_login_at" />@else Never @endif</p>
+                    <div class="max-md:hidden"><x-admin.user-status :user="$user" /></div>
+                    <div class="flex items-center justify-end gap-1 max-md:self-start">
+                        <a href="{{ route('admin.users.edit', $user) }}" aria-label="Edit {{ $user->name }}" class="admin-btn">Edit</a>
+                        @if ($isSelf)
+                            <span class="w-10 max-md:hidden"></span>
+                        @else
+                            <details data-menu class="relative">
+                                <summary aria-label="More actions for {{ $user->name }}" class="grid h-10 w-10 list-none place-items-center rounded-md text-muted hover:bg-canvas hover:text-ink"><x-admin.icon name="more" /></summary>
+                                <div class="panel absolute right-0 z-10 mt-1 w-52 p-1 shadow-lg">
+                                    <a href="{{ route('admin.activity-logs.index', ['person' => $user->id]) }}" class="menu-item">See their activity</a>
+                                    <form action="{{ route('admin.users.destroy', $user) }}" method="POST" class="mt-1 border-t border-line pt-1" data-confirm-title="Delete {{ $user->name }}?" data-confirm="They will no longer be able to sign in, and the activity log will keep their past work without their name. To stop access for a while, turn the account off instead.">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="menu-item text-red-700">Delete</button>
+                                    </form>
+                                </div>
+                            </details>
+                        @endif
+                    </div>
+                </li>
             @endforeach
-        </tbody>
-    </table>
-</div>
-<div class="mt-4">{{ $users->links() }}</div>
+        </ul>
+    </div>
+    <div class="mt-5">{{ $users->links('vendor.pagination.admin') }}</div>
 @endsection

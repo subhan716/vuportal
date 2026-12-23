@@ -50,7 +50,7 @@ class OriginalSiteContentTest extends TestCase
         $this->seed(OriginalSiteContentSeeder::class);
         $this->get('/admissions')->assertOk()->assertSee('Spring 2027 admissions are open')->assertSee('Supply Chain Management');
 
-        SiteSetting::where('key', 'admissions_session')->update(['value' => null]);
+        SiteSetting::where('key', 'admissions.session')->delete();
         $this->get('/admissions')->assertOk()->assertDontSee('admissions are open');
         $this->get('/')->assertOk()->assertDontSee('admissions are open');
     }

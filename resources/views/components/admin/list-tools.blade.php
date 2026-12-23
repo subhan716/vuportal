@@ -1,0 +1,28 @@
+@props(['list', 'action', 'label', 'keep' => []])
+{{-- Search and filters above a list. The slot holds the add button. "keep" holds query values that are not filters. --}}
+
+<div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <form action="{{ $action }}" method="GET" role="search" data-filter-form class="flex min-w-0 flex-1 flex-wrap items-center gap-2 max-sm:basis-full">
+        @foreach ($keep as $name => $value)
+            <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+        @endforeach
+        <div class="flex min-w-0 flex-1 gap-2 max-sm:basis-full sm:basis-64 sm:max-w-sm">
+            <label for="list-search" class="sr-only">{{ $label }}</label>
+            <input id="list-search" type="search" name="search" value="{{ $list->search }}" maxlength="100" placeholder="{{ $label }}" class="admin-input min-h-10 min-w-0 flex-1 py-1.5">
+            <button type="submit" class="admin-btn min-h-10">Search</button>
+        </div>
+        @foreach ($list->filters as $key => $filter)
+            <label for="filter-{{ $key }}" class="sr-only">{{ $filter['label'] }}</label>
+            <select id="filter-{{ $key }}" name="{{ $key }}" class="admin-input min-h-10 w-auto min-w-0 py-1.5 max-sm:flex-1">
+                <option value="">{{ $filter['all'] }}</option>
+                @foreach ($filter['options'] as $value => $option)
+                    <option value="{{ $value }}" @selected(($list->chosen[$key] ?? null) === (string) $value)>{{ $option }}</option>
+                @endforeach
+            </select>
+        @endforeach
+        @if ($list->isFiltered())
+            <a href="{{ $action }}{{ $keep ? '?'.Arr::query($keep) : '' }}" class="inline-flex min-h-10 items-center px-2 font-medium text-accent hover:underline">Clear</a>
+        @endif
+    </form>
+    {{ $slot }}
+</div>

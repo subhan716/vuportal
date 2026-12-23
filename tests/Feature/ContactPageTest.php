@@ -49,4 +49,18 @@ class ContactPageTest extends TestCase
 
         $this->assertDatabaseCount(ContactInquiry::class, 0);
     }
+
+    public function test_automated_messages_are_not_saved_and_repeats_are_limited(): void
+    {
+        $inquiry = ['name' => 'Sender', 'email' => 'sender@example.com', 'inquiry' => 'Hello'];
+
+        $this->post(route('contact.store'), [...$inquiry, 'contact_reference' => 'filled in'])->assertRedirect();
+        $this->assertDatabaseCount(ContactInquiry::class, 0);
+
+        foreach (range(1, 9) as $attempt) {
+            $this->post(route('contact.store'), $inquiry)->assertRedirect();
+        }
+        $this->post(route('contact.store'), $inquiry)->assertTooManyRequests();
+        $this->assertDatabaseCount(ContactInquiry::class, 9);
+    }
 }

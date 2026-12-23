@@ -6,6 +6,7 @@ use App\Models\Achiever;
 use App\Models\Event;
 use App\Models\FacultyMember;
 use App\Models\ImportantDate;
+use App\Services\PageContent;
 use App\Services\PortalLayout;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -37,6 +38,7 @@ class CampusLifeController extends Controller
     public function facilities()
     {
         return view('pages.campus_life.facilities', [
+            'content' => new PageContent('facilities'),
             'importantDates' => ImportantDate::active()->get(),
         ]);
     }

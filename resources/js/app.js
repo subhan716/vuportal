@@ -197,7 +197,7 @@ function initOutline(outline) {
 
     const update = () => {
         const allOpen = modules.every((module) => module.open);
-        button.firstElementChild.textContent = allOpen ? 'Close all' : 'Open all';
+        button.firstElementChild.textContent = allOpen ? button.dataset.closeText : button.dataset.openText;
     };
 
     button.addEventListener('click', () => {
@@ -218,7 +218,8 @@ function initGallery(gallery) {
         current = (index + items.length) % items.length;
         image.src = items[current].href;
         image.alt = items[current].querySelector('img').alt;
-        dialog.querySelector('[data-gallery-count]').textContent = `${current + 1} of ${items.length}`;
+        const count = dialog.querySelector('[data-gallery-count]');
+        count.textContent = count.dataset.text.replace(':current', current + 1).replace(':total', items.length);
     };
 
     items.forEach((item, index) => item.addEventListener('click', (event) => {

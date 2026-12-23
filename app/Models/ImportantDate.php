@@ -30,6 +30,22 @@ class ImportantDate extends Model
         return rescue(fn (): Carbon => Carbon::createFromFormat('!j-M-Y', $label, 'Asia/Karachi'), null, false);
     }
 
+    public function hasPassed(): bool
+    {
+        return $this->calendarDate()?->lt(Carbon::today('Asia/Karachi')) ?? false;
+    }
+
+    /**
+     * Renumber the records so links keep their order and dated items follow by date.
+     */
+    public static function putInOrder(): void
+    {
+        static::orderBy('sort_order')->orderBy('id')->get()
+            ->sortBy(fn (self $item): int => $item->calendarDate()?->getTimestamp() ?? 0)
+            ->values()
+            ->each(fn (self $item, int $index) => $item->update(['sort_order' => $index + 1]));
+    }
+
     public static function nextUpcoming(): ?self
     {
         $today = Carbon::today('Asia/Karachi');

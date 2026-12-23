@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'CEO Message - Computer Connection Institute VU Sialkot')
+@section('title', $about->text('ceo_seo_title'))
 
 @section('hero')
-    <x-page-hero title="CEO’s message" lead="Sohail Amir Khan, CEO of CCI" photo="images/ceo.jpg" alt="Sohail Amir Khan speaking at a lectern during the CCI Open House" focus="16%" />
+    <x-page-hero :title="$about->text('ceo_title')" :lead="$about->text('ceo_lead')" :photo="$about->text('ceo_photo')" :alt="$about->text('ceo_photo_alt')" :focus="$about->text('ceo_photo_position').'%'" />
 @endsection
 
 @section('content')
@@ -19,7 +19,7 @@
 
     <section class="on-ink bg-ink text-white">
         <div class="shell grid gap-x-10 gap-y-8 py-14 lg:grid-cols-12 lg:py-20">
-            <h2 data-reveal="up" class="font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] lg:col-span-4">Virtual University offers</h2>
+            <h2 data-reveal="up" class="font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] lg:col-span-4">{{ $about->text('ceo_offers_title') }}</h2>
             <ul class="border-b border-white/20 lg:col-span-8">
                 @foreach ($about->lines('ceo_offers') as $offer)
                     <li class="border-t border-white/20 py-5 font-display text-xl font-medium tracking-[-0.02em] lg:text-2xl">{{ $offer }}</li>
