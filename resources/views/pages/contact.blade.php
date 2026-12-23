@@ -3,67 +3,74 @@
 @section('title', 'Contact Us - Computer Connection Institute VU Sialkot')
 
 @section('hero')
-<div class="bg-gradient-to-r from-[#0a192f] via-[#003366] to-[#004b8d] text-white mt-[72px] md:mt-[103px] py-10 px-4 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto">
-        <span class="text-xs text-sky-300 font-semibold uppercase tracking-wider">Get In Touch</span>
-        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mt-1">Contact Us</h1>
-    </div>
-</div>
+    <x-page-hero title="Contact us" lead="Visit either campus, or send us a question." photo="data1/images/slider01.jpg" alt="Curved glass front of the Virtual University building at City Tower, Sialkot" focus="55%" />
 @endsection
 
 @section('content')
-<section class="max-w-7xl mx-auto bg-white px-4 sm:px-6 py-10 flex flex-col lg:flex-row gap-8">
-    <div class="w-full lg:w-[70%] space-y-8">
-        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+    <x-section-nav group="about" />
+
+    <section id="inquiry-form" class="shell section-space grid gap-x-10 gap-y-16 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+            <h2 class="heading-section text-ink">Send an inquiry</h2>
+
             @if (session('success'))
-                <div class="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-                    {{ session('success') }}
-                </div>
+                <p role="status" class="mt-8 border-l-4 border-gold bg-paper px-5 py-4 text-base font-medium text-ink">{{ session('success') }}</p>
             @endif
 
-            @if ($errors->any())
-                <div class="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                    {{ $errors->first() }}
-                </div>
-            @endif
-
-            <form action="{{ route('contact.store') }}" method="POST" class="space-y-4">
+            <form action="{{ route('contact.store') }}" method="POST" class="mt-8 grid gap-6 sm:grid-cols-2">
                 @csrf
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="name" class="block text-xs font-bold text-slate-700 mb-1.5">Complete Name</label>
-                        <input id="name" type="text" name="name" value="{{ old('name') }}" required
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0066cc] focus:ring-2 focus:ring-[#0066cc]/20">
+                @php($firstError = $errors->keys()[0] ?? null)
+                @foreach ([
+                    ['name', 'Complete name', 'text', 'name', 120, true],
+                    ['phone', 'Contact no.', 'tel', 'tel', 50, false],
+                    ['email', 'Email address', 'email', 'email', 150, true],
+                    ['inquiry', 'Inquiry', 'textarea', 'off', 2000, true],
+                ] as [$field, $label, $type, $autocomplete, $maxLength, $required])
+                    <div @class(['sm:col-span-2' => in_array($field, ['email', 'inquiry'])])>
+                        <label for="{{ $field }}" class="block text-base font-medium text-ink">{{ $label }} @unless ($required)<span class="font-normal text-prose">(optional)</span>@endunless</label>
+                        @if ($type === 'textarea')
+                            <textarea id="{{ $field }}" name="{{ $field }}" rows="7" maxlength="{{ $maxLength }}" @required($required) @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror @if ($firstError === $field) autofocus @endif class="form-field mt-2">{{ old($field) }}</textarea>
+                        @else
+                            <input id="{{ $field }}" type="{{ $type }}" name="{{ $field }}" value="{{ old($field) }}" autocomplete="{{ $autocomplete }}" maxlength="{{ $maxLength }}" @required($required) @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror @if ($firstError === $field) autofocus @endif class="form-field mt-2">
+                        @endif
+                        @error($field)
+                            <p id="{{ $field }}-error" class="mt-2 text-[15px] font-medium text-red-700">{{ $message }}</p>
+                        @enderror
                     </div>
-                    <div>
-                        <label for="phone" class="block text-xs font-bold text-slate-700 mb-1.5">Contact No</label>
-                        <input id="phone" type="text" name="phone" value="{{ old('phone') }}"
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0066cc] focus:ring-2 focus:ring-[#0066cc]/20">
-                    </div>
-                </div>
-
-                <div>
-                    <label for="email" class="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
-                    <input id="email" type="email" name="email" value="{{ old('email') }}" required
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0066cc] focus:ring-2 focus:ring-[#0066cc]/20">
-                </div>
-
-                <div>
-                    <label for="inquiry" class="block text-xs font-bold text-slate-700 mb-1.5">Inquiry</label>
-                    <textarea id="inquiry" name="inquiry" rows="5" required
-                              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0066cc] focus:ring-2 focus:ring-[#0066cc]/20">{{ old('inquiry') }}</textarea>
-                </div>
-
-                <div class="flex gap-3 pt-1">
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#003366] hover:bg-[#0066cc] text-white text-xs font-bold shadow-sm transition cursor-pointer">Submit Inquiry</button>
-                    <button type="reset" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Reset</button>
+                @endforeach
+                <div class="flex flex-wrap gap-3 sm:col-span-2">
+                    <button type="submit" class="btn cursor-pointer bg-ink text-white hover:bg-vu">Submit <x-arrow /></button>
+                    <button type="reset" class="btn cursor-pointer border border-ink text-ink hover:bg-ink hover:text-white">Reset</button>
                 </div>
             </form>
         </div>
 
-        @include('partials.campus-contacts')
-    </div>
+        <div class="lg:col-span-4 lg:col-start-9">
+            <h2 class="font-display text-2xl font-medium tracking-[-0.03em] text-ink">Call, message or email</h2>
+            <dl class="mt-5 border-b border-rule text-base">
+                @foreach ([
+                    ...array_map(fn (array $campus): array => [$campus['name'], $campus['phone'], 'tel:'.$campus['tel']], $contact['campuses']),
+                    ['Mobile and WhatsApp', $contact['mobile'], $contact['whatsapp']],
+                    ['Email', $contact['email'], 'mailto:'.$contact['email']],
+                    ['VU email', $contact['vu_email'], 'mailto:'.$contact['vu_email']],
+                ] as [$label, $value, $url])
+                    <div class="border-t border-rule py-3">
+                        <dt class="text-[15px] text-prose">{{ $label }}</dt>
+                        <dd class="font-medium text-ink">
+                            <a href="{{ $url }}" @if (str_starts_with($url, 'https')) target="_blank" rel="noopener" @endif class="inline-flex min-h-8 items-center transition-colors hover:text-vu hover:underline">{{ $value }}</a>
+                        </dd>
+                    </div>
+                @endforeach
+            </dl>
+        </div>
+    </section>
 
-    @include('partials.sidebar')
-</section>
+    <section class="border-t border-rule">
+        <div class="shell section-space">
+            <h2 data-reveal="up" class="heading-section mb-10 text-ink lg:mb-14">Our campuses</h2>
+            @include('partials.campus-contacts')
+        </div>
+    </section>
+
+    @include('partials.page-notices')
 @endsection

@@ -9,7 +9,7 @@
         ])>
             <h1 class="rise font-display text-[clamp(2.25rem,1.6rem+2.7vw,4.25rem)] leading-[1.02] font-medium tracking-[-0.04em] text-balance">{{ $title }}</h1>
             @if ($lead)
-                <p class="rise lede mt-5 max-w-[58ch] text-mist" style="--i: 1">{{ $lead }}</p>
+                <p class="rise lede mt-5 max-w-[58ch] wrap-anywhere text-mist" style="--i: 1">{{ $lead }}</p>
             @endif
             {{ $slot }}
         </div>

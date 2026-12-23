@@ -93,6 +93,26 @@
   }
 }
 
+@utility form-field {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #838995;
+  border-radius: 2px;
+  background: #fff;
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: border-color 250ms;
+  &:hover {
+    border-color: var(--color-ink);
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--color-red-700);
+  }
+}
+
 /* Text link whose underline redraws on hover */
 @utility text-link {
   display: inline;
@@ -444,19 +464,6 @@ details > summary::-webkit-details-marker {
   display: none;
 }
 
-/* Sidebar date ticker (inner pages) */
-@keyframes tickerUp {
-  0% { transform: translateY(0%); }
-  100% { transform: translateY(-50%); }
-}
-.cci-ticker-track {
-  animation: tickerUp 18s linear infinite;
-}
-.cci-ticker-wrap:hover .cci-ticker-track,
-.cci-ticker-wrap:focus-within .cci-ticker-track {
-  animation-play-state: paused;
-}
-
 /* Hide scrollbar while keeping scroll functionality */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -554,8 +561,5 @@ details > summary::-webkit-details-marker {
   }
   .slide img {
     transform: none;
-  }
-  .cci-ticker-wrap {
-    overflow-y: auto;
   }
 }

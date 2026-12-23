@@ -9,7 +9,7 @@
             </figure>
             <figure data-reveal="up" class="lg:col-span-6 lg:col-start-7">
                 <blockquote class="font-display text-[clamp(1.375rem,1.1rem+1.2vw,2.125rem)] leading-[1.3] font-medium tracking-[-0.025em] text-ink text-pretty">
-                    “Establishment of Virtual University in March 2002 by the Government of Pakistan is a dream come true both for the male and female students aspiring higher education (working or home based) and their parents.”
+                    “{{ $about->paragraphs('ceo_message')[0] }}”
                 </blockquote>
                 <figcaption class="mt-6 text-base text-prose">Sohail Amir Khan, CEO</figcaption>
                 <p class="mt-7 flex flex-wrap gap-x-8 gap-y-3 text-base text-vu">
@@ -25,7 +25,7 @@
                 <p class="mt-4 text-base text-vu"><a href="{{ route('about.page', 'affiliations') }}" class="text-link">More about our affiliations</a></p>
             </div>
             <div data-reveal="up" class="border-t border-ink lg:col-span-8">
-                @foreach (config('portal.affiliations') as $name => $description)
+                @foreach ($about->affiliations() as ['name' => $name, 'description' => $description])
                     <details class="group border-b border-rule" name="affiliations" @if ($loop->first) open @endif>
                         <summary class="flex min-h-[4.5rem] cursor-pointer list-none items-center justify-between gap-4 font-display text-xl font-medium tracking-[-0.02em] text-ink transition-colors hover:text-vu">
                             {{ $name }}

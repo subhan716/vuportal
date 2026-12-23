@@ -9,6 +9,7 @@ use App\Models\ImportantDate;
 use App\Models\SiteSetting;
 use App\Models\Slider;
 use App\Models\SuccessStory;
+use App\Services\AboutContent;
 use App\Services\StoryArchive;
 use App\Services\TextRepair;
 use Illuminate\Contracts\View\View;
@@ -16,11 +17,12 @@ use Illuminate\Support\Collection;
 
 class HomeController extends Controller
 {
-    public function index(): View
+    public function index(AboutContent $about): View
     {
         $medalists = Achiever::active()->where('type', 'gold_medalist');
 
         return view('pages.home', [
+            'about' => $about,
             'slides' => Slider::active()->get(),
             'notice' => ImportantDate::nextUpcoming(),
             'dates' => ImportantDate::active()->get()->filter(fn (ImportantDate $date): bool => $date->calendarDate() !== null),

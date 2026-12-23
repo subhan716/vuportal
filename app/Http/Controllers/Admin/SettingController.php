@@ -22,13 +22,12 @@ class SettingController extends Controller
             'settings' => ['required', 'array'],
             'settings.stat_campuses' => ['nullable', 'integer', 'min:0', 'max:1000'],
             'settings.stat_systems' => ['nullable', 'integer', 'min:0', 'max:100000'],
-            'settings.stat_events' => ['nullable', 'integer', 'min:0', 'max:10000'],
-            'settings.stat_hec' => ['nullable', 'integer', 'min:0', 'max:100'],
             'settings.primary_email' => ['nullable', 'email', 'max:150'],
             'settings.vu_email' => ['nullable', 'email', 'max:150'],
+            'settings.focal_railway_email' => ['nullable', 'email', 'max:150'],
+            'settings.focal_shahabpura_email' => ['nullable', 'email', 'max:150'],
         ], [
             'settings.stat_*.min' => 'Stat values cannot be negative.',
-            'settings.stat_hec.max' => 'HEC Recognized percentage cannot exceed 100%.',
         ]);
 
         foreach ($request->input('settings', []) as $key => $value) {

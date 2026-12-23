@@ -19,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::defaultView('vendor.pagination.tailwind');
 
-        View::composer(['partials.header', 'partials.footer', 'partials.home.contact', 'partials.campus-contacts', 'pages.admissions'], function ($view): void {
+        View::composer(['partials.header', 'partials.footer', 'partials.home.contact', 'partials.campus-contacts', 'pages.admissions', 'pages.contact'], function ($view): void {
             $layout = app(PortalLayout::class);
 
             $view->with(['navigation' => $layout->navigation(), 'contact' => $layout->contact()]);

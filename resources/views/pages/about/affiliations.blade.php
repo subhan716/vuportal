@@ -3,28 +3,22 @@
 @section('title', 'Affiliations - Computer Connection Institute VU Sialkot')
 
 @section('hero')
-<div class="bg-gradient-to-r from-[#0a192f] via-[#003366] to-[#004b8d] text-white mt-[72px] md:mt-[103px] py-10 px-4 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto">
-        <span class="text-xs text-sky-300 font-semibold uppercase tracking-wider">About CCI • Accreditations</span>
-        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mt-1">Affiliations &amp; Accreditations</h1>
-    </div>
-</div>
+    <x-page-hero title="Affiliations" lead="Computer Connection Institute is affiliated or accredited with the following organizations." />
 @endsection
 
 @section('content')
-<section class="max-w-7xl mx-auto bg-white px-4 sm:px-6 py-10 flex flex-col lg:flex-row gap-8">
-    <div class="w-full lg:w-[70%] space-y-4">
-        <p class="text-sm text-slate-600">Computer Connection Institute is affiliated / accredited with the following organizations:</p>
-        <div class="space-y-3 text-sm text-slate-700">
-            @foreach (config('portal.affiliations') as $title => $desc)
-                <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-                    <h3 class="font-bold text-[#0a192f] mb-1">{{ $title }}</h3>
-                    <p class="text-slate-600 leading-relaxed">{{ $desc }}</p>
-                </div>
+    <x-section-nav group="about" />
+
+    <div class="shell section-space">
+        <div class="border-b border-rule">
+            @foreach ($about->affiliations() as ['name' => $name, 'description' => $description])
+                <section class="grid gap-x-10 gap-y-3 border-t border-rule py-8 lg:grid-cols-12 lg:py-12">
+                    <h2 class="font-display text-[clamp(1.5rem,1.3rem+0.8vw,2rem)] leading-tight font-medium tracking-[-0.03em] text-balance text-ink lg:col-span-5">{{ $name }}</h2>
+                    <p class="max-w-[62ch] text-lg leading-[1.7] text-prose lg:col-span-7">{{ $description }}</p>
+                </section>
             @endforeach
         </div>
     </div>
 
-    @include('partials.sidebar')
-</section>
+    @include('partials.page-notices')
 @endsection

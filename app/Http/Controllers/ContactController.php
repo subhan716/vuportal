@@ -26,6 +26,6 @@ class ContactController extends Controller
 
         ContactInquiry::create($validated);
 
-        return back()->with('success', 'Thank you! Your inquiry has been submitted successfully.');
+        return to_route('contact')->withFragment('inquiry-form')->with('success', 'Thank you! Your inquiry has been submitted successfully.');
     }
 }

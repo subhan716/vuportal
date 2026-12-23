@@ -62,7 +62,7 @@
         <div class="flex items-center gap-1 sm:gap-3">
             <form action="{{ route('search') }}" method="GET" role="search" class="hidden items-center border-b border-current/40 transition-colors focus-within:border-current lg:flex">
                 <label for="header-search" class="sr-only">Search the site</label>
-                <input id="header-search" type="search" name="query" value="{{ request('query') }}" placeholder="Search"
+                <input id="header-search" type="search" name="query" value="{{ is_string(request('query')) ? request('query') : '' }}" placeholder="Search"
                        class="h-10 w-28 bg-transparent px-1 text-[15px] text-current outline-none placeholder:text-current placeholder:opacity-80">
                 <button type="submit" aria-label="Search" class="h-10 w-9 cursor-pointer transition-opacity hover:opacity-70"><i class="fa fa-search" aria-hidden="true"></i></button>
             </form>
@@ -78,7 +78,7 @@
                     <div class="shell flex min-h-full flex-col py-6">
                         <form action="{{ route('search') }}" method="GET" role="search" class="menu-item mb-2 flex border-b border-white/40 focus-within:border-white lg:hidden">
                             <label for="mobile-search" class="sr-only">Search the site</label>
-                            <input id="mobile-search" type="search" name="query" value="{{ request('query') }}" placeholder="Search"
+                            <input id="mobile-search" type="search" name="query" value="{{ is_string(request('query')) ? request('query') : '' }}" placeholder="Search"
                                    class="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-mist">
                             <button type="submit" aria-label="Search" class="h-12 w-11 cursor-pointer"><i class="fa fa-search" aria-hidden="true"></i></button>
                         </form>
