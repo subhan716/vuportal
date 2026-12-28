@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $about->text('policy_seo_title'))
+@section('description', $about->text('policy_seo_description'))
 
 @section('hero')
     <x-page-hero :title="$about->text('policy_title')" :lead="$about->text('policy_lead')" />

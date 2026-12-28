@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $labels->text('faculty_seo_title'))
+@section('description', $labels->text('faculty_seo_description'))
 
 @section('hero')
     <x-page-hero :title="$labels->text('faculty_title')" :photo="$labels->text('faculty_photo')" :alt="$labels->text('faculty_photo_alt')" :focus="$labels->text('faculty_photo_position').'%'" />

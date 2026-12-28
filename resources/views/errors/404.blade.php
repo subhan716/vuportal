@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $labels->text('missing_seo_title'))
+@section('robots', 'noindex')
 
 @section('hero')
     <x-page-hero :title="$labels->text('missing_title')" :lead="$labels->text('missing_lead')" />

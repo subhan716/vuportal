@@ -22,6 +22,7 @@ class ContactPageTest extends TestCase
         $this->get(route('contact'))
             ->assertOk()
             ->assertSee(['Complete name', 'Contact no.', 'Email address', 'Inquiry'])
+            ->assertSee(['tel:+92524598908"', 'tel:+92523258906"'], false)
             ->assertSee(['+92 52 4598908 - 10', '+92 52 3258906-07', '+92 300 8678909'])
             ->assertSee(['info@cci.edu.pk', 'pskt01@vu.edu.pk'])
             ->assertSee(['Next to HBL City Branch, Railway Road, Sialkot', 'Near MCB, City Tower, Shahabpura Road, Sialkot']);

@@ -55,6 +55,7 @@ class ListOrder
      */
     private static function save(Model $model, array $order): void
     {
+        SearchIndex::forget();
         DB::transaction(function () use ($model, $order): void {
             foreach ($order as $index => $id) {
                 $model->newQuery()->whereKey($id)->where('sort_order', '!=', $index + 1)->update(['sort_order' => $index + 1]);

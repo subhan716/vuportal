@@ -15,6 +15,7 @@
 
     <div class="shell relative flex flex-col justify-end pb-6 lg:h-full lg:pb-8">
         <h1 class="rise max-w-[26ch] font-display text-[clamp(2.625rem,2rem+2.6vw,4.75rem)] leading-none font-medium tracking-[-0.045em] text-balance">
+            <span class="mb-3 block font-sans text-base leading-snug font-medium tracking-normal text-white sm:text-lg lg:mb-4">{{ $content->text('hero_name') }}</span>
             {{ $content->text('hero_title') }}
         </h1>
         <div class="mt-5 grid gap-7 lg:mt-6 lg:grid-cols-12 lg:items-end">

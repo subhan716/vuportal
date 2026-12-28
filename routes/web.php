@@ -24,6 +24,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SuccessStoryController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,9 @@ Route::get('/admissions', [AdmissionsController::class, 'index'])->name('admissi
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1')->name('contact.store');
 Route::get('/search', [SearchController::class, 'index'])->name('search');
+Route::get('/search/suggestions', [SearchController::class, 'suggestions'])->withoutMiddleware('web')->name('search.suggestions');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 Route::prefix('campus-life')->name('campus.')->group(function () {
     Route::get('/tours/{campus}', [CampusLifeController::class, 'tour'])->name('tour');
@@ -62,6 +66,7 @@ Route::redirect('/other_page/campus_life/3_Rstaff.html', '/campus-life/faculty',
 Route::redirect('/other_page/campus_life/11_campus_facilities.html', '/campus-life/facilities', 301);
 Route::redirect('/other_page/campus_life/12_gold_medalist.html', '/campus-life/gold-medalists', 301);
 Route::redirect('/other_page/campus_life/13_position_holder.html', '/campus-life/position-holders', 301);
+Route::get('/other_page/campus_life/{page}', [CampusLifeController::class, 'legacyEvent'])->where('page', '[^/]+\.html');
 Route::redirect('/other_page/academic-program/1_it-office.html', '/programs/it-office', 301);
 Route::redirect('/other_page/academic-program/2_web-designing.html', '/programs/web-designing', 301);
 Route::redirect('/other_page/academic-program/3_graphic_design.html', '/programs/graphic-design', 301);

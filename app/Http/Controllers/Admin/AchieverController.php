@@ -46,10 +46,10 @@ class AchieverController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $achiever = Achiever::create($this->validated($request));
-        $this->placeFirst($achiever);
+        $this->placeInConvocation($achiever);
         ActivityLogger::log('created_achiever', $achiever, "Added achiever: {$achiever->name}");
 
-        return redirect()->route('admin.achievers.index', ['type' => $achiever->type])->with('success', "“{$achiever->name}” added at the top of the list.");
+        return redirect()->route('admin.achievers.index', ['type' => $achiever->type])->with('success', "“{$achiever->name}” added to the {$achiever->convocation_group}.");
     }
 
     public function edit(Achiever $achiever): View
@@ -66,8 +66,8 @@ class AchieverController extends Controller
         if ($achiever->wasChanged('image_path')) {
             PhotoStorage::delete($previousPhoto);
         }
-        if ($achiever->wasChanged('type')) {
-            $this->placeFirst($achiever);
+        if ($achiever->wasChanged(['type', 'convocation_group'])) {
+            $this->placeInConvocation($achiever);
         }
         ActivityLogger::log('updated_achiever', $achiever, "Updated achiever: {$achiever->name}");
 
@@ -98,9 +98,16 @@ class AchieverController extends Controller
         return is_string($type) && isset(Achiever::TYPES[$type]) ? $type : array_key_first(Achiever::TYPES);
     }
 
-    private function placeFirst(Achiever $achiever): void
+    /**
+     * Put an achiever first in their convocation, after everyone from later ones.
+     */
+    private function placeInConvocation(Achiever $achiever): void
     {
-        ListOrder::place($achiever, 1, Achiever::where('type', $achiever->type));
+        $siblings = Achiever::where('type', $achiever->type);
+        $later = $siblings->clone()->whereKeyNot($achiever->getKey())->orderBy('sort_order')->orderBy('id')->get()
+            ->takeWhile(fn (Achiever $sibling): bool => $sibling->convocationNumber() > $achiever->convocationNumber());
+
+        ListOrder::place($achiever, $later->count() + 1, $siblings);
     }
 
     private function toList(Achiever $achiever, ?string $message = null): RedirectResponse

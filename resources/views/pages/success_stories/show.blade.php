@@ -1,6 +1,12 @@
 @extends('layouts.app')
 
 @section('title', $labels->text('story_seo_title', [':graduate' => $story->name]))
+@section('description', $labels->summary('story_seo_description', [':graduate' => $story->name, ':summary' => $story->excerpt()]))
+@section('image', asset($story->largePhoto()))
+
+@push('markup')
+    {{ $markup->breadcrumbs([$story->name => route('success-stories.show', $story->slug, false)]) }}
+@endpush
 
 @section('hero')
     <x-page-hero :title="$story->name" :lead="$story->subtitle" :photo="$story->largePhoto()" :alt="'Portrait of '.$story->name" :focus="$story->photo_focus.'%'" focus-y="30%" />

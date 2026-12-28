@@ -47,6 +47,36 @@ class AdminPeopleTest extends TestCase
         Storage::disk('public')->assertMissing($photo);
     }
 
+    public function test_achievers_are_listed_from_the_latest_convocation(): void
+    {
+        $add = fn (string $name, string $convocation) => $this->post(route('admin.achievers.store'), ['type' => 'position_holder', 'name' => $name, 'degree' => '2nd position in BBA', 'convocation_group' => $convocation, 'photo_focus' => '50', 'is_active' => '1'])->assertSessionHasNoErrors();
+        $add('Sixth A', '6th convocation');
+        $add('First A', '1st convocation');
+        $add('Tenth A', '10th convocation');
+        $add('Sixth B', '6th convocation');
+        $this->createAchiever('A Medalist');
+        $names = ['Tenth A', 'Sixth B', 'Sixth A', 'First A'];
+        $this->get(route('campus.position-holders'))->assertSeeInOrder($names);
+        $this->get('/')->assertSeeInOrder($names);
+
+        $moved = Achiever::where('name', 'First A')->sole();
+        $this->put(route('admin.achievers.update', $moved), [...$moved->only(['type', 'name', 'degree']), 'convocation_group' => '12th convocation', 'photo_focus' => '50', 'is_active' => '1'])->assertSessionHasNoErrors();
+        $this->get(route('campus.position-holders'))->assertSeeInOrder(['First A', 'Tenth A']);
+    }
+
+    public function test_the_migration_puts_the_latest_convocations_first(): void
+    {
+        foreach (['1st convocation' => 'First', '2nd convocation' => 'Second', '10th convocation' => 'Tenth'] as $convocation => $name) {
+            foreach (['A', 'B'] as $letter) {
+                Achiever::create(['type' => 'position_holder', 'name' => "{$name} {$letter}", 'convocation_group' => $convocation, 'sort_order' => Achiever::count() + 1, 'is_active' => true]);
+            }
+        }
+
+        (require glob(database_path('migrations/*_put_latest_convocations_first.php'))[0])->up();
+
+        $this->assertSame(['Tenth A', 'Tenth B', 'Second A', 'Second B', 'First A', 'First B'], Achiever::active()->pluck('name')->all());
+    }
+
     public function test_reordering_one_list_leaves_the_other_alone(): void
     {
         $this->createAchiever('Medalist A', 1);

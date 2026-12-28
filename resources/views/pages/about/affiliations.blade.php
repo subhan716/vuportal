@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $about->text('affiliations_seo_title'))
+@section('description', $about->text('affiliations_seo_description'))
 
 @section('hero')
     <x-page-hero :title="$about->text('affiliations_title')" :lead="$about->text('affiliations_lead')" />

@@ -133,7 +133,7 @@ class AdminOtherPagesTest extends TestCase
 
         return collect([
             route('contact'), route('home'), route('campus.tour', 'railway-road'), route('campus.facilities'), route('campus.faculty'), route('campus.gallery'), route('campus.event', 'event-1'),
-            route('campus.gold-medalists'), route('campus.position-holders'), route('programs.show', 'a'), route('success-stories.show', 'graduate-1'), route('search'), ...array_map(fn (string $query): string => route('search', ['query' => $query]), ['zzzqq', 'computer', 'course', 'event', 'graduate', 'student', 'teacher', 'lecturer', 'edit', 'contact']),
+            route('campus.gold-medalists'), route('campus.position-holders'), route('programs.show', 'a'), route('success-stories.show', 'graduate-1'), route('search'), ...array_map(fn (string $query): string => route('search', ['query' => $query]), ['zzzqq', 'gradaute', 'computer', 'course', 'event', 'graduate', 'student', 'teacher', 'lecturer', 'edit', 'contact']),
             route('about.page', 'welcome'), route('about.page', 'ceo-message'), route('about.page', 'affiliations'), route('about.page', 'harassment-policy'), '/no-such-page',
         ])->map(function (string $url): string {
             $this->app->forgetScopedInstances();

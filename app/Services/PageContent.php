@@ -46,6 +46,16 @@ class PageContent
     }
 
     /**
+     * Text for a search result, cut at a whole word to the length Google shows.
+     *
+     * @param  array<string, string>  $replace
+     */
+    public function summary(string $key, array $replace = []): string
+    {
+        return Str::limit(Str::squish($this->text($key, $replace)), 157, preserveWords: true);
+    }
+
+    /**
      * Text that counts something, kept as one field for a single thing and one for several.
      */
     public function count(string $key, int $count): string
@@ -109,6 +119,7 @@ class PageContent
     {
         $value = trim(str_replace("\r\n", "\n", (string) $value));
         $settingKey = "{$this->page}.{$key}";
+        SearchIndex::forget();
 
         if ($value === '' || $value === $this->fields[$key]['default']) {
             SiteSetting::where('key', $settingKey)->delete();

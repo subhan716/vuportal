@@ -1,6 +1,12 @@
 @extends('layouts.app')
 
 @section('title', $labels->text('event_seo_title', [':event' => $event->title]))
+@section('description', $labels->summary('event_seo_description', [':event' => $event->title, ':summary' => $event->summary()]))
+@section('image', asset($event->coverPath() ?? 'data1/images/slider01.jpg'))
+
+@push('markup')
+    {{ $markup->breadcrumbs([$labels->text('menu_gallery') => route('campus.gallery', [], false), $event->title => route('campus.event', $event->slug, false)]) }}
+@endpush
 
 @section('hero')
     <x-page-hero :title="$event->title" :lead="$event->subtitle !== $event->title ? $event->subtitle : null" :photo="$event->coverPath()"

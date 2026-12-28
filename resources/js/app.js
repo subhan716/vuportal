@@ -260,6 +260,164 @@ function onSwipe(element, callback) {
     });
 }
 
+/** Search suggestions: the closest matches in a list below the search box, for mouse, touch and arrow keys. */
+function initSuggestions(form) {
+    const input = form.querySelector('input[type="search"]');
+    const panel = document.createElement('div');
+    const status = document.createElement('p');
+    const answers = new Map();
+    let options = [];
+    let active = -1;
+    let timer = null;
+    let request = null;
+
+    const element = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+    const typed = () => input.value.trim().replace(/\s+/g, ' ');
+
+    panel.id = `${input.id}-suggestions`;
+    panel.className = 'suggestions';
+    panel.hidden = true;
+    panel.setAttribute('role', 'listbox');
+    panel.setAttribute('aria-label', 'Suggestions');
+    status.className = 'sr-only';
+    status.setAttribute('role', 'status');
+    form.append(panel, status);
+    Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': panel.id }).forEach(([name, value]) => input.setAttribute(name, value));
+
+    const close = () => {
+        clearTimeout(timer);
+        request?.abort();
+        panel.hidden = true;
+        activate(-1);
+        input.setAttribute('aria-expanded', 'false');
+    };
+    const activate = (index) => {
+        active = index;
+        options.forEach((option, position) => option.setAttribute('aria-selected', String(position === index)));
+        if (index < 0) {
+            input.removeAttribute('aria-activedescendant');
+        } else {
+            input.setAttribute('aria-activedescendant', options[index].id);
+            options[index].scrollIntoView({ block: 'nearest' });
+        }
+    };
+    const option = (url, className) => {
+        const link = element('a', `suggestion ${className}`);
+
+        link.href = url;
+        link.id = `${panel.id}-${options.length}`;
+        link.tabIndex = -1;
+        link.setAttribute('role', 'option');
+        if (link.origin !== location.origin) {
+            link.target = '_blank';
+            link.rel = 'noopener';
+        }
+        options.push(link);
+
+        return link;
+    };
+    const show = (query, { groups }) => {
+        options = [];
+        panel.replaceChildren(...groups.map(({ label, results }) => {
+            const group = element('div', 'suggestion-group');
+
+            group.setAttribute('role', 'group');
+            group.setAttribute('aria-label', label);
+            const heading = element('p', 'suggestion-heading', label);
+            heading.setAttribute('aria-hidden', 'true');
+            group.append(heading, ...results.map(({ title, detail, url }) => {
+                const link = option(url, '');
+                const name = element('span', 'block');
+
+                name.append(...title.map(([text, isMatch]) => (isMatch ? element('b', '', text) : text)));
+                link.append(name);
+                if (detail) {
+                    link.append(element('span', 'suggestion-detail', detail));
+                }
+
+                return link;
+            }));
+
+            return group;
+        }));
+        status.textContent = '';
+        if (options.length === 0) {
+            close();
+
+            return;
+        }
+
+        const all = option(`${form.action}?${new URLSearchParams({ query })}`, 'suggestion-all');
+        all.textContent = form.dataset.suggestAll.replace(':query', () => query);
+        panel.append(all);
+        panel.hidden = false;
+        panel.scrollTop = 0;
+        activate(-1);
+        input.setAttribute('aria-expanded', 'true');
+        status.textContent = `${options.length - 1} suggestions`;
+    };
+    const load = async () => {
+        const query = typed();
+
+        request?.abort();
+        if (query.length < 2) {
+            close();
+
+            return;
+        }
+        try {
+            if (!answers.has(query)) {
+                request = new AbortController();
+                const response = await fetch(`${form.dataset.suggest}?${new URLSearchParams({ query })}`, { signal: request.signal });
+                if (!response.ok) {
+                    throw new Error(response.statusText);
+                }
+                answers.set(query, await response.json());
+            }
+            if (query === typed() && document.activeElement === input) {
+                show(query, answers.get(query));
+            }
+        } catch (error) {
+            // Without suggestions the search itself still works.
+            if (error.name !== 'AbortError') {
+                close();
+            }
+        }
+    };
+
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(load, 120);
+    });
+    input.addEventListener('focus', () => typed().length >= 2 && load());
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', (event) => {
+        if (panel.hidden) {
+            if (event.key === 'ArrowDown') {
+                load();
+            }
+
+            return;
+        }
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            activate(active < 0 && step < 0 ? options.length - 1 : active + step >= options.length ? -1 : active + step);
+        } else if (event.key === 'Enter' && active >= 0) {
+            event.preventDefault();
+            options[active].click();
+        } else if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+        }
+    });
+    // Keep the focus in the box, so the list is still open when the click arrives.
+    panel.addEventListener('mousedown', (event) => event.preventDefault());
+    panel.addEventListener('click', (event) => event.target.closest('a') && close());
+    form.addEventListener('submit', close);
+}
+
 function countUp(element) {
     const target = Number(element.dataset.count);
     const start = performance.now();
@@ -309,6 +467,7 @@ function initScrollUp() {
 }
 
 initHeader();
+document.querySelectorAll('[data-suggest]').forEach(initSuggestions);
 document.querySelectorAll('[data-slider]').forEach(initSlider);
 document.querySelectorAll('[data-explorer]').forEach(initExplorer);
 document.querySelectorAll('[data-outline]').forEach(initOutline);

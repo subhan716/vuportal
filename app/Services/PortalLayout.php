@@ -93,6 +93,24 @@ class PortalLayout
     }
 
     /**
+     * The one address search engines should list for this page, whichever host or extra parameters it was opened with.
+     */
+    public function canonicalUrl(): string
+    {
+        $page = request()->routeIs('campus.gallery', 'campus.gold-medalists', 'campus.position-holders') ? request()->integer('page') : 1;
+
+        return $this->publicUrl(request()->getPathInfo()).($page > 1 ? "?page={$page}" : '');
+    }
+
+    /**
+     * Full address of a path on the site's official host, set as APP_URL.
+     */
+    public function publicUrl(string $path): string
+    {
+        return rtrim(config('app.url'), '/').'/'.trim($path, '/');
+    }
+
+    /**
      * Headings and labels of the pages that have no editor of their own, and the menu names.
      */
     public function labels(): PageContent
@@ -175,10 +193,12 @@ class PortalLayout
     }
 
     /**
-     * Reduce a number range such as "+92 52 4598908 - 10" to its first dialable number.
+     * Reduce a number range such as "052 4598908-09-10" to its first number, with the country code so it also works abroad.
      */
     private function dialable(string $phone): string
     {
-        return preg_replace('/[^\d+]/', '', preg_split('/\h*-\h*(?=\d{1,3}$)/', trim($phone))[0]);
+        $digits = preg_replace('/[^\d+]/', '', preg_replace('/(\h*-\h*\d{1,3})+$/', '', trim($phone)));
+
+        return preg_replace('/^0(?!0)/', '+92', $digits);
     }
 }

@@ -58,7 +58,8 @@ class AcademicDataSeeder extends Seeder
         $achRaw = ltrim((string) @file_get_contents(storage_path('app/achievers.json')), "\xEF\xBB\xBF");
         $achData = json_decode($achRaw, true) ?? [];
         foreach (['gold_medalists' => 'gold_medalist', 'position_holders' => 'position_holder'] as $key => $type) {
-            foreach ($achData[$key] ?? [] as $idx => $item) {
+            $latestFirst = collect($achData[$key] ?? [])->sortByDesc(fn (array $item): int => (int) ($item['details'][3] ?? $item['group'] ?? 0))->values();
+            foreach ($latestFirst as $idx => $item) {
                 $details = $item['details'] ?? [];
                 Achiever::create([
                     'type' => $type,

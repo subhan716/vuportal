@@ -7,7 +7,10 @@ use App\Models\Course;
 use App\Models\Event;
 use App\Models\FacultyMember;
 use App\Models\SuccessStory;
+use App\Services\PageContent;
+use App\Services\SiteSearch;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class SearchPageTest extends TestCase
@@ -53,6 +56,98 @@ class SearchPageTest extends TestCase
         $this->get(route('search', ['query' => '<b>nothing</b>']))->assertOk()->assertSee('Nothing matched your search')->assertDontSee('<b>nothing</b>', false);
         $this->get(route('search'))->assertOk()->assertDontSee('Nothing matched your search');
         $this->get('/search?query[]=x')->assertOk()->assertDontSee('Nothing matched your search');
+    }
+
+    /**
+     * What visitors really type: misspelled, in another order, joined, split, or by another name.
+     */
+    #[TestWith(['computr science', 'Computer Science'])]
+    #[TestWith(['kamputer', 'Computer Science'])]
+    #[TestWith(['psycology', 'Psychology'])]
+    #[TestWith(['software enginering', 'Software Engineering'])]
+    #[TestWith(['bs cs', 'Computer Science'])]
+    #[TestWith(['BSCS', 'Computer Science'])]
+    #[TestWith(['bba', 'Business Administration'])]
+    #[TestWith(['b ed secondary', 'B.Ed. Secondary (1.5 years)'])]
+    #[TestWith(['cnna', 'CCNA'])]
+    #[TestWith(['peach tree', 'PeachTree'])]
+    #[TestWith(['web designing', 'Web Page Designing'])]
+    #[TestWith(['graphics design', 'AI Graphic Design'])]
+    #[TestWith(['admision', 'Admission information'])]
+    #[TestWith(['fees', 'Admission information'])]
+    #[TestWith(['fee structure', 'Admission information'])]
+    #[TestWith(['vu admission last date', 'Admission information'])]
+    #[TestWith(['contact number', 'Contact'])]
+    #[TestWith(['shahab pura', 'Shahabpura tour'])]
+    #[TestWith(['libary', 'Facilities'])]
+    #[TestWith(['vulms login', 'Student login (VULMS)'])]
+    #[TestWith(['haroon mahmood', 'Dr. Haroon Mehmood'])]
+    #[TestWith(['convocation 12', '12th Convocation'])]
+    #[TestWith(['gala sports', 'Sports Gala'])]
+    #[TestWith(['cricket', 'Sports Gala'])]
+    public function test_the_closest_match_comes_first(string $query, string $title): void
+    {
+        $this->createContent();
+
+        $this->assertSame($title, app(SiteSearch::class)->find($query)['results'][0]['title'] ?? null);
+    }
+
+    public function test_short_names_and_numbers_are_not_guessed(): void
+    {
+        $this->createContent();
+        $titles = fn (string $query): array => array_column(app(SiteSearch::class)->find($query)['results'], 'title');
+
+        $this->assertNotContains('MBA', $titles('bba'));
+        $this->assertSame([], $titles('gala 2031 xyzzy'));
+        $this->assertSame([], $titles('qwrtpsdf'));
+        $this->assertSame([], $titles('!!! the'));
+    }
+
+    public function test_a_corrected_spelling_and_popular_pages_are_shown(): void
+    {
+        $this->get(route('search', ['query' => 'computr science']))->assertOk()->assertSee('Showing results for “<strong class="font-semibold text-ink">computer science</strong>”', false);
+        $this->get(route('search', ['query' => 'computer science']))->assertDontSee('Showing results for');
+        $this->get(route('search', ['query' => 'qwrtpsdf']))->assertSee(['Nothing matched your search', 'Popular pages']);
+    }
+
+    public function test_suggestions_are_grouped_short_and_marked(): void
+    {
+        $this->createContent();
+
+        $response = $this->getJson('/search/suggestions?query=comp')->assertOk()->assertCookieMissing(config('session.cookie'));
+        $this->assertSame('Degree programs', $response->json('groups.0.label'));
+        $this->assertSame([['Comp', true], ['uter', false], [' ', false], ['Science', false]], $response->json('groups.0.results.0.title'));
+        $this->assertCount(4, $response->json('groups.0.results'));
+        $this->assertLessThanOrEqual(8, count($response->json('groups.*.results.*')));
+
+        $this->getJson('/search/suggestions?query=psycology')->assertJsonPath('corrected', 'psychology')->assertJsonPath('groups.0.results.0.title', [['Psychology', true]]);
+        foreach (['?query=c', '', '?query[]=x'] as $query) {
+            $this->getJson('/search/suggestions'.$query)->assertOk()->assertJsonPath('groups', []);
+        }
+    }
+
+    public function test_changes_in_the_admin_panel_are_found_at_once(): void
+    {
+        $titles = fn (string $query): array => array_column(app(SiteSearch::class)->find($query)['results'], 'title');
+        $this->assertSame([], $titles('robotics'));
+
+        $course = Course::create(['title' => 'Robotics', 'slug' => 'robotics', 'is_active' => true]);
+        $this->assertSame(['Robotics'], $titles('robotics'));
+        $course->update(['is_active' => false]);
+        $this->assertSame([], $titles('robotics'));
+
+        (new PageContent('admissions'))->save('short_courses', 'Robotics for kids | 1 month');
+        $this->assertSame(['Robotics for kids'], $titles('robotics'));
+    }
+
+    private function createContent(): void
+    {
+        foreach (['CCNA', 'PeachTree', 'Web Page Designing'] as $title) {
+            Course::create(['title' => $title, 'slug' => strtolower(strtok($title, ' ')), 'is_active' => true]);
+        }
+        Event::create(['title' => 'Sports Gala', 'slug' => 'gala', 'thumbnail_path' => 'images/a.jpg', 'description' => 'Students played cricket.', 'is_active' => true]);
+        Event::create(['title' => '12th Convocation', 'slug' => 'convocation', 'thumbnail_path' => 'images/a.jpg', 'is_active' => true]);
+        SuccessStory::create(['name' => 'Dr. Haroon Mehmood', 'slug' => 'haroon', 'image_path' => 'images/a.jpg', 'target_url' => '/', 'is_active' => true]);
     }
 
     public function test_an_unknown_address_shows_the_not_found_page(): void

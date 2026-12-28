@@ -9,6 +9,7 @@ use App\Models\ImportantDate;
 use App\Services\PageContent;
 use App\Services\PortalLayout;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 
 class CampusLifeController extends Controller
 {
@@ -76,6 +77,16 @@ class CampusLifeController extends Controller
             'moreEvents' => $this->eventsAfter($event),
             'importantDates' => ImportantDate::active()->get(),
         ]);
+    }
+
+    /**
+     * Send an event's address on the old site to its new page.
+     */
+    public function legacyEvent(string $page): RedirectResponse
+    {
+        $event = Event::active()->where('legacy_path', "other_page/campus_life/{$page}")->firstOrFail();
+
+        return redirect()->route('campus.event', $event->slug, 301);
     }
 
     /**

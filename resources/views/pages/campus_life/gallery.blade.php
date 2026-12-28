@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $labels->text('gallery_seo_title'))
+@section('description', $labels->text('gallery_seo_description'))
 
 @section('hero')
     <x-page-hero :title="$labels->text('gallery_title')" :lead="$labels->text('gallery_lead', [':count' => $events->total()])" />

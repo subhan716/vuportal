@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $labels->text('tour_seo_title', [':campus' => $campus['name']]))
+@section('description', $labels->summary('tour_seo_description', [':campus' => $campus['name']]))
 
 @section('hero')
     <x-page-hero :title="$campus['name']" :lead="$campus['address'].'. Campus code '.$campus['code'].'.'" />

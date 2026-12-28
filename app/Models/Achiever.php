@@ -12,6 +12,14 @@ class Achiever extends Model
 
     protected $casts = ['is_active' => 'boolean'];
 
+    /**
+     * 11 for "11th Convocation", so that later ones can be listed first.
+     */
+    public function convocationNumber(): int
+    {
+        return (int) $this->convocation_group;
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true)->orderBy('sort_order');

@@ -41,7 +41,7 @@ class AdminAdmissionsTest extends TestCase
         $this->save('programs', ['routes' => 'Evening route | For workers.']);
 
         $this->get(route('admissions'))->assertSee(['Fall 2027 admissions are open', 'A blue pen', 'A smile', 'Robotics', '3 months', 'Chess', 'Evening route', 'For workers.'])
-            ->assertSee('<title>Admissions Fall 2027 - Virtual University Sialkot</title>', false)
+            ->assertSee('<title>Admissions Fall 2027 | Virtual University Sialkot</title>', false)
             ->assertDontSee(['Video Editing', 'Valid CNIC or B-Form number']);
         $this->get('/')->assertSee(['Robotics', 'Evening route'])->assertDontSee('Video Editing');
         $this->get(route('search', ['query' => 'robotics']))->assertSee('Robotics');

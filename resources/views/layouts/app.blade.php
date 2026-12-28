@@ -3,10 +3,23 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="@yield('description', 'VU Sialkot Campus, Higher Education in Sialkot, University Campus, Virtual University, BS, ADP, Diploma, B.Ed Degree Programs in Sialkot, Computer Courses in Sialkot, Computer Institute, Admissions')">
-    <meta name="keywords" content="Higher Education in Sialkot, University Campus, Virtual University, MS, BS, ADP, Diploma, B.Ed Degree Programs in Sialkot, Computer Courses in Sialkot, Computer Institute, Admissions">
-    <meta name="author" content="VU Sialkot">
-    <title>@yield('title', 'Computer Connection Institute VU Sialkot')</title>
+    <meta name="description" content="@yield('description', 'Computer Connection Institute (CCI), the Virtual University of Pakistan campus in Sialkot. MS, BS, associate degrees, diplomas, B.Ed. and computer courses.')">
+    <title>@yield('title', 'Virtual University Sialkot | Computer Connection Institute (CCI)')</title>
+    @hasSection('robots')
+        <meta name="robots" content="@yield('robots')">
+    @else
+        <link rel="canonical" href="{{ $canonical }}">
+    @endif
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ App\Services\SearchMarkup::SITE_NAME }}">
+    <meta property="og:title" content="@yield('title')">
+    <meta property="og:description" content="@yield('description')">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:image" content="@yield('image', asset('data1/images/slider01.jpg'))">
+    <meta name="twitter:card" content="summary_large_image">
+    @if ($site->text('google_verification') !== '')
+        <meta name="google-site-verification" content="{{ $site->text('google_verification') }}">
+    @endif
     <link rel="icon" href="{{ asset($site->text('logo')) }}">
 
     <script>document.documentElement.classList.add('js')</script>
@@ -29,21 +42,11 @@
 
     @include('partials.footer')
 
-    <script type="application/ld+json">
-    {!! json_encode([
-        '@'.'context' => 'https://schema.org',
-        '@type' => 'CollegeOrUniversity',
-        'name' => 'Computer Connection Institute',
-        'alternateName' => 'VU Sialkot',
-        'url' => 'https://www.cci.edu.pk',
-        'logo' => asset($site->text('logo')),
-        'contactPoint' => array_map(
-            fn (string $phone): array => ['@type' => 'ContactPoint', 'telephone' => $phone, 'contactType' => 'customer service', 'areaServed' => 'PK', 'availableLanguage' => ['en', 'Urdu']],
-            [...array_column($contact['campuses'], 'tel'), $contact['campuses'][0]['whatsapp']],
-        ),
-        'sameAs' => [...array_column($social, 'url'), 'https://www.cci.edu.pk'],
-    ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_HEX_TAG) !!}
-    </script>
+    {{ $markup->organization() }}
+    @if (request()->routeIs('home'))
+        {{ $markup->website() }}
+    @endif
+    @stack('markup')
 
     @stack('scripts')
 </body>

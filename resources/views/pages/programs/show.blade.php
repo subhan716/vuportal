@@ -1,6 +1,12 @@
 @extends('layouts.app')
 
 @section('title', $labels->text('course_seo_title', [':course' => $course->title]))
+@section('description', $labels->summary('course_seo_description', [':course' => $course->title, ':summary' => (string) $course->overview]))
+@section('image', asset($course->image_path ?: 'data1/images/slider01.jpg'))
+
+@push('markup')
+    {{ $markup->breadcrumbs([$course->title => route('programs.show', $course->slug, false)]) }}
+@endpush
 
 @section('hero')
     <x-page-hero :title="$course->title" :lead="$labels->text('course_lead')" />
