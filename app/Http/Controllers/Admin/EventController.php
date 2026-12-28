@@ -132,7 +132,7 @@ class EventController extends Controller
         $event = $photo->event;
 
         if ($event->is_active && $event->photos()->count() === 1) {
-            return redirect()->route('admin.events.edit', $event)->withErrors(['photos' => 'An event on the website needs at least one photo. Add another photo first, or hide the event.']);
+            return redirect()->route('admin.events.edit', $event)->with('error', 'An event on the website needs at least one photo. Add another photo first, or hide the event.');
         }
 
         if ($event->cover_path === $photo->image_path) {
@@ -158,14 +158,21 @@ class EventController extends Controller
     }
 
     /**
-     * @return array{title: string, subtitle: ?string, description: ?string}
+     * @return array{title: string, subtitle: ?string, description: ?string, starts_on: ?string, ends_on: ?string, is_announced: bool}
      */
     private function validated(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:20000'],
-        ], [], ['subtitle' => 'longer title', 'description' => 'write-up']);
+            'starts_on' => ['nullable', 'required_with:ends_on,is_announced', 'date_format:Y-m-d'],
+            'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
+        ], [
+            'starts_on.required_with' => 'Enter the date of the event.',
+            'ends_on.after_or_equal' => 'The last day cannot be before the event starts.',
+        ], ['subtitle' => 'longer title', 'description' => 'write-up', 'starts_on' => 'date', 'ends_on' => 'last day']);
+
+        return ['starts_on' => null, 'ends_on' => null, ...$data, 'is_announced' => $request->boolean('is_announced')];
     }
 }

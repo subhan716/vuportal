@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\DegreeLevel;
 use App\Services\ActivityLogger;
-use App\Services\ListOrder;
 use App\Services\TextLines;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -37,13 +36,6 @@ class DegreeLevelController extends Controller
         ActivityLogger::log('updated_degree_level', $degreeLevel, "Updated degree level: {$degreeLevel->name}");
 
         return redirect()->route('admin.degree-faculties.index')->with('success', "“{$degreeLevel->name}” saved.");
-    }
-
-    public function move(Request $request, DegreeLevel $degreeLevel): RedirectResponse
-    {
-        ListOrder::step($degreeLevel, $request->validate(['direction' => ['required', 'in:up,down']])['direction']);
-
-        return redirect()->route('admin.degree-faculties.index');
     }
 
     public function destroy(DegreeLevel $degreeLevel): RedirectResponse

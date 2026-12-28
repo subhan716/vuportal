@@ -20,7 +20,7 @@
         </h1>
         <div class="mt-5 grid gap-7 lg:mt-6 lg:grid-cols-12 lg:items-end">
             <p class="rise lede max-w-[60ch] text-slate-200 lg:col-span-6" style="--i: 1">
-                {{ $content->text('hero_intro') }}
+                {{ App\Services\Highlight::first($content->text('hero_intro')) }}
             </p>
             <div class="rise flex flex-wrap gap-3 lg:col-span-6 lg:justify-end" style="--i: 2">
                 <a href="#programs" class="btn bg-white text-ink hover:bg-gold">{{ $content->text('hero_programs_button') }} <x-arrow /></a>

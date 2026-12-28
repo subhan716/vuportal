@@ -93,11 +93,17 @@ class CourseController extends Controller
         return $this->backToOutline($module->course, "“{$module->title}” saved.");
     }
 
-    public function moveModule(Request $request, CourseModule $module): RedirectResponse
+    /**
+     * Save the order of the sections in a course outline.
+     */
+    public function orderModules(Request $request, Course $course): RedirectResponse
     {
-        ListOrder::step($module, $this->direction($request), $module->course->modules()->reorder()->getQuery());
+        $ids = $request->validate(['ids' => ['required', 'array', 'max:100'], 'ids.*' => ['integer']])['ids'];
 
-        return $this->backToOutline($module->course);
+        ListOrder::arrange(new CourseModule, array_map(intval(...), $ids), $course->modules()->reorder()->getQuery());
+        ActivityLogger::log('updated_course_module', $course, "Changed the order of the {$course->title} outline");
+
+        return $this->backToOutline($course, 'Order saved.');
     }
 
     public function destroyModule(CourseModule $module): RedirectResponse
@@ -108,16 +114,9 @@ class CourseController extends Controller
         return $this->backToOutline($module->course, "“{$module->title}” deleted.");
     }
 
-    private function backToOutline(Course $course, ?string $message = null): RedirectResponse
+    private function backToOutline(Course $course, string $message): RedirectResponse
     {
-        $redirect = redirect()->route('admin.courses.edit', $course)->withFragment('outline');
-
-        return $message ? $redirect->with('outline_saved', $message) : $redirect;
-    }
-
-    private function direction(Request $request): string
-    {
-        return $request->validate(['direction' => ['required', 'in:up,down']])['direction'];
+        return redirect()->route('admin.courses.edit', $course)->withFragment('outline')->with('outline_saved', $message);
     }
 
     /**

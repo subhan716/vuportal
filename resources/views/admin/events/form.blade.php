@@ -21,6 +21,14 @@
             <div class="space-y-5 p-5">
                 <x-admin.field label="Title" name="title" :value="$event->title" required maxlength="180" />
                 <x-admin.field label="Longer title (optional)" name="subtitle" :value="$event->subtitle" maxlength="255" hint="Used on the homepage, and under the title on the event's own page." />
+                <div class="flex flex-wrap gap-5">
+                    <x-admin.field label="Date (optional)" name="starts_on" type="date" :value="$event->starts_on?->format('Y-m-d')" class="w-48" />
+                    <x-admin.field label="Last day, if longer" name="ends_on" type="date" :value="$event->ends_on?->format('Y-m-d')" class="w-48" />
+                </div>
+                <p class="-mt-3 text-muted">Until it is over, the event comes first on the website and is marked as upcoming or happening now. A poster is enough as its first photo.</p>
+                <label class="flex min-h-10 items-center gap-2.5 font-medium">
+                    <input type="checkbox" name="is_announced" value="1" @checked($errors->any() ? old('is_announced') : $event->is_announced) class="h-4 w-4 accent-accent"> Also open it as a popup on the homepage until it is over
+                </label>
                 <x-admin.field label="Write-up" name="description" type="textarea" :value="$event->description" rows="8" maxlength="20000" class="max-h-96" hint="Start a new line for each paragraph." />
                 @if ($event->exists)
                     <x-admin.field label="Place in the list" name="position" type="number" :value="$position" min="1" :max="$total" class="max-w-28" hint="1 is first. The homepage shows the first 6 with photos and the next 10 as links." />

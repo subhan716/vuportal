@@ -22,8 +22,8 @@ class ContactPageTest extends TestCase
         $this->get(route('contact'))
             ->assertOk()
             ->assertSee(['Complete name', 'Contact no.', 'Email address', 'Inquiry'])
-            ->assertSee(['tel:+92524598908"', 'tel:+92523258906"'], false)
-            ->assertSee(['+92 52 4598908 - 10', '+92 52 3258906-07', '+92 300 8678909'])
+            ->assertSee(['tel:0524598908"', 'tel:0523258905"'], false)
+            ->assertSee(['052 4598908', '052 4598909', '052 4598910', '052 3258905', '052 3258906', '052 3258907', '0300 8678909'])
             ->assertSee(['info@cci.edu.pk', 'pskt01@vu.edu.pk'])
             ->assertSee(['Next to HBL City Branch, Railway Road, Sialkot', 'Near MCB, City Tower, Shahabpura Road, Sialkot']);
     }
@@ -61,7 +61,8 @@ class ContactPageTest extends TestCase
         foreach (range(1, 9) as $attempt) {
             $this->post(route('contact.store'), $inquiry)->assertRedirect();
         }
-        $this->post(route('contact.store'), $inquiry)->assertTooManyRequests();
+        $this->post(route('contact.store'), $inquiry)->assertRedirect(route('contact').'#inquiry-form')->assertSessionHas('error');
+        $this->get(route('contact'))->assertSee(['You have tried too many times.', 'value="sender@example.com"'], false);
         $this->assertDatabaseCount(ContactInquiry::class, 9);
     }
 }

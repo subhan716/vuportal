@@ -1,0 +1,2 @@
+<p style="--step: 1" class="popup-step mb-3 inline-flex items-center gap-2 rounded-full bg-(--accent) py-1 pr-3.5 pl-2.5 text-sm font-semibold text-ink"><x-admin.icon :name="$look['icon']" class="h-4 w-4" /> {{ $look['label'] }}</p>
+<h2 style="--step: 2" class="popup-step font-display leading-[1.02] font-semibold tracking-[-0.04em] text-balance text-white {{ mb_strlen($popup->title) > 45 ? 'text-[clamp(1.75rem,1.4rem+1.6vw,2.375rem)]' : 'text-[clamp(2.375rem,1.9rem+2.2vw,3.5rem)]' }}">{{ $popup->title }}</h2>

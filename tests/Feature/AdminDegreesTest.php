@@ -45,13 +45,29 @@ class AdminDegreesTest extends TestCase
         $this->get(route('admin.degree-faculties.index'))->assertOk()->assertSee('Hidden. Civil Law');
     }
 
+    public function test_both_lists_can_be_reordered_by_dragging(): void
+    {
+        $page = $this->get(route('admin.degree-faculties.index'))->assertOk()->assertSee([route('admin.lists.order', 'degree-faculties'), route('admin.lists.order', 'degree-levels')])->getContent();
+        $this->assertSame(2, substr_count($page, 'data-sortable'));
+
+        $levels = DegreeLevel::orderBy('sort_order')->pluck('name')->all();
+        $faculties = DegreeFaculty::orderBy('sort_order')->get();
+        $this->put(route('admin.lists.order', 'degree-faculties'), ['ids' => $faculties->reverse()->pluck('id')->values()->all()])->assertRedirect(route('admin.degree-faculties.index'));
+
+        $names = $faculties->reverse()->pluck('name')->values()->all();
+        $this->get(route('admin.degree-faculties.index'))->assertSeeInOrder($names);
+        $this->get('/')->assertSeeInOrder($names);
+        $this->assertSame($levels, DegreeLevel::orderBy('sort_order')->pluck('name')->all());
+    }
+
     public function test_programs_by_level_reach_the_site_and_search(): void
     {
         $level = DegreeLevel::where('name', 'MS and MBA')->sole();
         $this->get(route('admin.degree-levels.edit', $level))->assertOk()->assertSee('MS Computer Science');
         $this->put(route('admin.degree-levels.update', $level), ['name' => 'Masters', 'programs' => "MBA\nMS Zebra Studies", 'url' => 'javascript:alert(1)'])->assertSessionHasErrors('url');
         $this->put(route('admin.degree-levels.update', $level), ['name' => 'Masters', 'programs' => "MBA\nMS Zebra Studies", 'is_active' => '1'])->assertSessionHasNoErrors();
-        $this->patch(route('admin.degree-levels.move', $level), ['direction' => 'down'])->assertRedirect();
+        $ids = DegreeLevel::orderBy('sort_order')->pluck('id');
+        $this->put(route('admin.lists.order', 'degree-levels'), ['ids' => [$ids[1], $level->id, ...$ids->slice(2)]])->assertRedirect(route('admin.degree-faculties.index'));
 
         $this->get(route('admissions'))->assertSeeInOrder(['BS degrees', 'Masters', 'MS Zebra Studies']);
         $this->get('/')->assertSee('MS Zebra Studies');

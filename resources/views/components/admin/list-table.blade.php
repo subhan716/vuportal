@@ -4,7 +4,7 @@
 
 @php($isSortable = ! $list->isFiltered() && $items->total() > 1)
 @php($widths = [...($isSortable ? ['2.25rem', '2rem'] : []), 'minmax(0,1fr)', ...array_values($columns), '6rem', '7rem'])
-<div style="--columns: {{ implode(' ', $widths) }}">
+<div data-order-group style="--columns: {{ implode(' ', $widths) }}">
     @if ($list->isFiltered() && $items->total() > 1)
         <p class="mb-3 text-muted">Clear the search and filters to change the order.</p>
     @endif
@@ -22,16 +22,7 @@
         </ol>
     </div>
     @if ($isSortable)
-        {{-- Appears once rows have been dragged. Nothing is stored until Save order. --}}
-        <form action="{{ route('admin.lists.order', $name) }}" method="POST" data-order-form hidden class="panel sticky bottom-4 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 shadow-lg">
-            @csrf
-            @method('PUT')
-            <p role="status" data-order-status></p>
-            <div class="flex gap-2">
-                <button type="button" data-order-cancel class="admin-btn min-h-10">Cancel</button>
-                <button type="submit" class="admin-btn admin-btn-primary min-h-10">Save order</button>
-            </div>
-        </form>
+        <x-admin.order-bar :action="route('admin.lists.order', $name)" />
     @endif
     <div class="mt-5">{{ $items->links('vendor.pagination.admin') }}</div>
 </div>

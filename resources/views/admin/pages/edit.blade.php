@@ -1,13 +1,13 @@
 @extends('admin.layouts.app')
 
-@section('title', config("pages.{$page}.title").': '.$section['title'])
-@section('page-title', config("pages.{$page}.title"))
+@section('title', $editorTitle.': '.$section['title'])
+@section('page-title', $editorTitle)
 
 @php([$minor, $main] = collect($section['fields'])->partition(fn (array $field): bool => $field['minor'] ?? false))
 @php($isEditing = $errors->hasAny(array_keys($section['fields'])))
 
 @section('content')
-    <x-admin.page-editor :page="$page" :current="$sectionKey" :is-overview="$isOverview">
+    <x-admin.page-editor :editor="$editor" :current="$page.'.'.$sectionKey" :is-overview="$isOverview">
         <section class="panel max-w-3xl">
             <div class="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
                 <div>

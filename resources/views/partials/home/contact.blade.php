@@ -19,7 +19,7 @@
                 <div data-reveal="up" style="--i: {{ $loop->iteration }}" class="border-t border-ink pt-5 text-base text-prose">
                     <h3 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">{{ $campus['name'] }}</h3>
                     <p class="mt-2">{{ $campus['address'] }}</p>
-                    <a href="tel:{{ $campus['tel'] }}" class="mt-1 inline-flex min-h-11 items-center font-semibold whitespace-nowrap text-ink transition-colors hover:text-vu">{{ $campus['phone'] }}</a><br>
+                    <x-phones :numbers="$campus['phones']" class="my-2" link="inline-flex min-h-10 items-center font-semibold text-ink transition-colors hover:text-vu" />
                     <a href="{{ route('campus.tour', $campus['slug']) }}" class="text-link text-vu">{{ $content->text('visit_tour_link') }}</a>
                 </div>
             @endforeach

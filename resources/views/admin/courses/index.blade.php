@@ -4,10 +4,10 @@
 @section('page-title', 'Courses')
 
 @section('content')
-    <x-admin.list-tools :list="$list" :action="route('admin.courses.index')" label="Search courses">
+    <x-admin.list-tools :list="$list" :action="route('admin.courses.index')" label="Search courses" :text="['home', 'courses']">
         <a href="{{ route('admin.courses.create') }}" class="admin-btn admin-btn-primary min-h-10"><x-admin.icon name="plus" /> Add course</a>
     </x-admin.list-tools>
-    <p class="mb-5 max-w-[80ch] text-muted">Professional courses that have their own page, in the order the website shows them. The short courses are in the <a href="{{ route('admin.pages.edit', ['admissions', 'short_courses']) }}" class="font-medium text-accent hover:underline">Admissions page</a>.</p>
+    <p class="mb-5 max-w-[80ch] text-muted">Professional courses that have their own page, in the order the website shows them. The short courses are under <a href="{{ route('admin.pages.edit', ['admissions', 'short_courses']) }}" class="font-medium text-accent hover:underline">Admissions</a>.</p>
     @if ($courses->isEmpty())
         <x-admin.list-empty :list="$list">There are no courses yet.</x-admin.list-empty>
     @else

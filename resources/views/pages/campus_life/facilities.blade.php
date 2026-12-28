@@ -11,7 +11,7 @@
     <x-section-nav group="campus" />
 
     <section class="shell pt-14 lg:pt-24">
-        <p class="max-w-[34em] font-display text-[clamp(1.375rem,1.1rem+1.2vw,2.125rem)] leading-[1.35] font-medium tracking-[-0.025em] text-pretty text-ink">{{ $content->text('intro') }}</p>
+        <p class="max-w-[34em] font-display text-[clamp(1.375rem,1.1rem+1.2vw,2.125rem)] leading-[1.35] font-medium tracking-[-0.025em] text-ink justified">{{ App\Services\Highlight::first($content->text('intro')) }}</p>
     </section>
 
     <section class="shell section-space space-y-16 lg:space-y-28">

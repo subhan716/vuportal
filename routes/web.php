@@ -3,6 +3,7 @@
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\Admin\AchieverController as AdminAchieverController;
 use App\Http\Controllers\Admin\ActivityLogController as AdminActivityLogController;
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -86,7 +87,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
 
-    Route::middleware(['auth', 'auth.session', 'admin'])->group(function () {
+    Route::middleware(['auth', 'auth.session', 'admin', 'all-or-nothing'])->group(function () {
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
@@ -98,7 +99,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('admin:super_admin,content_manager')->group(function () {
             Route::get('/pages/{page}/{section?}', [AdminPageController::class, 'edit'])->name('pages.edit');
             Route::put('/pages/{page}/{section}', [AdminPageController::class, 'update'])->name('pages.update');
-            Route::patch('/sliders/{slider}/move', [AdminSliderController::class, 'move'])->name('sliders.move');
             Route::resource('sliders', AdminSliderController::class)->except(['show']);
             Route::resource('important-dates', AdminImportantDateController::class)->except(['show']);
             Route::controller(AdminListController::class)->prefix('lists/{list}')->name('lists.')->where(['list' => implode('|', array_keys(AdminListController::LISTS)), 'id' => '[0-9]+'])->group(function () {
@@ -106,6 +106,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::patch('/{id}/status', 'updateStatus')->name('status');
                 Route::patch('/{id}/top', 'moveToTop')->name('top');
             });
+            Route::resource('announcements', AdminAnnouncementController::class)->except(['show']);
             Route::resource('events', AdminEventController::class)->except(['show']);
             Route::post('/events/{event}/photos', [AdminEventController::class, 'storePhoto'])->name('events.photos.store');
             Route::put('/events/{event}/cover', [AdminEventController::class, 'updateCover'])->name('events.cover');
@@ -114,11 +115,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('courses', AdminCourseController::class)->except(['show']);
             Route::post('/courses/{course}/modules', [AdminCourseController::class, 'storeModule'])->name('courses.modules.store');
             Route::put('/courses/modules/{module}', [AdminCourseController::class, 'updateModule'])->name('courses.modules.update');
-            Route::patch('/courses/modules/{module}/move', [AdminCourseController::class, 'moveModule'])->name('courses.modules.move');
+            Route::put('/courses/{course}/modules/order', [AdminCourseController::class, 'orderModules'])->name('courses.modules.order');
             Route::delete('/courses/modules/{module}', [AdminCourseController::class, 'destroyModule'])->name('courses.modules.destroy');
-            Route::patch('/degree-faculties/{degree_faculty}/move', [AdminDegreeFacultyController::class, 'move'])->name('degree-faculties.move');
             Route::resource('degree-faculties', AdminDegreeFacultyController::class)->except(['show']);
-            Route::patch('/degree-levels/{degree_level}/move', [AdminDegreeLevelController::class, 'move'])->name('degree-levels.move');
             Route::resource('degree-levels', AdminDegreeLevelController::class)->except(['index', 'show']);
             Route::resource('achievers', AdminAchieverController::class)->except(['show']);
             Route::resource('faculty', AdminFacultyController::class)->except(['show']);

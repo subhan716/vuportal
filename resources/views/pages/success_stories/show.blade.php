@@ -16,9 +16,9 @@
     <x-section-nav group="achievements" :current="route('home').'#stories'" />
 
     <article class="shell section-space">
-        <div class="max-w-[68ch] space-y-6 text-lg leading-[1.75] text-prose lg:ml-[33.333%]">
-            @foreach ($story->paragraphs() as $paragraph)
-                <p @class(['font-display text-[clamp(1.375rem,1.1rem+1.2vw,1.875rem)] leading-[1.4] font-medium tracking-[-0.025em] text-ink' => $loop->first && ! $loop->last && Str::length($paragraph) < 400])>{{ $paragraph }}</p>
+        <div class="max-w-[68ch] space-y-6 text-lg leading-[1.75] justified text-prose lg:ml-[33.333%]">
+            @foreach (App\Services\Highlight::paragraphs($story->paragraphs()) as $paragraph)
+                <p @class(['font-display text-[clamp(1.375rem,1.1rem+1.2vw,1.875rem)] leading-[1.4] font-medium tracking-[-0.025em] text-ink' => $loop->first && ! $loop->last && Str::length(strip_tags($paragraph)) < 400])>{{ $paragraph }}</p>
             @endforeach
         </div>
     </article>

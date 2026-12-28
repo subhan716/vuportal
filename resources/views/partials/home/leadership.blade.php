@@ -8,8 +8,8 @@
                 </div>
             </figure>
             <figure data-reveal="up" class="lg:col-span-6 lg:col-start-7">
-                <blockquote class="font-display text-[clamp(1.375rem,1.1rem+1.2vw,2.125rem)] leading-[1.3] font-medium tracking-[-0.025em] text-ink text-pretty">
-                    “{{ $about->paragraphs('ceo_message')[0] }}”
+                <blockquote class="font-display text-[clamp(1.375rem,1.1rem+1.2vw,2.125rem)] leading-[1.3] font-medium tracking-[-0.025em] text-ink justified">
+                    “{{ App\Services\Highlight::first($about->paragraphs('ceo_message')[0]) }}”
                 </blockquote>
                 <figcaption class="mt-6 text-base text-prose">{{ $content->text('ceo_name') }}</figcaption>
                 <p class="mt-7 flex flex-wrap gap-x-8 gap-y-3 text-base text-vu">
@@ -31,7 +31,7 @@
                             {{ $name }}
                             <svg class="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-open:rotate-180" viewBox="0 0 10 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 3l4 4 4-4"/></svg>
                         </summary>
-                        <p class="max-w-[68ch] pb-6 text-base leading-relaxed text-prose">{{ $description }}</p>
+                        <p class="max-w-[68ch] pb-6 text-base leading-relaxed justified text-prose">{{ $loop->first ? App\Services\Highlight::first($description) : $description }}</p>
                     </details>
                 @endforeach
             </div>

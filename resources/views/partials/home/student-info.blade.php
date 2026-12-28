@@ -16,7 +16,7 @@
         </div>
         <div data-reveal="up" class="lg:col-span-2">
             <h2 class="mb-5 font-display text-[1.75rem] font-medium tracking-[-0.03em] text-ink">{{ $content->text('safety_title') }}</h2>
-            <p class="text-base leading-relaxed text-prose">{{ $content->text('safety_text') }}</p>
+            <p class="text-base leading-relaxed justified text-prose">{{ $content->text('safety_text') }}</p>
             <p class="mt-4 text-base text-vu"><a href="{{ route('about.page', 'harassment-policy') }}" class="text-link">{{ $content->text('safety_link') }}</a></p>
         </div>
     </div>

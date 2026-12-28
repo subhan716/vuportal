@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
 
         Paginator::defaultView('vendor.pagination.tailwind');
 
-        View::composer(['layouts.app', 'partials.header', 'partials.footer', 'partials.page-notices', 'partials.home.contact', 'partials.campus-contacts', 'components.search-form', 'vendor.pagination.site', 'pages.*', 'errors::*'], function ($view): void {
+        View::composer(['layouts.app', 'partials.header', 'partials.footer', 'partials.page-notices', 'partials.home.contact', 'partials.campus-contacts', 'components.search-form', 'vendor.pagination.site', 'pages.*', 'errors::404'], function ($view): void {
             $layout = app(PortalLayout::class);
 
             $view->with(['navigation' => $layout->navigation(), 'contact' => $layout->contact(), 'site' => $layout->settings(), 'labels' => $layout->labels(), 'social' => $layout->social(), 'canonical' => $layout->canonicalUrl(), 'markup' => new SearchMarkup($layout)]);

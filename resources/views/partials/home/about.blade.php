@@ -1,8 +1,8 @@
 <section id="about" class="bg-paper">
     <div class="shell section-space">
         <div class="grid gap-y-10 lg:grid-cols-12 lg:gap-x-10">
-            <h2 data-reveal="up" class="font-display text-[clamp(1.875rem,1.2rem+2.7vw,3.5rem)] leading-[1.1] font-medium tracking-[-0.035em] text-ink text-pretty lg:col-span-10">
-                {{ $content->text('about_statement') }}
+            <h2 data-reveal="up" class="font-display text-[clamp(1.875rem,1.2rem+2.7vw,3.5rem)] leading-[1.1] font-medium tracking-[-0.035em] text-ink justified lg:col-span-10">
+                {{ App\Services\Highlight::first($content->text('about_statement')) }}
             </h2>
 
             <figure data-reveal="image" class="group lg:col-span-7 lg:mt-10">

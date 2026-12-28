@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\ActivityLogger;
+use App\Services\AdminMenu;
 use App\Services\PageContent;
 use App\Services\PhotoStorage;
 use App\Services\VideoLink;
@@ -11,24 +12,34 @@ use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class PageController extends Controller
 {
     /**
-     * One section of a page. Without a section, phones show the list of sections and wider screens the first one.
+     * One section of a page. An editor's name without a section opens it: phones show the list of its sections
+     * and wider screens the first one.
      */
-    public function edit(string $page, ?string $section = null): View
+    public function edit(Request $request, string $page, ?string $section = null): View
     {
+        $isOverview = $section === null;
+
+        if ($isOverview && isset(AdminMenu::EDITORS[$page])) {
+            ['page' => $page, 'section' => $section] = Arr::first(AdminMenu::sections($page, $request->user()));
+        }
+
+        $section ??= array_key_first(config("pages.{$page}.sections") ?? []);
+        $editor = AdminMenu::editorOf($page, (string) $section);
+        abort_if($editor === null, 404);
         $this->authorizePage($page);
-        $sections = config("pages.{$page}.sections");
-        $current = $section ?? array_key_first($sections ?? []);
-        abort_unless(isset($sections[$current]), 404);
 
         return view('admin.pages.edit', [
             'page' => $page,
-            'sectionKey' => $current,
-            'section' => $sections[$current],
-            'isOverview' => $section === null,
+            'sectionKey' => $section,
+            'section' => config("pages.{$page}.sections.{$section}"),
+            'editor' => $editor,
+            'editorTitle' => AdminMenu::EDITORS[$editor]['title'],
+            'isOverview' => $isOverview,
             'content' => new PageContent($page),
         ]);
     }
@@ -68,20 +79,15 @@ class PageController extends Controller
             }
         }
 
-        $pageTitle = config("pages.{$page}.title");
-        ActivityLogger::log('updated_page', null, "Updated {$pageTitle}: {$title}");
+        $editorTitle = AdminMenu::EDITORS[AdminMenu::editorOf($page, $section)]['title'];
+        ActivityLogger::log('updated_page', null, "Updated {$editorTitle}: {$title}");
 
         return redirect()->route('admin.pages.edit', [$page, $section])->with('section_saved', true);
     }
 
-    /**
-     * Some pages, such as Site settings, are only open to one role.
-     */
     private function authorizePage(string $page): void
     {
-        $role = config("pages.{$page}.role");
-
-        abort_unless($role === null || request()->user()->hasRole($role), 403);
+        abort_unless(AdminMenu::isOpenTo($page, request()->user()), 403);
     }
 
     /**
@@ -122,6 +128,7 @@ class PageController extends Controller
             'url' => ['nullable', 'url:http,https', 'max:255'],
             'email' => ['nullable', 'email', 'max:150'],
             'number' => ['nullable', 'integer', 'between:0,100000'],
+            'phones' => ['nullable', 'string', 'max:200', $this->arePhones(...)],
             'phone' => ['nullable', 'string', 'max:40', $this->isPhone(...)],
             'video' => ['nullable', 'string', 'max:255', $this->isVideo(...)],
             'map' => ['nullable', 'string', 'max:2000', $this->isMap(...)],
@@ -132,7 +139,18 @@ class PageController extends Controller
     private function isPhone(string $attribute, mixed $value, Closure $fail): void
     {
         if (! preg_match('/^\+?\d[\d\s()-]{6,}$/', trim((string) $value))) {
-            $fail('Use only digits, spaces and dashes, such as +92 52 4598908.');
+            $fail('Use only digits, spaces and dashes, such as 052 4598908.');
+        }
+    }
+
+    private function arePhones(string $attribute, mixed $value, Closure $fail): void
+    {
+        foreach (preg_split('/\R/u', trim((string) $value)) as $line) {
+            if (trim($line) !== '' && ! preg_match('/^\+?\d[\d\s()-]{6,}$/', trim($line))) {
+                $fail('Write one number per line, using only digits, spaces and dashes, such as 052 4598908. Check this line: '.trim($line));
+
+                return;
+            }
         }
     }
 

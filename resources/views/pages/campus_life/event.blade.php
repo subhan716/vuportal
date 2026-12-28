@@ -16,12 +16,16 @@
 @section('content')
     <x-section-nav group="campus" :current="route('campus.gallery')" />
 
+    @if ($event->starts_on)
+        <div class="shell pt-10 lg:pt-14"><x-event-when :event="$event" :labels="$labels" class="text-lg" /></div>
+    @endif
+
     @if ($event->description)
         <section class="shell grid gap-8 pt-14 lg:grid-cols-12 lg:gap-x-10 lg:pt-24">
             <h2 class="font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] text-ink lg:col-span-4">{{ $labels->text('event_text_title') }}</h2>
-            <div class="max-w-[68ch] space-y-5 text-[1.0625rem] leading-[1.75] text-prose lg:col-span-8">
-                @foreach (preg_split('/\R+/', trim($event->description), -1, PREG_SPLIT_NO_EMPTY) as $paragraph)
-                    <p>{{ trim($paragraph) }}</p>
+            <div class="max-w-[68ch] space-y-5 text-[1.0625rem] leading-[1.75] justified text-prose lg:col-span-8">
+                @foreach (App\Services\Highlight::paragraphs(App\Services\TextLines::items($event->description)) as $paragraph)
+                    <p>{{ $paragraph }}</p>
                 @endforeach
             </div>
         </section>
@@ -37,7 +41,7 @@
                 @foreach ($event->photos as $photo)
                     <li @class(['group overflow-hidden bg-paper', 'col-span-2 row-span-2' => in_array($loop->index % 10, [0, 6], true) && $loop->remaining >= 4])>
                         <a href="{{ asset($photo->image_path) }}" data-gallery-item class="block h-full">
-                            <x-photo :path="$photo->image_path" :alt="$event->title.', photo '.$loop->iteration" :widths="[640]" sizes="(min-width: 1024px) 660px, 100vw" class="zoom aspect-[3/2] h-full w-full object-cover" />
+                            <x-photo :path="$photo->image_path" :alt="$event->title.', photo '.$loop->iteration" :widths="[640]" sizes="(min-width: 1024px) 660px, 100vw" class="zoom aspect-[3/2] h-full w-full object-cover object-[50%_20%]" />
                         </a>
                     </li>
                 @endforeach

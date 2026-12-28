@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Services\PhotoStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ class ProfileController extends Controller
         $payload = ['name' => $data['name']];
 
         if ($request->hasFile('avatar')) {
-            $payload['avatar_path'] = 'storage/'.$request->file('avatar')->store(self::AVATAR_FOLDER, 'public');
+            $payload['avatar_path'] = PhotoStorage::store($request->file('avatar'), 'avatars');
             $this->deleteAvatarFile($user);
         }
 

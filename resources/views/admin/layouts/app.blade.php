@@ -1,35 +1,7 @@
 @php
     $user = auth()->user();
     $newInquiries = $user->hasRole('inquiry_officer') ? \App\Models\ContactInquiry::where('status', 'new')->count() : 0;
-    $navigation = [
-        [null, true, [
-            ['Dashboard', 'dashboard', 'admin.dashboard', 'admin.dashboard'],
-        ]],
-        ['Messages', $user->hasRole('inquiry_officer'), [
-            ['Inquiries', 'inbox', 'admin.inquiries.index', 'admin.inquiries.*'],
-        ]],
-        ['Content', $user->hasRole('content_manager'), [
-            ['Homepage', 'home', 'admin.pages.edit', ['admin.pages.*', 'admin.sliders.*'], 'home'],
-            ['Admissions page', 'file', 'admin.pages.edit', 'admin.pages.*', 'admissions'],
-            ['About pages', 'info', 'admin.pages.edit', 'admin.pages.*', 'about'],
-            ['Facilities page', 'building', 'admin.pages.edit', 'admin.pages.*', 'facilities'],
-            ['Other pages', 'pages', 'admin.pages.edit', 'admin.pages.*', 'other'],
-            ['Degree programs', 'graduation', 'admin.degree-faculties.index', ['admin.degree-faculties.*', 'admin.degree-levels.*']],
-            ['Important dates', 'calendar', 'admin.important-dates.index', 'admin.important-dates.*'],
-            ['Events', 'camera', 'admin.events.index', 'admin.events.*'],
-            ['Courses', 'book', 'admin.courses.index', 'admin.courses.*'],
-        ]],
-        ['People', $user->hasRole('content_manager'), [
-            ['Achievers', 'award', 'admin.achievers.index', 'admin.achievers.*'],
-            ['Success stories', 'quote', 'admin.success-stories.index', 'admin.success-stories.*'],
-            ['Faculty and staff', 'users', 'admin.faculty.index', 'admin.faculty.*'],
-        ]],
-        ['System', $user->role === 'super_admin', [
-            ['Site settings', 'settings', 'admin.pages.edit', 'admin.pages.*', 'settings'],
-            ['Admin users', 'shield', 'admin.users.index', 'admin.users.*'],
-            ['Activity log', 'history', 'admin.activity-logs.index', 'admin.activity-logs.*'],
-        ]],
-    ];
+    $navigation = \App\Services\AdminMenu::sidebar($user);
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -58,19 +30,17 @@
         </div>
 
         <nav aria-label="Admin" class="no-scrollbar flex-1 overflow-y-auto overscroll-contain px-3 py-4">
-            @foreach ($navigation as [$heading, $visible, $links])
-                @continue(! $visible)
+            @foreach ($navigation as ['heading' => $heading, 'links' => $links])
                 <div class="mb-5">
                     @if ($heading)
                         <h2 class="mb-1 px-2.5 text-xs font-medium text-muted">{{ $heading }}</h2>
                     @endif
                     <ul class="space-y-0.5">
                         @foreach ($links as $link)
-                            @php([$label, $icon, $route, $pattern] = $link)
                             <li>
-                                <a href="{{ route($route, $link[4] ?? []) }}" class="side-link" @if (request()->routeIs($pattern) && in_array(request()->route('page'), [null, $link[4] ?? null], true)) aria-current="page" @endif>
-                                    <x-admin.icon :name="$icon" /> {{ $label }}
-                                    @if ($route === 'admin.inquiries.index')
+                                <a href="{{ $link['url'] }}" class="side-link" @if ($link['active']) aria-current="page" @endif>
+                                    <x-admin.icon :name="$link['icon']" /> {{ $link['label'] }}
+                                    @if ($link['route'] === 'admin.inquiries.index')
                                         <span data-inquiry-badge data-check-url="{{ route('admin.inquiries.check', ['after' => (int) \App\Models\ContactInquiry::max('id')]) }}" @if ($newInquiries === 0) hidden @endif class="ml-auto rounded-full bg-accent px-2 text-xs leading-5 font-semibold text-white tabular-nums"><span data-count>{{ $newInquiries }}</span><span class="sr-only"> new</span></span>
                                     @endif
                                 </a>
@@ -112,9 +82,7 @@
         </header>
 
         <main id="main" class="w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
-            @if (session('success'))
-                <p role="status" class="panel mb-5 flex items-center gap-2 border-emerald-300 bg-emerald-50 px-4 py-3 text-emerald-900"><x-admin.icon name="check" /> {{ session('success') }}</p>
-            @endif
+            <x-admin.alerts />
 
             @yield('content')
         </main>

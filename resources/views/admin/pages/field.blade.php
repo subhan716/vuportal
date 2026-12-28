@@ -30,7 +30,7 @@
 @elseif ($field['type'] !== 'position')
     @php($isLong = in_array($field['type'], ['list', 'pairs', 'links'], true) || ($field['max'] ?? 0) > 1000)
     <x-admin.field :label="$field['label']" :name="$key" :type="match ($field['type']) { 'text', 'email', 'number' => $field['type'], 'phone' => 'tel', 'url', 'video' => 'url', default => 'textarea' }" :value="$content->text($key)" :hint="$field['hint'] ?? ($field['type'] === 'list' ? 'One item per line.' : null)"
-                   :placeholder="$field['default']" class="max-h-[26rem]" :maxlength="match ($field['type']) { 'list', 'pairs', 'links' => 5000, 'map' => 2000, 'url', 'video' => 255, 'email' => 150, 'phone' => 40, default => $field['max'] ?? 200 }" :rows="$isLong ? 6 : 2" :min="$field['type'] === 'number' ? 0 : null" />
+                   :placeholder="$field['default']" class="max-h-[26rem]" :maxlength="match ($field['type']) { 'list', 'pairs', 'links' => 5000, 'map' => 2000, 'url', 'video' => 255, 'email' => 150, 'phone' => 40, default => $field['max'] ?? 200 }" :rows="$isLong ? 6 : ($field['type'] === 'phones' ? 3 : 2)" :min="$field['type'] === 'number' ? 0 : null" />
     @if ($field['type'] === 'map')
         <iframe src="{{ $content->text($key) }}" title="The map now on the website" loading="lazy" class="mt-3 h-52 w-full rounded-md border border-line"></iframe>
     @endif

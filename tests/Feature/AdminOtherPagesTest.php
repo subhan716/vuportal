@@ -44,7 +44,7 @@ class AdminOtherPagesTest extends TestCase
                 $values[$key] = match ($field['type']) {
                     'photo', 'pdf' => null,
                     'position' => '50',
-                    'phone' => "052 77000{$number}",
+                    'phone', 'phones' => "052 77000{$number}",
                     'email' => "edit{$number}@example.com",
                     default => "Edit {$number}<",
                 };
@@ -122,6 +122,9 @@ class AdminOtherPagesTest extends TestCase
         }
         foreach (range(3, 45) as $number) {
             Event::create(['title' => "Other {$number}", 'slug' => "other-{$number}", 'thumbnail_path' => 'images/ceo.jpg', 'sort_order' => $number, 'is_active' => true]);
+        }
+        foreach ([0, 5] as $days) {
+            Event::create(['title' => "In {$days} days", 'slug' => "in-{$days}-days", 'starts_on' => today()->addDays($days + 1)->subDays($days === 0 ? 2 : 0), 'ends_on' => today()->addDays($days + 2), 'is_announced' => true, 'thumbnail_path' => 'images/ceo.jpg', 'sort_order' => 50, 'is_active' => true]);
         }
         foreach (['gold_medalist', 'position_holder'] as $type) {
             Achiever::create(['type' => $type, 'name' => 'Student', 'cgpa' => '3.9', 'sort_order' => 1, 'is_active' => true]);

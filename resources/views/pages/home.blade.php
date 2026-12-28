@@ -8,7 +8,8 @@
 @endsection
 
 @section('content')
-    @includeWhen($notice, 'partials.home.notice')
+    @includeWhen($announcement, 'partials.home.announcement')
+    @includeWhen($notice && ! $announcement, 'partials.home.notice')
     @include('partials.home.about')
     @include('partials.home.programs')
     @include('partials.home.courses')
@@ -18,4 +19,5 @@
     @include('partials.home.leadership')
     @include('partials.home.student-info')
     @include('partials.home.contact')
+    @includeWhen($popup, 'partials.home.popup')
 @endsection

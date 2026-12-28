@@ -1,25 +1,26 @@
-@props(['page', 'current', 'isOverview' => false])
-{{-- The sections of a public page beside the one being edited. Phones show either the list (overview) or the section. --}}
+@props(['editor', 'current', 'isOverview' => false])
+{{-- The sections of an editor beside the one being edited. Phones show either the list (overview) or the section. --}}
 
-@php($definition = config("pages.{$page}"))
+@php($title = \App\Services\AdminMenu::EDITORS[$editor]['title'])
 @php($links = [
-    ...($page === 'home' ? ['slides' => ['Slides', route('admin.sliders.index')]] : []),
-    ...collect($definition['sections'])->map(fn (array $section, string $key): array => [$section['title'], route('admin.pages.edit', [$page, $key])]),
+    ...($editor === 'home' ? ['slides' => ['title' => 'Slides', 'url' => route('admin.sliders.index')]] : []),
+    ...\App\Services\AdminMenu::sections($editor, auth()->user()),
 ])
+@php([$page, $section] = $current === 'slides' ? ['home', 'top'] : explode('.', $current))
 <div class="grid gap-x-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
-    <nav aria-label="{{ $definition['title'] }} sections" @class(['lg:sticky lg:top-20 lg:self-start', 'max-lg:hidden' => ! $isOverview])>
+    <nav aria-label="{{ $title }} sections" @class(['lg:sticky lg:top-20 lg:self-start', 'max-lg:hidden' => ! $isOverview])>
         <ul class="max-lg:panel max-lg:divide-y max-lg:divide-line lg:space-y-0.5">
-            @foreach ($links as $key => [$label, $url])
+            @foreach ($links as $key => $link)
                 <li>
-                    <a href="{{ $url }}" @if ($key === $current) aria-current="page" @endif class="section-link">{{ $label }} <x-admin.icon name="chevron" class="h-4 w-4 -rotate-90 text-muted lg:hidden" /></a>
+                    <a href="{{ $link['url'] }}" @if ($key === $current) aria-current="page" @endif class="section-link">{{ $link['title'] }} <x-admin.icon name="chevron" class="h-4 w-4 -rotate-90 text-muted lg:hidden" /></a>
                 </li>
             @endforeach
         </ul>
-        <a href="{{ route(...(array) ($definition['sections'][$current]['route'] ?? $definition['route'])) }}" target="_blank" class="admin-btn mt-4 min-h-10 max-lg:w-full">Open this page <x-admin.icon name="external" class="h-4 w-4" /></a>
+        <a href="{{ route(...(array) (config("pages.{$page}.sections.{$section}.route") ?? config("pages.{$page}.route"))) }}" target="_blank" class="admin-btn mt-4 min-h-10 max-lg:w-full">Open this page <x-admin.icon name="external" class="h-4 w-4" /></a>
     </nav>
 
     <div @class(['min-w-0', 'max-lg:hidden' => $isOverview])>
-        <a href="{{ route('admin.pages.edit', $page) }}" class="-mt-2 mb-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent lg:hidden"><x-admin.icon name="chevron" class="h-4 w-4 rotate-90" /> All {{ Str::lower($definition['title']) }} sections</a>
+        <a href="{{ route('admin.pages.edit', $editor) }}" class="-mt-2 mb-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent lg:hidden"><x-admin.icon name="chevron" class="h-4 w-4 rotate-90" /> All of {{ $title }}</a>
         {{ $slot }}
     </div>
 </div>

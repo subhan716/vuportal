@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Slider;
 use App\Services\ActivityLogger;
-use App\Services\ListOrder;
 use App\Services\PhotoStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -63,16 +62,6 @@ class SliderController extends Controller
         ActivityLogger::log('updated_slider', $slider, "Updated slide: {$slider->title}");
 
         return redirect()->route('admin.sliders.index')->with('success', 'Slide saved.');
-    }
-
-    /**
-     * Swap a slide with the one before or after it.
-     */
-    public function move(Request $request, Slider $slider): RedirectResponse
-    {
-        ListOrder::step($slider, $request->validate(['direction' => ['required', 'in:up,down']])['direction']);
-
-        return redirect()->route('admin.sliders.index');
     }
 
     public function destroy(Slider $slider): RedirectResponse

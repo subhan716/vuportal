@@ -88,8 +88,9 @@ class AdminHomepageTest extends TestCase
         $this->get(route('home'))->assertSeeInOrder(['data-caption="First"', '--wide: 10%; --narrow: 90%', 'data-caption="Second"'], false);
 
         [$first, $second] = Slider::orderBy('sort_order')->get();
-        $this->patch(route('admin.sliders.move', $second), ['direction' => 'up'])->assertRedirect();
-        $this->get(route('admin.sliders.index'))->assertOk()->assertSeeInOrder(['Second', 'First']);
+        $this->put(route('admin.lists.order', 'sliders'), ['ids' => [$second->id, $first->id]])->assertRedirect(route('admin.sliders.index'));
+        $this->get(route('admin.sliders.index'))->assertOk()->assertSeeInOrder(['data-sortable', 'Second', 'First', 'Save order']);
+        $this->get(route('home'))->assertSeeInOrder(['data-caption="Second"', 'data-caption="First"'], false);
 
         $oldPhoto = substr($first->image_path, 8);
         $this->put(route('admin.sliders.update', $first), [...$details, 'title' => 'First', 'is_active' => null, 'image' => UploadedFile::fake()->image('new.png', 900, 500)])->assertSessionHasNoErrors();

@@ -24,14 +24,16 @@
             <dl class="mt-8 border-b border-rule text-base">
                 @foreach ([
                     [$labels->text('label_address'), $campus['address'], null],
-                    [$labels->text('label_phone'), $campus['phone'], 'tel:'.$campus['tel']],
+                    [$labels->text('label_phone'), $campus['phones'], null],
                     [$labels->text('label_whatsapp'), $campus['whatsapp'], $campus['whatsapp_url']],
                     [$labels->text('label_email'), $contact['email'], 'mailto:'.$contact['email']],
                 ] as [$label, $value, $url])
                     <div class="border-t border-rule py-4">
                         <dt class="text-[15px] text-prose">{{ $label }}</dt>
                         <dd class="mt-0.5 font-medium text-ink">
-                            @if ($url)
+                            @if (is_array($value))
+                                <x-phones :numbers="$value" link="inline-flex min-h-8 items-center transition-colors hover:text-vu hover:underline" />
+                            @elseif ($url)
                                 <a href="{{ $url }}" class="transition-colors hover:text-vu hover:underline">{{ $value }}</a>
                             @else
                                 {{ $value }}

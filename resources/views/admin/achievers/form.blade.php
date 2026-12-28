@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 
-@section('title', $achiever->exists ? 'Edit '.$achiever->name : 'Add achiever')
-@section('page-title', $achiever->exists ? 'Edit achiever' : 'Add achiever')
+@section('title', $achiever->exists ? 'Edit '.$achiever->name : 'Add student')
+@section('page-title', $achiever->exists ? 'Edit student' : 'Add student')
 
 @section('content')
     @php($back = \App\Services\AdminList::url('achievers.'.$achiever->type, ['type' => $achiever->type]))
@@ -11,7 +11,7 @@
 
     <a href="{{ $back }}" class="-mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent"><x-admin.icon name="chevron" class="h-4 w-4 rotate-90" /> All achievers</a>
     <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 class="min-w-0 text-xl font-semibold tracking-tight wrap-anywhere">{{ $achiever->exists ? $achiever->name : 'New achiever' }}</h2>
+        <h2 class="min-w-0 text-xl font-semibold tracking-tight wrap-anywhere">{{ $achiever->exists ? $achiever->name : 'New student' }}</h2>
         @if ($achiever->exists && $achiever->is_active)
             <a href="{{ route($achiever->type === 'gold_medalist' ? 'campus.gold-medalists' : 'campus.position-holders') }}" target="_blank" class="admin-btn">See the page <x-admin.icon name="external" class="h-4 w-4" /></a>
         @endif
@@ -83,6 +83,6 @@
                 </section>
             </div>
         </div>
-        <x-admin.save-bar :cancel="$back" :label="$achiever->exists ? 'Save achiever' : 'Add achiever'" />
+        <x-admin.save-bar :cancel="$back" :label="$achiever->exists ? 'Save student' : 'Add student'" />
     </form>
 @endsection

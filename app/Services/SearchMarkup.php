@@ -33,7 +33,7 @@ class SearchMarkup
             'url' => $home,
             'logo' => asset($this->layout->settings()->text('logo')),
             'email' => $contact['email'],
-            'telephone' => $contact['campuses'][0]['tel'],
+            'telephone' => PhoneNumbers::international($contact['campuses'][0]['phones'][0]['tel']),
             'address' => $this->address($contact['campuses'][0]['address']),
             'parentOrganization' => ['@type' => 'CollegeOrUniversity', 'name' => 'Virtual University of Pakistan', 'url' => 'https://www.vu.edu.pk'],
             'department' => array_map(fn (array $campus): array => [
@@ -41,12 +41,12 @@ class SearchMarkup
                 'name' => "Virtual University Sialkot, {$campus['name']}",
                 'identifier' => $campus['code'],
                 'url' => $this->layout->publicUrl(route('campus.tour', $campus['slug'], false)),
-                'telephone' => $campus['tel'],
+                'telephone' => array_map(PhoneNumbers::international(...), array_column($campus['phones'], 'tel')),
                 'address' => $this->address($campus['address']),
             ], $contact['campuses']),
             'contactPoint' => array_map(
-                fn (string $phone): array => ['@type' => 'ContactPoint', 'telephone' => $phone, 'contactType' => 'customer service', 'areaServed' => 'PK', 'availableLanguage' => ['en', 'Urdu']],
-                [...array_column($contact['campuses'], 'tel'), $contact['campuses'][0]['whatsapp']],
+                fn (string $phone): array => ['@type' => 'ContactPoint', 'telephone' => PhoneNumbers::international($phone), 'contactType' => 'customer service', 'areaServed' => 'PK', 'availableLanguage' => ['en', 'Urdu']],
+                [...array_column(array_merge(...array_column($contact['campuses'], 'phones')), 'tel'), $contact['campuses'][0]['whatsapp']],
             ),
             'sameAs' => array_column($this->layout->social(), 'url'),
         ]);

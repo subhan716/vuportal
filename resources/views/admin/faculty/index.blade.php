@@ -4,7 +4,7 @@
 @section('page-title', 'Faculty and staff')
 
 @section('content')
-    <x-admin.list-tools :list="$list" :action="route('admin.faculty.index')" label="Search people">
+    <x-admin.list-tools :list="$list" :action="route('admin.faculty.index')" label="Search people" :text="['other', 'faculty']">
         <a href="{{ route('admin.faculty.create') }}" class="admin-btn admin-btn-primary min-h-10"><x-admin.icon name="plus" /> Add person</a>
     </x-admin.list-tools>
     <p class="mb-5 max-w-[80ch] text-muted">In the order the Faculty page shows them.</p>

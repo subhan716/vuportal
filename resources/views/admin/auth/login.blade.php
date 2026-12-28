@@ -22,6 +22,9 @@
             <div class="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
                 <h1 class="text-2xl font-semibold tracking-tight">Sign in to the admin panel</h1>
 
+                @if (session('success'))
+                    <p role="status" class="mt-6 flex gap-2.5 rounded-md border border-emerald-300 bg-emerald-50 px-3.5 py-3 text-emerald-900"><x-admin.icon name="check" class="mt-0.5" /> {{ session('success') }}</p>
+                @endif
                 @if ($errors->any())
                     <p role="alert" id="login-error" class="mt-6 flex gap-2.5 rounded-md border border-red-300 bg-red-50 px-3.5 py-3 text-red-800"><x-admin.icon name="alert" class="mt-0.5" /> <span class="min-w-0 wrap-anywhere">{{ $errors->first() }}</span></p>
                 @endif

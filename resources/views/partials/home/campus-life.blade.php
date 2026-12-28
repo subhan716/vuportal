@@ -22,7 +22,8 @@
                     <h3 @class(['mt-5 font-display leading-tight font-medium tracking-[-0.03em] text-ink transition-colors group-hover:text-vu', 'text-[clamp(1.625rem,1.3rem+1.4vw,2.5rem)]' => $loop->first, 'text-2xl' => ! $loop->first])>
                         <a href="{{ route('campus.event', $event->slug) }}" class="after:absolute after:inset-0">{{ $event->subtitle ?: $event->title }}</a>
                     </h3>
-                    <p class="mt-2 max-w-[60ch] text-base text-prose">{{ $event->summary($loop->first ? 200 : 160) }}</p>
+                    <x-event-when :event="$event" :labels="$labels" class="mt-2" />
+                    <p class="mt-2 max-w-[60ch] text-base text-prose justified">{{ $event->summary($loop->first ? 200 : 160) }}</p>
                 </article>
             @endforeach
         </div>

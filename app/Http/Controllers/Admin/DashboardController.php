@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Achiever;
 use App\Models\ActivityLog;
+use App\Models\Announcement;
 use App\Models\ContactInquiry;
 use App\Models\Course;
 use App\Models\Event;
@@ -131,10 +132,11 @@ class DashboardController extends Controller
         return collect([
             'Homepage slides' => [Slider::class, 'sliders'],
             'Important dates' => [ImportantDate::class, 'important-dates'],
+            'Announcements' => [Announcement::class, 'announcements'],
             'Events' => [Event::class, 'events'],
             'Courses' => [Course::class, 'courses'],
-            'Achievers' => [Achiever::class, 'achievers'],
-            'Success stories' => [SuccessStory::class, 'success-stories'],
+            'Medalists and positions' => [Achiever::class, 'achievers'],
+            'Graduate stories' => [SuccessStory::class, 'success-stories'],
             'Faculty and staff' => [FacultyMember::class, 'faculty'],
         ])->map(function (array $type, string $label): array {
             [$model, $route] = $type;

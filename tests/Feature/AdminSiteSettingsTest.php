@@ -40,14 +40,14 @@ class AdminSiteSettingsTest extends TestCase
 
         $this->get(route('admin.pages.edit', 'settings'))->assertForbidden();
         $this->put(route('admin.pages.update', ['settings', 'contact']), ['email' => 'new@example.com'])->assertForbidden();
-        $this->get(route('admin.pages.edit', 'about'))->assertOk()->assertDontSee('Site settings');
+        $this->get(route('admin.pages.edit', 'about'))->assertOk()->assertDontSee('Admin users');
         $this->assertDatabaseEmpty('site_settings');
     }
 
     public function test_changes_appear_across_the_site(): void
     {
         $this->save('railway', [
-            'railway_name' => 'Main Campus', 'railway_address' => '1 New Street', 'railway_phone' => '+92 52 1234567 - 9', 'railway_whatsapp' => '0301 2345678', 'railway_code' => 'NEW01',
+            'railway_name' => 'Main Campus', 'railway_address' => '1 New Street', 'railway_phone' => "052 1234567\r\n052 1234568", 'railway_whatsapp' => '0301 2345678', 'railway_code' => 'NEW01',
             'railway_video' => 'https://www.youtube.com/watch?v=abcdefghijk',
             'railway_map' => '<iframe src="https://www.google.com/maps/embed?pb=!1m18&amp;hl=en" width="600"></iframe>',
         ])->assertSessionHasNoErrors();
@@ -58,7 +58,7 @@ class AdminSiteSettingsTest extends TestCase
 
         $this->visit(route('campus.tour', 'railway-road'))
             ->assertSee(['Main Campus', '1 New Street', 'NEW01', 'Main tour', 'Watch on YouTube', 'New Header', 'New Footer', 'New Owner'])
-            ->assertSee(['tel:+92521234567"', 'https://wa.me/923012345678', 'https://wa.me/923022222222', 'youtube-nocookie.com/embed/abcdefghijk', 'maps/embed?pb=!1m18&amp;hl=en"', 'https://tiktok.com/@new', 'https://login.example.com', 'mailto:new@example.com'], false)
+            ->assertSee(['tel:0521234567"', 'tel:0521234568"', 'https://wa.me/923012345678', 'https://wa.me/923022222222', 'youtube-nocookie.com/embed/abcdefghijk', 'maps/embed?pb=!1m18&amp;hl=en"', 'https://tiktok.com/@new', 'https://login.example.com', 'mailto:new@example.com'], false)
             ->assertDontSee(['instagram.com', '0345 2882759', 'Railway Road Campus'], false);
         $this->visit(route('home'))->assertViewHas('stats', fn (array $stats): bool => $stats['campuses'] === 3 && $stats['systems'] === 412);
         $this->visit(route('search', ['query' => 'NEW01']))->assertSee('Main tour');
@@ -68,6 +68,7 @@ class AdminSiteSettingsTest extends TestCase
     {
         $this->save('railway', ['railway_phone' => 'call us', 'railway_video' => 'https://example.com/video', 'railway_map' => 'https://maps.app.goo.gl/abc'])
             ->assertSessionHasErrors(['railway_phone', 'railway_video', 'railway_map']);
+        $this->save('railway', ['railway_phone' => "052 1234567\r\n12"])->assertSessionHasErrors('railway_phone');
         $this->save('railway', ['railway_map' => 'https://www.google.com/maps/embed?pb="><script>'])->assertSessionHasErrors('railway_map');
         $this->save('contact', ['email' => 'nobody'])->assertSessionHasErrors('email');
         $this->save('social', ['social_links' => 'Facebook | javascript:alert(1)'])->assertSessionHasErrors('social_links');

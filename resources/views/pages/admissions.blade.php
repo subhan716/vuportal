@@ -8,7 +8,7 @@
     <div class="shell py-12 lg:py-16">
         <h1 class="font-display text-4xl leading-tight font-medium text-balance lg:text-[3.5rem]">{{ $session ? $content->text('open_title', [':session' => $session]) : $content->text('closed_title') }}</h1>
         <div class="my-6 h-px w-20 bg-gold"></div>
-        <p class="max-w-[60ch] text-[17px] leading-relaxed text-slate-200">{{ $content->text('intro') }}</p>
+        <p class="max-w-[60ch] text-[17px] leading-relaxed justified text-slate-200">{{ App\Services\Highlight::first($content->text('intro')) }}</p>
     </div>
 </section>
 @endsection
@@ -17,7 +17,7 @@
 <section id="apply" class="shell grid gap-12 py-12 lg:grid-cols-12 lg:gap-16 lg:py-20">
     <div class="lg:col-span-7">
         <h2 class="heading-section">{{ $content->text('apply_title') }}</h2>
-        <p class="mt-4 text-[17px] leading-relaxed text-prose">{{ $content->text('apply_text') }}</p>
+        <p class="mt-4 text-[17px] leading-relaxed justified text-prose">{{ $content->text('apply_text') }}</p>
         <h3 class="mt-8 font-display text-2xl font-medium text-ink">{{ $content->text('requirements_title') }}</h3>
         <ul class="mt-3 border-b border-rule text-base text-ink">
             @foreach ($content->lines('requirements') as $requirement)
@@ -25,15 +25,15 @@
             @endforeach
         </ul>
         <h3 class="mt-8 font-display text-2xl font-medium text-ink">{{ $content->text('waiting_title') }}</h3>
-        <p class="mt-2 text-base leading-relaxed text-prose">{{ $content->text('waiting_text') }}</p>
+        <p class="mt-2 text-base leading-relaxed justified text-prose">{{ $content->text('waiting_text') }}</p>
         <p class="mt-6"><a href="{{ $content->text('procedure_url') }}" target="_blank" rel="noopener" class="text-link text-base">{{ $content->text('procedure_link') }}</a></p>
     </div>
     <div class="lg:col-span-5">
         <h2 id="dates" class="font-display text-2xl font-medium text-ink">{{ $content->text('dates_title') }}</h2>
         <div class="mt-4">@include('partials.important-dates')</div>
         <h2 class="mt-10 font-display text-2xl font-medium text-ink">{{ $content->text('join_title') }}</h2>
-        <p class="mt-3 text-base leading-relaxed text-prose">{{ $content->text('join_text') }}</p>
-        <ul class="mt-4 list-disc space-y-1.5 pl-5 text-base text-prose">
+        <p class="mt-3 text-base leading-relaxed justified text-prose">{{ $content->text('join_text') }}</p>
+        <ul class="justified mt-4 list-disc space-y-1.5 pl-5 text-base text-prose">
             @foreach ($content->lines('benefits') as $benefit)
                 <li>{{ $benefit }}</li>
             @endforeach
@@ -44,7 +44,7 @@
 <section id="programs" class="border-y border-rule bg-paper">
     <div class="shell py-12 lg:py-20">
         <h2 class="heading-section">{{ $content->text('programs_title') }}</h2>
-        <p class="mt-4 max-w-[65ch] text-[17px] leading-relaxed text-prose">{{ $content->text('programs_text') }}</p>
+        <p class="mt-4 max-w-[65ch] text-[17px] leading-relaxed justified text-prose">{{ $content->text('programs_text') }}</p>
         <div class="mt-10">
             @foreach ($levels as $level)
                 <div class="grid gap-4 border-t border-rule py-7 lg:grid-cols-12">
@@ -99,13 +99,13 @@
     <div class="shell grid gap-12 py-12 lg:grid-cols-2 lg:gap-16 lg:py-20">
         <div>
             <h2 class="heading-section">{{ $content->text('checklist_title') }}</h2>
-            <ol class="mt-6 list-decimal space-y-3 pl-6 text-base leading-relaxed text-ink">
+            <ol class="mt-6 list-decimal space-y-3 pl-6 text-base leading-relaxed justified text-ink">
                 @foreach ($content->lines('checklist') as $item)
                     <li>{{ $item }}</li>
                 @endforeach
             </ol>
             <h3 class="mt-8 font-display text-2xl font-medium text-ink">{{ $content->text('before_title') }}</h3>
-            <ul class="mt-3 list-disc space-y-3 pl-5 text-base leading-relaxed text-prose">
+            <ul class="justified mt-3 list-disc space-y-3 pl-5 text-base leading-relaxed text-prose">
                 @foreach ($content->lines('before') as $item)
                     <li>{{ $item }}</li>
                 @endforeach
@@ -114,13 +114,13 @@
         </div>
         <div>
             <h2 class="heading-section">{{ $content->text('transfer_title') }}</h2>
-            <p class="mt-6 text-base leading-relaxed text-prose">{{ $content->text('transfer_text') }}</p>
-            <ol class="mt-4 list-decimal space-y-3 pl-6 text-base leading-relaxed text-ink">
+            <p class="mt-6 text-base leading-relaxed justified text-prose">{{ $content->text('transfer_text') }}</p>
+            <ol class="mt-4 list-decimal space-y-3 pl-6 text-base leading-relaxed justified text-ink">
                 @foreach ($content->lines('transfer_documents') as $item)
                     <li>{{ $item }}</li>
                 @endforeach
             </ol>
-            <ul class="mt-6 list-disc space-y-3 pl-5 text-base leading-relaxed text-prose">
+            <ul class="justified mt-6 list-disc space-y-3 pl-5 text-base leading-relaxed text-prose">
                 @foreach ($content->lines('transfer_rules') as $item)
                     <li>{{ $item }}</li>
                 @endforeach

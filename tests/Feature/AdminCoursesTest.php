@@ -35,7 +35,10 @@ class AdminCoursesTest extends TestCase
         [$word, $excel] = $course->modules()->get();
         $this->assertSame(['Typing', 'Tables'], $word->topics);
 
-        $this->patch(route('admin.courses.modules.move', $excel), ['direction' => 'up'])->assertRedirect();
+        $other = $this->createCourse('Other')->modules()->create(['title' => 'Elsewhere', 'topics' => ['Topic'], 'sort_order' => 7]);
+        $this->get(route('admin.courses.edit', $course))->assertSee(['data-sortable', 'Save order']);
+        $this->put(route('admin.courses.modules.order', $course), ['ids' => [$other->id, $excel->id, $word->id]])->assertRedirect();
+        $this->assertSame(7, $other->refresh()->sort_order);
         $this->put(route('admin.courses.modules.update', $word), ['module_title' => 'MS Word', 'module_topics' => 'Mail merge'])->assertSessionHasNoErrors();
         $this->get(route('programs.show', 'office-skills'))->assertOk()->assertSeeInOrder(['Excel', 'Formulas', 'MS Word', 'Mail merge'])->assertDontSee('Tables');
         $this->get(route('admin.courses.edit', [$course, 'section' => $word->id]))->assertOk()->assertSee('Save section');

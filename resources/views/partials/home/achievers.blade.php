@@ -2,7 +2,7 @@
     <div class="shell section-space">
         <div data-reveal="up" class="grid gap-6 lg:grid-cols-12 lg:items-end">
             <h2 class="font-display text-[clamp(3rem,1.6rem+6.4vw,7.5rem)] leading-[0.92] font-medium tracking-[-0.055em] text-gold lg:col-span-8">{{ $content->text('medalists_title') }}</h2>
-            <p class="lede text-mist lg:col-span-4">{{ $content->text('medalists_text') }}</p>
+            <p class="lede text-mist lg:col-span-4">{{ App\Services\Highlight::first($content->text('medalists_text')) }}</p>
         </div>
 
         <ul class="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:mt-20 lg:grid-cols-4 lg:gap-y-16">
@@ -31,7 +31,7 @@
             <div class="mt-20 grid gap-8 border-t border-white/20 pt-10 lg:mt-28 lg:grid-cols-12 lg:gap-x-10">
                 <div data-reveal="up" class="lg:col-span-3">
                     <h3 class="font-display text-[clamp(1.625rem,1.3rem+1.2vw,2.25rem)] leading-tight font-medium tracking-[-0.03em]">{{ $content->text('positions_title') }}</h3>
-                    <p class="mt-3 text-base text-mist">{{ $content->text('positions_text') }}</p>
+                    <p class="mt-3 text-base text-mist justified">{{ $content->text('positions_text') }}</p>
                     <p class="mt-4 text-base"><a href="{{ route('campus.position-holders') }}" class="text-link">{{ $content->text('positions_link') }}</a></p>
                 </div>
                 <ul data-reveal="up" class="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:col-span-9 lg:grid-cols-3">

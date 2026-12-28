@@ -15,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     public const array ROLES = [
-        'super_admin' => ['label' => 'Super admin', 'description' => 'Can do everything, including Site settings, Admin users and the Activity log.'],
+        'super_admin' => ['label' => 'Super admin', 'description' => 'Can do everything, including the logo, contact details, admin users and activity log.'],
         'content_manager' => ['label' => 'Content manager', 'description' => 'Changes the website: pages, events, courses, dates and people.'],
         'inquiry_officer' => ['label' => 'Inquiry officer', 'description' => 'Reads and answers the messages sent from the Contact page.'],
     ];

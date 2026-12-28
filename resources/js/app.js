@@ -480,3 +480,60 @@ document.querySelectorAll('[data-section-tabs]').forEach((tabs) => {
 document.querySelectorAll('[data-gallery]').forEach(initGallery);
 initReveals();
 initScrollUp();
+
+// A form is sent once, however often its button is pressed, and never while offline, which would lose what was typed.
+document.querySelectorAll('form[data-send-once]').forEach((form) => {
+    const button = form.querySelector('[type="submit"]');
+    const problem = form.querySelector('[data-send-error]');
+
+    form.addEventListener('submit', (event) => {
+        problem.hidden = navigator.onLine;
+        problem.textContent = navigator.onLine ? '' : form.dataset.offline;
+        if (navigator.onLine) {
+            button.disabled = true;
+        } else {
+            event.preventDefault();
+        }
+    });
+    window.addEventListener('pageshow', () => (button.disabled = false));
+});
+
+const POPUP_PAUSE = 5 * 60 * 1000;
+
+/** The announcement popup opens with the homepage, then rests for five minutes. An admin's preview always opens. */
+function initPopup(popup) {
+    const key = `popup-${popup.dataset.popup}`;
+    const isDue = () => {
+        try {
+            const sinceShown = Date.now() - Number(localStorage.getItem(key));
+            if (sinceShown >= 0 && sinceShown < POPUP_PAUSE) {
+                return false;
+            }
+            localStorage.setItem(key, Date.now());
+
+            return true;
+        } catch {
+            return true;
+        }
+    };
+
+    popup.querySelector('[data-popup-close]').addEventListener('click', () => popup.close());
+    popup.addEventListener('click', (event) => event.target === popup && popup.close());
+
+    const open = () => {
+        if ('popupAlways' in popup.dataset || isDue()) {
+            popup.showModal();
+            // The popup itself is focused, so no button looks selected before someone uses the keyboard.
+            popup.focus({ preventScroll: true });
+        }
+    };
+    const images = [...popup.querySelectorAll('img')];
+    images.forEach((image) => (image.loading = 'eager'));
+    // The pictures get a moment to load, so the opening animation doesn't play over an empty space.
+    Promise.race([
+        Promise.allSettled(images.map((image) => image.decode())),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+    ]).then(open);
+}
+
+document.querySelectorAll('[data-popup]').forEach(initPopup);

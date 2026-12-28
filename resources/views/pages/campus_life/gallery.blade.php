@@ -26,6 +26,7 @@
                     @if ($event->subtitle && $event->subtitle !== $event->title)
                         <p class="mt-1.5 text-base text-prose">{{ $event->subtitle }}</p>
                     @endif
+                    <x-event-when :event="$event" :labels="$labels" class="mt-1.5" />
                     <p class="mt-1.5 text-[15px] text-prose">{{ $labels->count('label_photos', $event->photos_count) }}</p>
                 </li>
             @endforeach

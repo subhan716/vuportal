@@ -10,7 +10,7 @@
 | again whenever the field is cleared.
 |
 | Types: text, textarea, url, list (one item per line), pairs (one "Name | detail"
-| per line), links (one "Name | address" per line), email, phone, number, video
+| per line), links (one "Name | address" per line), email, phone, phones (one per line), number, video
 | (Vimeo or YouTube address), map (Google Maps embed address), photo,
 | pdf, and position (which part of a cropped photo stays visible, 0 = left, 100 = right;
 | "photo" names the photo field it belongs to). Fields marked minor are folded
@@ -38,7 +38,7 @@ return [
             ],
             'about' => [
                 'title' => 'About the campus',
-                'description' => 'The numbers for campuses and computers are in Site settings. Medalists and events are counted automatically.',
+                'description' => 'The numbers for campuses and computers are under Homepage numbers. Medalists and events are counted automatically.',
                 'fields' => [
                     'about_statement' => ['label' => 'Statement', 'type' => 'textarea', 'max' => 400, 'default' => 'Virtual University teaches online. CCI gives its students in Sialkot a place to study, with lecture halls, computer labs and a library across two campuses.'],
                     'about_photo' => ['label' => 'Photo', 'type' => 'photo', 'default' => 'images/events/orientation-fall-2017-33/12.jpg'],
@@ -58,7 +58,7 @@ return [
             ],
             'programs' => [
                 'title' => 'Degree programs',
-                'description' => 'The programs themselves are under Degree programs in the main menu.',
+                'description' => 'The programs themselves are under Degree programs.',
                 'fields' => [
                     'programs_title' => ['label' => 'Heading', 'type' => 'text', 'max' => 100, 'default' => 'Virtual University degrees, in five faculties'],
                     'programs_text' => ['label' => 'Text', 'type' => 'textarea', 'max' => 300, 'default' => 'Degree programs of Virtual University of Pakistan, approved by HEC.'],
@@ -72,7 +72,7 @@ return [
             ],
             'courses' => [
                 'title' => 'Professional courses',
-                'description' => 'The courses are under Courses, and the short courses under Admissions page.',
+                'description' => 'The courses are under Courses, and the short courses under Admissions.',
                 'fields' => [
                     'courses_title' => ['label' => 'Heading', 'type' => 'text', 'max' => 80, 'default' => 'Professional courses'],
                     'courses_text' => ['label' => 'Text', 'type' => 'textarea', 'max' => 300, 'default' => 'Taught by CCI alongside the university degrees. Open a course for its overview and outline.'],
@@ -81,7 +81,7 @@ return [
             ],
             'medalists' => [
                 'title' => 'Gold medalists',
-                'description' => 'The students are under Achievers.',
+                'description' => 'The students are under Medalists and positions.',
                 'fields' => [
                     'medalists_title' => ['label' => 'Heading', 'type' => 'text', 'max' => 40, 'default' => 'Gold medalists'],
                     'medalists_text' => ['label' => 'Text', 'type' => 'textarea', 'max' => 300, 'default' => 'CCI students who were awarded gold medals at Virtual University convocations.'],
@@ -93,7 +93,7 @@ return [
             ],
             'stories' => [
                 'title' => 'Graduate stories',
-                'description' => 'The graduates are under Success stories.',
+                'description' => 'The graduates are under Graduate stories.',
                 'fields' => [
                     'stories_title' => ['label' => 'Heading', 'type' => 'text', 'max' => 80, 'default' => 'After the degree'],
                     'stories_link' => ['label' => 'Link under each story', 'type' => 'text', 'minor' => true, 'max' => 60, 'default' => 'Read the full story'],
@@ -111,7 +111,7 @@ return [
             ],
             'leadership' => [
                 'title' => 'CEO and affiliations',
-                'description' => 'The quote is the first paragraph of the CEO message. It and the affiliations are under About pages.',
+                'description' => 'The quote is the first paragraph of the CEO message. It and the affiliations are under About us.',
                 'fields' => [
                     'ceo_photo' => ['label' => 'Photo', 'type' => 'photo', 'default' => 'images/ceo.jpg'],
                     'ceo_photo_position' => ['label' => 'Part of the photo to keep in view', 'type' => 'position', 'photo' => 'ceo_photo', 'default' => '12'],
@@ -307,7 +307,7 @@ return [
             ],
             'offices' => [
                 'title' => 'Admission offices',
-                'description' => 'The campus details below this heading are in Site settings.',
+                'description' => 'The campus details below this heading are under Contact and campuses.',
                 'fields' => [
                     'offices_title' => ['label' => 'Heading', 'type' => 'text', 'max' => 80, 'default' => 'Admission offices'],
                 ],
@@ -405,10 +405,10 @@ return [
                 'route' => ['about.page', 'harassment-policy'],
                 'fields' => [
                     'focal_railway_name' => ['label' => 'Railway Road focal person', 'type' => 'text', 'max' => 100, 'default' => 'Ms. Memoona Ilyas'],
-                    'focal_railway_phone' => ['half' => true, 'label' => 'Railway Road phone', 'type' => 'phone', 'default' => '052 4598908-09'],
+                    'focal_railway_phone' => ['half' => true, 'label' => 'Railway Road phone', 'type' => 'phones', 'hint' => 'One number per line.', 'default' => "052 4598908\n052 4598909"],
                     'focal_railway_email' => ['half' => true, 'label' => 'Railway Road email', 'type' => 'email', 'default' => 'memoona@cci.edu.pk'],
                     'focal_shahabpura_name' => ['label' => 'Shahabpura focal person', 'type' => 'text', 'max' => 100, 'default' => 'Ms. Fatima Jawad'],
-                    'focal_shahabpura_phone' => ['half' => true, 'label' => 'Shahabpura phone', 'type' => 'phone', 'default' => '052 3258906-07'],
+                    'focal_shahabpura_phone' => ['half' => true, 'label' => 'Shahabpura phone', 'type' => 'phones', 'hint' => 'One number per line.', 'default' => "052 3258906\n052 3258907"],
                     'focal_shahabpura_email' => ['half' => true, 'label' => 'Shahabpura email', 'type' => 'email', 'default' => 'fatima@cci.edu.pk'],
                     'policy_vu_name' => ['label' => 'Virtual University contact', 'type' => 'text', 'max' => 100, 'default' => 'Harassment protection'],
                     'policy_vu_email' => ['label' => 'Virtual University email', 'type' => 'email', 'default' => 'harassment.protection@vu.edu.pk'],
@@ -535,7 +535,7 @@ return [
                 'route' => 'campus.facilities',
                 'fields' => [
                     'equipment_title' => ['label' => 'Heading', 'type' => 'text', 'max' => 80, 'default' => 'Computers and equipment'],
-                    'equipment_items' => ['label' => 'List', 'type' => 'list', 'hint' => 'One item per line. The site replaces :computers with the number of computer systems in Site settings.', 'default' => implode("\n", [
+                    'equipment_items' => ['label' => 'List', 'type' => 'list', 'hint' => 'One item per line. The site replaces :computers with the number of computer systems from Homepage numbers.', 'default' => implode("\n", [
                         'Two campuses consisting of :computers computer systems',
                         'DSL facility, 75 Mbps bandwidth',
                         'Modern training equipment and facilities like projectors, plasma, etc.',
@@ -584,7 +584,7 @@ return [
         'sections' => [
             'contact' => [
                 'title' => 'Contact page',
-                'description' => 'Phone numbers, emails and maps are in Site settings.',
+                'description' => 'The headings and the form. The phone numbers, emails and maps are kept with each campus and under Email and mobile.',
                 'route' => 'contact',
                 'fields' => [
                     'contact_title' => ['label' => 'Heading', 'type' => 'text', 'max' => 80, 'default' => 'Contact us'],
@@ -611,7 +611,7 @@ return [
             ],
             'tours' => [
                 'title' => 'Campus tours',
-                'description' => 'The videos, maps and addresses are in Site settings.',
+                'description' => 'The headings. The videos, maps and addresses are kept with each campus.',
                 'route' => ['campus.tour', 'railway-road'],
                 'fields' => [
                     'tour_title' => ['label' => 'Heading above the video', 'type' => 'text', 'max' => 80, 'default' => 'Virtual tour'],
@@ -624,7 +624,7 @@ return [
             ],
             'faculty' => [
                 'title' => 'Faculty and staff',
-                'description' => 'The people are under Faculty and staff in the main menu.',
+                'description' => 'The headings. The people are in the Faculty and staff list.',
                 'route' => 'campus.faculty',
                 'fields' => [
                     'faculty_title' => ['label' => 'Heading', 'type' => 'text', 'max' => 80, 'default' => 'Faculty and staff'],
@@ -641,11 +641,14 @@ return [
             ],
             'events' => [
                 'title' => 'Events and gallery',
-                'description' => 'The events are under Events in the main menu.',
+                'description' => 'The headings. The events are in the Events list.',
                 'route' => 'campus.gallery',
                 'fields' => [
                     'gallery_title' => ['label' => 'Heading of the gallery', 'type' => 'text', 'max' => 80, 'default' => 'Happenings at VUCCI'],
                     'gallery_lead' => ['label' => 'Introduction', 'type' => 'textarea', 'max' => 300, 'hint' => 'The site replaces :count with the number of events.', 'default' => ':count convocations, orientations, sports days, trips and workshops, with photographs from each.'],
+                    'event_upcoming_label' => ['half' => true, 'label' => 'Mark on an event still to come', 'type' => 'text', 'minor' => true, 'max' => 30, 'default' => 'Upcoming'],
+                    'event_now_label' => ['half' => true, 'label' => 'Mark on an event going on now', 'type' => 'text', 'minor' => true, 'max' => 30, 'default' => 'Happening now'],
+                    'event_popup_button' => ['label' => 'Button in the popup of an event', 'type' => 'text', 'minor' => true, 'max' => 40, 'default' => 'See the event'],
                     'event_text_title' => ['label' => 'Heading above an event’s text', 'type' => 'text', 'minor' => true, 'max' => 60, 'default' => 'About this event'],
                     'event_photos_title' => ['label' => 'Heading above an event’s photos', 'type' => 'text', 'minor' => true, 'max' => 60, 'default' => 'Photographs'],
                     'event_more_title' => ['label' => 'Heading above the other events', 'type' => 'text', 'minor' => true, 'max' => 60, 'default' => 'More events'],
@@ -658,7 +661,7 @@ return [
             ],
             'medalists' => [
                 'title' => 'Gold medalists',
-                'description' => 'The students are under Achievers.',
+                'description' => 'The students are under Medalists and positions.',
                 'route' => 'campus.gold-medalists',
                 'fields' => [
                     'medalists_title' => ['label' => 'Heading', 'type' => 'text', 'max' => 80, 'default' => 'Gold medalists'],
@@ -672,7 +675,7 @@ return [
             ],
             'positions' => [
                 'title' => 'Position holders',
-                'description' => 'The students are under Achievers.',
+                'description' => 'The students are under Medalists and positions.',
                 'route' => 'campus.position-holders',
                 'fields' => [
                     'positions_title' => ['label' => 'Heading', 'type' => 'text', 'max' => 80, 'default' => 'Position holders'],
@@ -766,7 +769,7 @@ return [
                 ],
             ],
             'menus' => [
-                'title' => 'Menu names',
+                'title' => 'Menu and footer links',
                 'description' => 'Names in the top menu, the footer and the tabs under each page’s heading. Courses, faculties and campus tours are named after their own entries.',
                 'route' => 'home',
                 'fields' => [
@@ -819,7 +822,7 @@ return [
                     'railway_name' => ['half' => true, 'label' => 'Campus name', 'type' => 'text', 'max' => 60, 'default' => 'Railway Road Campus'],
                     'railway_code' => ['half' => true, 'label' => 'Campus code', 'type' => 'text', 'max' => 20, 'default' => 'PSKT01'],
                     'railway_address' => ['label' => 'Address', 'type' => 'text', 'max' => 200, 'default' => 'Next to HBL City Branch, Railway Road, Sialkot'],
-                    'railway_phone' => ['half' => true, 'label' => 'Phone', 'type' => 'phone', 'hint' => 'For a range such as +92 52 4598908 - 10, calls go to the first number.', 'default' => '+92 52 4598908 - 10'],
+                    'railway_phone' => ['half' => true, 'label' => 'Phone numbers', 'type' => 'phones', 'hint' => 'One number per line. Each can be tapped to call, and the first one is shown at the top of the page.', 'default' => "052 4598908\n052 4598909\n052 4598910"],
                     'railway_whatsapp' => ['half' => true, 'label' => 'WhatsApp', 'type' => 'phone', 'default' => '0345 2882759'],
                     'railway_video' => ['label' => 'Virtual tour video', 'type' => 'video', 'hint' => 'The address of the video on Vimeo or YouTube.', 'default' => 'https://vimeo.com/121854587'],
                     'railway_map' => ['label' => 'Map', 'type' => 'map', 'hint' => 'In Google Maps, open the campus, choose Share, then Embed a map, and paste the code here.', 'default' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3365.188681534743!2d74.53532177559612!3d32.4943857983764!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391eea670f4f738f%3A0x3faa35bf467aba4c!2sPSKT01%20-%20Computer%20Connection%2C%20Virtual%20University%20Sialkot%20Campus!5e0!3m2!1sen!2s!4v1694766018760!5m2!1sen!2s'],
@@ -833,7 +836,7 @@ return [
                     'shahabpura_name' => ['half' => true, 'label' => 'Campus name', 'type' => 'text', 'max' => 60, 'default' => 'Shahabpura Campus'],
                     'shahabpura_code' => ['half' => true, 'label' => 'Campus code', 'type' => 'text', 'max' => 20, 'default' => 'PSKTEXM'],
                     'shahabpura_address' => ['label' => 'Address', 'type' => 'text', 'max' => 200, 'default' => 'Near MCB, City Tower, Shahabpura Road, Sialkot'],
-                    'shahabpura_phone' => ['half' => true, 'label' => 'Phone', 'type' => 'phone', 'hint' => 'For a range such as +92 52 4598908 - 10, calls go to the first number.', 'default' => '+92 52 3258906-07'],
+                    'shahabpura_phone' => ['half' => true, 'label' => 'Phone numbers', 'type' => 'phones', 'hint' => 'One number per line. Each can be tapped to call.', 'default' => "052 3258905\n052 3258906\n052 3258907"],
                     'shahabpura_whatsapp' => ['half' => true, 'label' => 'WhatsApp', 'type' => 'phone', 'default' => '0300 8678909'],
                     'shahabpura_video' => ['label' => 'Virtual tour video', 'type' => 'video', 'hint' => 'The address of the video on Vimeo or YouTube.', 'default' => 'https://vimeo.com/120782658'],
                     'shahabpura_map' => ['label' => 'Map', 'type' => 'map', 'hint' => 'In Google Maps, open the campus, choose Share, then Embed a map, and paste the code here.', 'default' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3365.292802754006!2d74.52575107559599!3d32.491602398517536!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391eeb7ad6c54e3d%3A0xeed0d92de797ebc4!2sPSKTEXM%20-%20Computer%20Connection%2C%20Virtual%20University%20Sialkot%20Campus!5e0!3m2!1sen!2s!4v1694763645273!5m2!1sen!2s'],
@@ -846,7 +849,7 @@ return [
                 'fields' => [
                     'email' => ['half' => true, 'label' => 'Main email', 'type' => 'email', 'default' => 'info@cci.edu.pk'],
                     'vu_email' => ['half' => true, 'label' => 'Virtual University email', 'type' => 'email', 'default' => 'pskt01@vu.edu.pk'],
-                    'mobile' => ['label' => 'Mobile and WhatsApp', 'type' => 'phone', 'hint' => 'Every general WhatsApp button opens a chat with this number.', 'default' => '+92 300 8678909'],
+                    'mobile' => ['label' => 'Mobile and WhatsApp', 'type' => 'phone', 'hint' => 'Every general WhatsApp button opens a chat with this number.', 'default' => '0300 8678909'],
                 ],
             ],
             'social' => [
@@ -882,7 +885,7 @@ return [
                 ],
             ],
             'frame' => [
-                'title' => 'Header and footer',
+                'title' => 'Logo and site name',
                 'description' => 'The logo is cut to a circle, so use a square picture. It is also shown in the browser tab, in this panel and on the sign-in page.',
                 'route' => 'home',
                 'fields' => [

@@ -41,16 +41,6 @@ class ListOrder
     }
 
     /**
-     * Move an item one place "up" or "down".
-     */
-    public static function step(Model $item, string $direction, ?Builder $siblings = null): void
-    {
-        $position = array_search($item->getKey(), self::ids($item, $siblings), true) + 1;
-
-        self::place($item, $direction === 'up' ? $position - 1 : $position + 1, $siblings);
-    }
-
-    /**
      * @param  list<int>  $order
      */
     private static function save(Model $model, array $order): void

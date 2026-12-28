@@ -71,7 +71,17 @@
   text-wrap: balance;
 }
 
+/* Paragraphs fill the line. Long words are split, so narrow screens get no wide gaps. */
+@utility justified {
+  text-align: justify;
+  hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
+}
+
 @utility lede {
+  text-align: justify;
+  hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
   font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   line-height: 1.65;
 }
@@ -587,6 +597,131 @@ details > summary::-webkit-details-marker {
 }
 .outline-module[open] .outline-sign::after {
   transform: rotate(0deg);
+}
+
+/* Announcement popup: the site's own design around a photo, or a finished poster shown whole */
+.popup {
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+  background: var(--color-ink);
+  outline: none;
+}
+.popup-poster {
+  /* As large as the screen allows in the poster's own shape, above the bar with the button */
+  width: min(calc(100vw - 2rem), calc((100dvh - 2rem - var(--bar)) * var(--ratio)), 64rem);
+}
+.popup-poster-image {
+  aspect-ratio: var(--ratio);
+}
+/* Phones and tablets held upright always get an upright popup */
+@media (width < 64rem) and (orientation: portrait) {
+  .popup:not(.popup-poster),
+  .popup-poster-wide {
+    --width: min(36rem, calc(100vw - 2rem));
+    width: var(--width);
+  }
+  .popup:not(.popup-poster) .popup-card,
+  .popup-poster-wide .popup-card {
+    display: flex;
+    flex-direction: column;
+    min-height: min(calc(var(--width) * 1.4), calc(100dvh - 2rem));
+  }
+}
+.popup-shade {
+  background:
+    linear-gradient(to bottom, rgb(10 25 47 / 0.75), rgb(10 25 47 / 0) 32%),
+    linear-gradient(to top, var(--color-ink) 2%, rgb(10 25 47 / 0.82) 28%, rgb(10 25 47 / 0) 68%);
+}
+.popup-art {
+  background:
+    linear-gradient(to top, var(--color-ink), transparent 65%),
+    linear-gradient(200deg, color-mix(in srgb, var(--accent) 45%, var(--color-ink)), var(--color-ink) 80%);
+}
+.popup::backdrop {
+  background: rgb(4 10 20 / 0.78);
+}
+.popup:not([open]) {
+  pointer-events: none;
+}
+/* The popup unfolds, the photo settles, and then each part follows in reading order (--step) */
+@media (prefers-reduced-motion: no-preference) {
+  .popup,
+  .popup::backdrop {
+    opacity: 0;
+    transition: opacity 260ms ease, transform 260ms ease, overlay 260ms allow-discrete, display 260ms allow-discrete;
+  }
+  .popup {
+    transform: translateY(1rem) scale(0.97);
+  }
+  .popup[open],
+  .popup[open]::backdrop {
+    opacity: 1;
+    transform: none;
+  }
+  .popup[open] {
+    animation: popup-in 800ms var(--ease-out-soft);
+  }
+  .popup[open]::backdrop {
+    animation: lightbox-in 500ms ease;
+  }
+  .popup[open] .popup-photo {
+    animation: popup-photo 6s var(--ease-out-soft) both;
+  }
+  .popup[open] .popup-step {
+    animation: popup-step 700ms var(--ease-out-soft) calc(250ms + var(--step) * 110ms) both;
+  }
+  .popup[open] .popup-line {
+    transform-origin: left;
+    animation: popup-line 700ms var(--ease-out-soft) 600ms both;
+  }
+  .popup[open] .popup-button::after {
+    animation: popup-shine 1100ms ease-in-out 1500ms both;
+  }
+}
+.popup-button {
+  position: relative;
+  overflow: hidden;
+}
+.popup-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.65) 50%, transparent 65%);
+  transform: translateX(-101%);
+  pointer-events: none;
+}
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.96);
+    clip-path: inset(18% 0 18% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes popup-photo {
+  from { transform: scale(1.18); }
+}
+@keyframes popup-step {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+@keyframes popup-line {
+  from { transform: scaleX(0); }
+}
+@keyframes popup-shine {
+  to { transform: translateX(101%); }
+}
+html:has(.popup[open]) {
+  overflow: hidden;
 }
 
 /* Photo viewer */

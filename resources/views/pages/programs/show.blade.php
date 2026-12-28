@@ -32,7 +32,7 @@
             @if ($course->overview)
                 <section>
                     <h2 class="font-display text-2xl font-medium tracking-[-0.03em] text-ink">{{ $labels->text('course_overview_title') }}</h2>
-                    <p class="mt-4 font-display text-[clamp(1.25rem,1.05rem+0.9vw,1.75rem)] leading-[1.45] tracking-[-0.02em] text-pretty text-prose">{{ $course->overview }}</p>
+                    <p class="mt-4 font-display text-[clamp(1.25rem,1.05rem+0.9vw,1.75rem)] leading-[1.45] tracking-[-0.02em] text-prose justified">{{ App\Services\Highlight::first($course->overview) }}</p>
                 </section>
             @endif
 

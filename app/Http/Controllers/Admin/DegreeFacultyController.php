@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\DegreeFaculty;
 use App\Models\DegreeLevel;
 use App\Services\ActivityLogger;
-use App\Services\ListOrder;
 use App\Services\PhotoStorage;
 use App\Services\TextLines;
 use App\Services\UniqueSlug;
@@ -61,13 +60,6 @@ class DegreeFacultyController extends Controller
         ActivityLogger::log('updated_degree_faculty', $degreeFaculty, "Updated faculty: {$degreeFaculty->name}");
 
         return redirect()->route('admin.degree-faculties.index')->with('success', "“{$degreeFaculty->name}” saved.");
-    }
-
-    public function move(Request $request, DegreeFaculty $degreeFaculty): RedirectResponse
-    {
-        ListOrder::step($degreeFaculty, $request->validate(['direction' => ['required', 'in:up,down']])['direction']);
-
-        return redirect()->route('admin.degree-faculties.index');
     }
 
     public function destroy(DegreeFaculty $degreeFaculty): RedirectResponse

@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Achiever;
+use App\Models\Announcement;
 use App\Models\Course;
+use App\Models\DegreeFaculty;
+use App\Models\DegreeLevel;
 use App\Models\Event;
 use App\Models\FacultyMember;
+use App\Models\Slider;
 use App\Models\SuccessStory;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
@@ -23,11 +27,15 @@ class ListController extends Controller
 {
     /** @var array<string, class-string<Model>> */
     public const array LISTS = [
+        'announcements' => Announcement::class,
         'events' => Event::class,
         'courses' => Course::class,
         'achievers' => Achiever::class,
         'success-stories' => SuccessStory::class,
         'faculty' => FacultyMember::class,
+        'degree-faculties' => DegreeFaculty::class,
+        'degree-levels' => DegreeLevel::class,
+        'sliders' => Slider::class,
     ];
 
     public function updateStatus(Request $request, string $list, int $id): RedirectResponse
@@ -42,7 +50,7 @@ class ListController extends Controller
         $item->update(['is_active' => $isActive]);
         ActivityLogger::log('updated_'.$this->subject($item), $item, ($isActive ? 'Showed ' : 'Hid ').$this->label($item));
 
-        return $this->backToList($list, $item)->with('success', "“{$this->label($item)}” is now ".($isActive ? 'shown on the website.' : 'hidden.'));
+        return $this->backToList($list, $item)->with('success', "“{$this->label($item)}” is now ".($isActive ? ($item instanceof Announcement && $item->state() !== 'live' ? 'shown on its days only. '.$item->stateLabel().'.' : 'shown on the website.') : 'hidden.'));
     }
 
     /**
@@ -50,7 +58,7 @@ class ListController extends Controller
      */
     public function updateOrder(Request $request, string $list): RedirectResponse
     {
-        $ids = $request->validate(['ids' => ['required', 'array', 'max:'.AdminList::PER_PAGE], 'ids.*' => ['integer']])['ids'];
+        $ids = $request->validate(['ids' => ['required', 'array', 'max:100'], 'ids.*' => ['integer']])['ids'];
         $item = self::LISTS[$list]::whereKey($ids)->firstOrFail();
 
         ListOrder::arrange($item, array_map(intval(...), $ids), $this->siblings($item));
@@ -65,7 +73,7 @@ class ListController extends Controller
         ListOrder::place($item, 1, $this->siblings($item));
         ActivityLogger::log('updated_'.$this->subject($item), $item, "Moved to the top: {$this->label($item)}");
 
-        return redirect()->route("admin.{$list}.index", $this->parameters($item))->with('success', "“{$this->label($item)}” is now first.");
+        return redirect()->route('admin.'.$this->page($list).'.index', $this->parameters($item))->with('success', "“{$this->label($item)}” is now first.");
     }
 
     /**
@@ -86,9 +94,17 @@ class ListController extends Controller
 
     private function backToList(string $list, Model $item): RedirectResponse
     {
-        $name = $item instanceof Achiever ? "{$list}.{$item->type}" : $list;
+        $name = $item instanceof Achiever ? "{$list}.{$item->type}" : $this->page($list);
 
         return redirect()->to(AdminList::url($name, $this->parameters($item)));
+    }
+
+    /**
+     * Degree levels are on the same page as the faculties.
+     */
+    private function page(string $list): string
+    {
+        return $list === 'degree-levels' ? 'degree-faculties' : $list;
     }
 
     private function label(Model $item): string

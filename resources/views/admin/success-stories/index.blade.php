@@ -1,10 +1,10 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Success stories')
-@section('page-title', 'Success stories')
+@section('title', 'Graduate stories')
+@section('page-title', 'Graduate stories')
 
 @section('content')
-    <x-admin.list-tools :list="$list" :action="route('admin.success-stories.index')" label="Search graduates">
+    <x-admin.list-tools :list="$list" :action="route('admin.success-stories.index')" label="Search graduates" :text="['home', 'stories']">
         <a href="{{ route('admin.success-stories.create') }}" class="admin-btn admin-btn-primary min-h-10"><x-admin.icon name="plus" /> Add graduate</a>
     </x-admin.list-tools>
     <p class="mb-5 max-w-[80ch] text-muted">Graduates on the homepage. Featured stories are shown large, and everyone else as a small photo below them.</p>

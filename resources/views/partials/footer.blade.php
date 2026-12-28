@@ -41,7 +41,7 @@
                 <div>
                     <h2 class="font-medium text-white">{{ $campus['name'] }}</h2>
                     <p class="mt-1.5 text-sm">{{ $campus['address'] }}</p>
-                    <a href="tel:{{ $campus['tel'] }}" class="footer-link text-sm whitespace-nowrap text-white">{{ $campus['phone'] }}</a>
+                    <x-phones :numbers="$campus['phones']" link="footer-link text-sm text-white" />
                 </div>
             @endforeach
         </address>

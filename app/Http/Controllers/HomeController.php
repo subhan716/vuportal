@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Achiever;
+use App\Models\Announcement;
 use App\Models\Course;
 use App\Models\DegreeFaculty;
 use App\Models\DegreeLevel;
@@ -14,15 +15,22 @@ use App\Services\AboutContent;
 use App\Services\PageContent;
 use App\Services\PortalLayout;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    public function index(AboutContent $about, PortalLayout $layout): View
+    public function index(Request $request, AboutContent $about, PortalLayout $layout): View
     {
         $medalists = Achiever::active()->where('type', 'gold_medalist');
         [$stories, $graduates] = SuccessStory::active()->get()->partition(fn (SuccessStory $story): bool => $story->is_featured && $story->hasArticle());
 
+        // Admins can open an announcement here before its first day.
+        $preview = $request->has('announcement') && $request->user()?->hasRole('content_manager') ? Announcement::find($request->integer('announcement')) : null;
+
         return view('pages.home', [
+            'isPreview' => $preview !== null,
+            'popup' => $preview ? ($preview->in_popup ? $preview : null) : Announcement::popup($layout->labels()->text('event_popup_button')),
+            'announcement' => $preview ? ($preview->in_bar ? $preview : null) : Announcement::bar(),
             'about' => $about,
             'content' => new PageContent('home'),
             'slides' => Slider::active()->get(),

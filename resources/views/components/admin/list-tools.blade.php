@@ -1,5 +1,6 @@
-@props(['list', 'action', 'label', 'keep' => []])
-{{-- Search and filters above a list. The slot holds the add button. "keep" holds query values that are not filters. --}}
+@props(['list', 'action', 'label', 'keep' => [], 'text' => null])
+{{-- Search and filters above a list. The slot holds the add button. "keep" holds query values that are not filters,
+     and "text" is the page and section with the headings around the list on the website. --}}
 
 <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
     <form action="{{ $action }}" method="GET" role="search" data-filter-form class="flex min-w-0 flex-1 flex-wrap items-center gap-2 max-sm:basis-full">
@@ -24,5 +25,10 @@
             <a href="{{ $action }}{{ $keep ? '?'.Arr::query($keep) : '' }}" class="inline-flex min-h-10 items-center px-2 font-medium text-accent hover:underline">Clear</a>
         @endif
     </form>
-    {{ $slot }}
+    <div class="flex flex-wrap gap-2">
+        @if ($text)
+            <a href="{{ route('admin.pages.edit', $text) }}" class="admin-btn min-h-10"><x-admin.icon name="edit" class="h-4 w-4" /> Edit headings</a>
+        @endif
+        {{ $slot }}
+    </div>
 </div>

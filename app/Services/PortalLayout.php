@@ -127,7 +127,7 @@ class PortalLayout
     }
 
     /**
-     * @return array{campuses: list<array{slug: string, name: string, code: string, address: string, phone: string, tel: string, whatsapp: string, whatsapp_url: string, map: string, video: string, video_site: string, video_player: string}>, email: string, vu_email: string, mobile: string, whatsapp: string}
+     * @return array{campuses: list<array{slug: string, name: string, code: string, address: string, phones: list<array{label: string, tel: string}>, whatsapp: string, whatsapp_url: string, map: string, video: string, video_site: string, video_player: string}>, email: string, vu_email: string, mobile: string, whatsapp: string}
      */
     public function contact(): array
     {
@@ -159,7 +159,7 @@ class PortalLayout
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|list<array{label: string, tel: string}>>
      */
     private function campus(string $slug, string $prefix): array
     {
@@ -171,8 +171,7 @@ class PortalLayout
             'name' => $text('name'),
             'code' => $text('code'),
             'address' => $text('address'),
-            'phone' => $text('phone'),
-            'tel' => $this->dialable($text('phone')),
+            'phones' => PhoneNumbers::parse($text('phone')),
             'whatsapp' => $text('whatsapp'),
             'whatsapp_url' => $this->whatsappUrl($text('whatsapp')),
             'map' => $text('map'),
@@ -187,18 +186,8 @@ class PortalLayout
      */
     private function whatsappUrl(string $phone): string
     {
-        $digits = preg_replace('/^00/', '', ltrim($this->dialable($phone), '+'));
+        $digits = preg_replace('/^00/', '', ltrim(PhoneNumbers::dialable($phone), '+'));
 
         return 'https://wa.me/'.preg_replace('/^0/', '92', $digits);
-    }
-
-    /**
-     * Reduce a number range such as "052 4598908-09-10" to its first number, with the country code so it also works abroad.
-     */
-    private function dialable(string $phone): string
-    {
-        $digits = preg_replace('/[^\d+]/', '', preg_replace('/(\h*-\h*\d{1,3})+$/', '', trim($phone)));
-
-        return preg_replace('/^0(?!0)/', '+92', $digits);
     }
 }

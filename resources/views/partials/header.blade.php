@@ -3,7 +3,7 @@
     <div class="utility-bar on-ink hidden h-[31px] text-[13px] md:block">
         <div class="shell flex h-full items-center justify-between">
             <div class="flex items-center gap-7">
-                <a href="tel:{{ $contact['campuses'][0]['tel'] }}" class="whitespace-nowrap transition-colors hover:text-white">{{ $contact['campuses'][0]['phone'] }}</a>
+                <a href="tel:{{ $contact['campuses'][0]['phones'][0]['tel'] }}" class="whitespace-nowrap transition-colors hover:text-white">{{ $contact['campuses'][0]['phones'][0]['label'] }}</a>
                 <a href="mailto:{{ $contact['email'] }}" class="transition-colors hover:text-white">{{ $contact['email'] }}</a>
             </div>
             <div class="flex items-center gap-7">

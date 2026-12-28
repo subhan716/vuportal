@@ -1,13 +1,17 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\SaveAllOrNothing;
 use App\Http\Middleware\SecureConnection;
+use App\Services\FormFailure;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpKernel\Exception\HttpException;
+use Illuminate\Http\Response;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -21,17 +25,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecureConnection::class);
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'all-or-nothing' => SaveAllOrNothing::class,
         ]);
+        // Counting attempts comes first, so undoing a failed save never undoes the count.
+        $middleware->appendToPriorityList(ThrottleRequests::class, SaveAllOrNothing::class);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (HttpException $exception, Request $request): ?RedirectResponse {
-            if ($exception->getStatusCode() !== 419 || ! $request->is('admin/*')) {
-                return null;
-            }
-
-            return redirect()->route('admin.login')->withErrors(['email' => 'The page was open too long. Please try again.']);
-        });
+        $exceptions->render(fn (Throwable $exception, Request $request): ?RedirectResponse => FormFailure::redirect($exception, $request));
+        // The public "page not found" page has the website's menu, which is no help inside the panel.
+        $exceptions->render(fn (NotFoundHttpException $exception, Request $request): ?Response => $request->is('admin/*') && ! $request->expectsJson()
+            ? response()->view('errors.4xx', ['exception' => $exception], 404)
+            : null);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

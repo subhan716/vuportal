@@ -48,10 +48,31 @@ function initMenus() {
     }));
 }
 
+/** The same red message the server shows, for problems only the browser knows about. */
+function showError(message) {
+    const main = document.getElementById('main');
+    main.querySelector('[data-browser-alert]')?.remove();
+    const alert = document.createElement('p');
+    alert.dataset.browserAlert = '';
+    alert.setAttribute('role', 'alert');
+    alert.className = 'panel sticky top-16 z-20 mb-5 border-red-300 bg-red-50 px-4 py-3 font-medium text-red-800';
+    alert.textContent = message;
+    main.prepend(alert);
+    alert.scrollIntoView({ block: 'nearest' });
+}
+
 /** Forms with an inline confirm() or data-confirm ask in the shared dialog; every other form submits once. */
 function initForms() {
     const dialog = document.querySelector('[data-confirm-dialog]');
     let pending = null;
+
+    // Without internet the browser would replace the page, and what was typed would be gone.
+    const isOffline = () => {
+        if (!navigator.onLine) {
+            showError('You are offline, so nothing was saved. Your changes are still on this page. Try again when the internet is back.');
+        }
+        return !navigator.onLine;
+    };
 
     const submitOnce = (form) => {
         const button = form.querySelector('button[type="submit"]:not([form])');
@@ -70,6 +91,11 @@ function initForms() {
         form.removeAttribute('onsubmit');
 
         form.addEventListener('submit', (event) => {
+            if (isOffline()) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                return;
+            }
             if (!message) {
                 submitOnce(form);
                 return;
@@ -88,7 +114,7 @@ function initForms() {
     });
 
     dialog?.addEventListener('close', () => {
-        if (dialog.returnValue === 'confirm' && pending) {
+        if (dialog.returnValue === 'confirm' && pending && !isOffline()) {
             submitOnce(pending);
             pending.submit();
         }
@@ -317,6 +343,7 @@ function initGalleryUpload() {
         event.preventDefault();
         const items = [...chosen];
         let sent = 0;
+        let reason = '';
         const controls = [input, saveButton, cancelButton, ...previews.querySelectorAll('button')];
         controls.forEach((control) => (control.disabled = true));
 
@@ -330,12 +357,14 @@ function initGalleryUpload() {
                 }
                 const response = await fetch(form.action, { method: 'POST', body, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': form.querySelector('[name="_token"]').value } });
                 if (!response.ok) {
-                    throw new Error(response.status);
+                    reason = { 401: 'You have been signed out. Sign in again in another tab first.', 413: 'The photos are too large.', 419: 'The page was open too long. Reload it, then choose the photos again.', 422: (await response.json().catch(() => ({}))).message }[response.status] ?? 'Something went wrong on the website.';
+                    continue;
                 }
                 sent += 1;
                 remove(item);
             } catch {
                 // The photo stays in the list, so it can be tried again.
+                reason = 'Check your internet connection.';
             }
         }
 
@@ -345,7 +374,7 @@ function initGalleryUpload() {
             return;
         }
         controls.forEach((control) => (control.disabled = false));
-        say(`${count(chosen.length)} could not be saved${sent ? `, but ${sent} ${sent === 1 ? 'was' : 'were'}` : ''}. Try again, or remove the ones below.`, true);
+        say(`${count(chosen.length)} could not be saved${sent ? `, but ${sent} ${sent === 1 ? 'was' : 'were'}` : ''}. ${reason} Try again, or remove the ones below.`, true);
     });
 
     window.addEventListener('beforeunload', (event) => chosen.length > 0 && event.preventDefault());
@@ -425,13 +454,8 @@ function initLivePreview() {
 }
 
 /** Rows are reordered by dragging the handle, or with the arrow keys on it. Nothing is stored until Save order. */
-function initSortableList() {
-    const list = document.querySelector('[data-sortable]');
-    if (!list) {
-        return;
-    }
-
-    const form = document.querySelector('[data-order-form]');
+function initSortableList(list) {
+    const form = list.closest('[data-order-group]').querySelector('[data-order-form]');
     const status = form.querySelector('[data-order-status]');
     const first = Number(list.dataset.first);
     const savedOrder = Array.from(list.children);
@@ -591,6 +615,7 @@ function initInquiryCheck() {
             const response = await fetch(badge.dataset.checkUrl, { headers: { Accept: 'application/json' } });
             if (response.status === 401 || response.redirected) {
                 clearInterval(timer);
+                showError('You have been signed out. Copy anything you have not saved, then sign in again.');
                 return;
             }
             if (!response.ok) {
@@ -618,6 +643,7 @@ function focusFirstError() {
     document.querySelector('main [aria-invalid="true"]')?.focus();
 }
 
+initForms();
 initSidebar();
 initInquiryCheck();
 initPhotoFields();
@@ -629,9 +655,9 @@ initCoverForm();
 initUnsavedWarnings();
 initLivePreview();
 initListFilters();
-initSortableList();
+document.querySelectorAll('[data-sortable]').forEach(initSortableList);
 initStoryForm();
 focusFirstError();
+document.querySelectorAll('[data-alert-close]').forEach((button) => button.addEventListener('click', () => button.closest('[data-alert]').remove()));
 initPasswordToggles();
 initMenus();
-initForms();

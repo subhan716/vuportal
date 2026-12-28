@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Achievers')
-@section('page-title', 'Achievers')
+@section('title', 'Medalists and positions')
+@section('page-title', 'Medalists and positions')
 
 @section('content')
     <nav aria-label="Kinds of achiever" class="mb-4 flex gap-2">
@@ -9,8 +9,8 @@
             <a href="{{ route('admin.achievers.index', ['type' => $key]) }}" @if ($type === $key) aria-current="page" @endif class="admin-btn min-h-10 aria-[current=page]:border-accent aria-[current=page]:text-accent">{{ $label }} <span class="text-muted tabular-nums">{{ $counts[$key] ?? 0 }}</span></a>
         @endforeach
     </nav>
-    <x-admin.list-tools :list="$list" :action="route('admin.achievers.index')" label="Search achievers" :keep="['type' => $type]">
-        <a href="{{ route('admin.achievers.create', ['type' => $type]) }}" class="admin-btn admin-btn-primary min-h-10"><x-admin.icon name="plus" /> Add achiever</a>
+    <x-admin.list-tools :list="$list" :action="route('admin.achievers.index')" label="Search students" :text="['other', $type === 'gold_medalist' ? 'medalists' : 'positions']" :keep="['type' => $type]">
+        <a href="{{ route('admin.achievers.create', ['type' => $type]) }}" class="admin-btn admin-btn-primary min-h-10"><x-admin.icon name="plus" /> Add student</a>
     </x-admin.list-tools>
     <p class="mb-5 text-muted">{{ $type === 'gold_medalist' ? 'The first 8 are shown on the homepage. All of them are on the Gold medalists page, grouped by convocation.' : 'Shown on the homepage and on the Position holders page, grouped by convocation.' }}</p>
 

@@ -11,10 +11,10 @@
     <x-section-nav group="about" />
 
     <article class="shell section-space grid gap-x-10 gap-y-14 lg:grid-cols-12">
-        <div class="space-y-6 text-lg leading-[1.75] text-prose lg:col-span-7">
+        <div class="space-y-6 text-lg leading-[1.75] justified text-prose lg:col-span-7">
             @foreach ($about->paragraphs('welcome_message') as $paragraph)
                 @if ($loop->first)
-                    <p class="font-display text-[clamp(1.375rem,1.1rem+1.2vw,1.875rem)] leading-[1.4] font-medium tracking-[-0.025em] text-ink">{!! Str::replaceFirst('Virtual University', '<a href="https://www.vu.edu.pk/" target="_blank" rel="noopener" class="text-link">Virtual University</a>', e($paragraph)) !!}</p>
+                    <p class="font-display text-[clamp(1.375rem,1.1rem+1.2vw,1.875rem)] leading-[1.4] font-medium tracking-[-0.025em] text-ink">{!! Str::replaceFirst('Virtual University', '<a href="https://www.vu.edu.pk/" target="_blank" rel="noopener" class="text-link"><strong class="font-bold">Virtual University</strong></a>', e($paragraph)) !!}</p>
                 @else
                     <p>{{ $paragraph }}</p>
                 @endif

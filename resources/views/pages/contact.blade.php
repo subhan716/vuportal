@@ -14,11 +14,9 @@
         <div class="lg:col-span-7">
             <h2 class="heading-section text-ink">{{ $labels->text('contact_form_title') }}</h2>
 
-            @if (session('success'))
-                <p role="status" class="mt-8 border-l-4 border-gold bg-paper px-5 py-4 text-base font-medium text-ink">{{ session('success') }}</p>
-            @endif
+            <x-alert class="mt-8" />
 
-            <form action="{{ route('contact.store') }}" method="POST" class="mt-8 grid gap-6 sm:grid-cols-2">
+            <form action="{{ route('contact.store') }}" method="POST" data-send-once data-offline="You are offline, so your message was not sent. It is still here. Try again when the internet is back." class="mt-8 grid gap-6 sm:grid-cols-2">
                 @csrf
                 <div class="hidden" aria-hidden="true"><label>Leave this empty <input type="text" name="contact_reference" tabindex="-1" autocomplete="off"></label></div>
                 @php($firstError = $errors->keys()[0] ?? null)
@@ -41,7 +39,8 @@
                     </div>
                 @endforeach
                 <div class="flex flex-wrap gap-3 sm:col-span-2">
-                    <button type="submit" class="btn cursor-pointer bg-ink text-white hover:bg-vu">{{ $labels->text('contact_submit') }} <x-arrow /></button>
+                    <p role="alert" data-send-error hidden class="w-full border-l-4 border-red-700 bg-red-50 px-5 py-4 text-base font-medium text-red-800"></p>
+                    <button type="submit" class="btn cursor-pointer bg-ink text-white hover:bg-vu disabled:opacity-60">{{ $labels->text('contact_submit') }} <x-arrow /></button>
                     <button type="reset" class="btn cursor-pointer border border-ink text-ink hover:bg-ink hover:text-white">{{ $labels->text('contact_reset') }}</button>
                 </div>
             </form>
@@ -51,7 +50,7 @@
             <h2 class="font-display text-2xl font-medium tracking-[-0.03em] text-ink">{{ $labels->text('contact_details_title') }}</h2>
             <dl class="mt-5 border-b border-rule text-base">
                 @foreach ([
-                    ...array_map(fn (array $campus): array => [$campus['name'], $campus['phone'], 'tel:'.$campus['tel']], $contact['campuses']),
+                    ...array_map(fn (array $campus): array => [$campus['name'], $campus['phones'], ''], $contact['campuses']),
                     [$labels->text('contact_mobile_label'), $contact['mobile'], $contact['whatsapp']],
                     [$labels->text('label_email'), $contact['email'], 'mailto:'.$contact['email']],
                     [$labels->text('contact_vu_email_label'), $contact['vu_email'], 'mailto:'.$contact['vu_email']],
@@ -59,7 +58,11 @@
                     <div class="border-t border-rule py-3">
                         <dt class="text-[15px] text-prose">{{ $label }}</dt>
                         <dd class="font-medium text-ink">
-                            <a href="{{ $url }}" @if (str_starts_with($url, 'https')) target="_blank" rel="noopener" @endif class="inline-flex min-h-8 items-center transition-colors hover:text-vu hover:underline">{{ $value }}</a>
+                            @if (is_array($value))
+                                <x-phones :numbers="$value" link="inline-flex min-h-8 items-center transition-colors hover:text-vu hover:underline" />
+                            @else
+                                <a href="{{ $url }}" @if (str_starts_with($url, 'https')) target="_blank" rel="noopener" @endif class="inline-flex min-h-8 items-center transition-colors hover:text-vu hover:underline">{{ $value }}</a>
+                            @endif
                         </dd>
                     </div>
                 @endforeach

@@ -2,7 +2,7 @@
     <div class="shell section-space">
         <div data-reveal="up" class="grid gap-6 lg:grid-cols-12 lg:items-end">
             <h2 class="heading-section lg:col-span-7">{{ $content->text('programs_title') }}</h2>
-            <p class="lede text-mist lg:col-span-4 lg:col-start-9">{{ $content->text('programs_text') }}</p>
+            <p class="lede text-mist lg:col-span-4 lg:col-start-9">{{ App\Services\Highlight::first($content->text('programs_text')) }}</p>
         </div>
 
         <ul data-explorer class="relative mt-12 border-t border-white/20 lg:mt-20 lg:min-h-[640px]">

@@ -8,7 +8,7 @@
 @php($edit = route("admin.{$name}.edit", $item))
 <li data-id="{{ $item->id }}" data-label="{{ $label }}" class="{{ $isSortable ? 'grid-cols-[2.25rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]' }} grid items-center gap-x-3 bg-white px-3 py-2 first:rounded-t-lg last:rounded-b-lg hover:bg-canvas/60 md:grid-cols-(--columns) md:first:rounded-t-none">
     @if ($isSortable)
-        <button type="button" data-drag aria-label="Move {{ $label }}. Drag, or use the up and down arrow keys." title="Drag to change the order" class="grid h-10 w-9 cursor-grab touch-none place-items-center rounded text-muted hover:bg-canvas hover:text-ink"><x-admin.icon name="grip" /></button>
+        <x-admin.drag-handle :label="$label" />
         <span data-place class="text-muted tabular-nums max-md:hidden">{{ $place }}</span>
     @endif
     <div class="flex min-h-11 min-w-0 items-center gap-3">
