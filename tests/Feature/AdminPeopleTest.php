@@ -47,6 +47,47 @@ class AdminPeopleTest extends TestCase
         Storage::disk('public')->assertMissing($photo);
     }
 
+    public function test_an_achiever_without_a_photo_gets_the_generic_one(): void
+    {
+        $this->assertFileExists(public_path(Achiever::NO_PHOTO));
+        $pages = ['gold_medalist' => 'campus.gold-medalists', 'position_holder' => 'campus.position-holders'];
+
+        foreach ($pages as $type => $page) {
+            $this->get('/')->assertDontSee('src="'.asset(Achiever::NO_PHOTO).'"', false);
+            $this->get(route('admin.achievers.create', ['type' => $type]))->assertOk()->assertSee(asset(Achiever::NO_PHOTO));
+            $details = ['type' => $type, 'name' => 'No Photo', 'degree' => '1st position in BBA', 'convocation_group' => '12th Convocation', 'photo_focus' => '50', 'is_active' => '1'];
+            $this->post(route('admin.achievers.store'), $details)->assertSessionHasNoErrors();
+            $achiever = Achiever::where('type', $type)->sole();
+            $this->assertNull($achiever->image_path);
+
+            foreach (['/', route($page), route('admin.achievers.index', ['type' => $type])] as $url) {
+                $this->get($url)->assertOk()->assertSee('src="'.asset(Achiever::NO_PHOTO).'"', false);
+            }
+
+            $this->put(route('admin.achievers.update', $achiever), [...$details, 'image' => UploadedFile::fake()->image('a.jpg')])->assertSessionHasNoErrors();
+            $this->get(route($page))->assertSee(asset($achiever->refresh()->image_path))->assertDontSee(asset(Achiever::NO_PHOTO));
+        }
+    }
+
+    public function test_a_photo_can_be_removed_to_go_back_to_the_generic_one(): void
+    {
+        $achiever = $this->createAchiever('Has Photo');
+        $details = [...$achiever->only(['type', 'name', 'degree', 'convocation_group']), 'photo_focus' => '80', 'is_active' => '1'];
+        $this->get(route('admin.achievers.edit', $achiever))->assertDontSee('Remove photo');
+        $this->put(route('admin.achievers.update', $achiever), [...$details, 'image' => UploadedFile::fake()->image('a.jpg')])->assertSessionHasNoErrors();
+        $photo = str_replace('storage/', '', $achiever->refresh()->image_path);
+        $this->get(route('admin.achievers.edit', $achiever))->assertSee('Remove photo');
+
+        $this->put(route('admin.achievers.update', $achiever), [...$details, 'image_removed' => '1'])->assertSessionHasNoErrors();
+        $this->assertNull($achiever->refresh()->image_path);
+        $this->assertEquals(50, $achiever->photo_focus);
+        Storage::disk('public')->assertMissing($photo);
+        $this->get(route('campus.gold-medalists'))->assertSee('src="'.asset(Achiever::NO_PHOTO).'"', false);
+
+        $this->put(route('admin.achievers.update', $achiever), [...$details, 'image' => UploadedFile::fake()->image('b.jpg'), 'image_removed' => '1'])->assertSessionHasNoErrors();
+        $this->assertNotNull($achiever->refresh()->image_path);
+    }
+
     public function test_achievers_are_listed_from_the_latest_convocation(): void
     {
         $add = fn (string $name, string $convocation) => $this->post(route('admin.achievers.store'), ['type' => 'position_holder', 'name' => $name, 'degree' => '2nd position in BBA', 'convocation_group' => $convocation, 'photo_focus' => '50', 'is_active' => '1'])->assertSessionHasNoErrors();

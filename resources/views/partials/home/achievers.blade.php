@@ -9,10 +9,8 @@
             @foreach ($medalists as $medalist)
                 <li data-reveal="image" style="--i: {{ $loop->index % 4 }}" class="medalist group lg:even:translate-y-14">
                     <div class="reveal-frame relative aspect-[3/4] overflow-hidden bg-ink-soft">
-                        @if ($medalist->image_path)
-                            <x-photo :path="$medalist->image_path" :alt="'Portrait of '.$medalist->name" :widths="[640, 1024]" sizes="(min-width: 1024px) 620px, 100vw" class="zoom h-full w-full object-cover"
-                                     :style="'object-position: '.$medalist->photo_focus.'% 50%'" />
-                        @endif
+                        <x-photo :path="$medalist->photoPath()" :alt="$medalist->photoAlt()" :widths="[640, 1024]" sizes="(min-width: 1024px) 620px, 100vw" class="zoom h-full w-full object-cover"
+                                 :style="'object-position: '.$medalist->photo_focus.'% 50%'" />
                         @if ($medalist->cgpa)
                             <p class="absolute bottom-0 left-0 bg-ink py-2 pr-4 text-[15px] text-white transition-colors duration-300 group-hover:bg-gold group-hover:pl-4 group-hover:text-ink"><span class="font-display text-2xl font-medium tracking-[-0.03em] tabular-nums">{{ $medalist->cgpa }}</span> {{ $labels->text('label_cgpa') }}</p>
                         @endif
@@ -37,9 +35,7 @@
                 <ul data-reveal="up" class="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:col-span-9 lg:grid-cols-3">
                     @foreach ($positionHolders as $holder)
                         <li class="flex items-center gap-4 nth-[n+7]:max-sm:hidden">
-                            @if ($holder->image_path)
-                                <x-photo :path="$holder->image_path" alt="" :widths="[160]" sizes="64px" class="h-16 w-16 shrink-0 object-cover" :style="'object-position: '.$holder->photo_focus.'% 50%'" />
-                            @endif
+                            <x-photo :path="$holder->photoPath()" alt="" :widths="[160]" sizes="64px" class="h-16 w-16 shrink-0 object-cover" :style="'object-position: '.$holder->photo_focus.'% 50%'" />
                             <div>
                                 <p class="text-base font-medium">{{ $holder->name }}</p>
                                 <p class="text-[15px] leading-snug text-mist">{{ $holder->degree }}</p>

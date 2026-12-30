@@ -134,6 +134,8 @@ class AchieverController extends Controller
 
         if ($request->hasFile('image')) {
             $data['image_path'] = PhotoStorage::store($request->file('image'), 'achievers');
+        } elseif ($request->boolean('image_removed')) {
+            $data = [...$data, 'image_path' => null, 'photo_focus' => 50];
         }
 
         return [...Arr::except($data, 'image'), 'is_active' => $request->boolean('is_active')];

@@ -23,12 +23,10 @@
                     @foreach ($items as $item)
                         @php($wide = $loop->last && $loop->odd)
                         <li data-reveal="up" style="--i: {{ $loop->index % 2 }}" @class(['group', 'col-span-2 grid grid-cols-2 items-end gap-x-4 sm:gap-x-8' => $wide])>
-                            @if ($item->image_path)
-                                <div class="overflow-hidden bg-paper">
-                                    <x-photo :path="$item->image_path" :alt="'Portrait of '.$item->name" :widths="[640, 1024]" sizes="(min-width: 640px) 480px, 100vw" class="zoom aspect-[5/4] w-full object-cover"
-                                             :style="'object-position: '.$item->photo_focus.'% 15%'" />
-                                </div>
-                            @endif
+                            <div class="overflow-hidden bg-paper">
+                                <x-photo :path="$item->photoPath()" :alt="$item->photoAlt()" :widths="[640, 1024]" sizes="(min-width: 640px) 480px, 100vw" class="zoom aspect-[5/4] w-full object-cover"
+                                         :style="'object-position: '.$item->photo_focus.'% 15%'" />
+                            </div>
                             <div class="mt-4 border-t border-gold pt-4">
                                 <h3 class="font-display text-xl leading-tight font-medium tracking-[-0.03em] text-ink sm:text-2xl">{{ $item->name }}</h3>
                                 @if ($item->degree)

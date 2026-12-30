@@ -179,10 +179,18 @@ function initPhotoFields() {
             say('Save to keep this photo.');
         });
 
+        const removes = original?.hasAttribute('data-photo-removes');
+        const slider = removes ? field.querySelector('[data-photo-position]') : null;
+        const savedPosition = slider?.value;
+
         original?.addEventListener('change', () => {
             input.value = '';
             show(original.checked ? original.dataset.photoOriginal : savedPhoto);
-            say(original.checked ? 'Save to go back to the original photo.' : '');
+            say(original.checked ? (removes ? 'Save to remove this photo and show the generic picture.' : 'Save to go back to the original photo.') : '');
+            if (slider) {
+                slider.value = original.checked ? '50' : savedPosition;
+                slider.dispatchEvent(new Event('input', { bubbles: true }));
+            }
         });
     });
 }

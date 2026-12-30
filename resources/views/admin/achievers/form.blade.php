@@ -6,7 +6,7 @@
 @section('content')
     @php($back = \App\Services\AdminList::url('achievers.'.$achiever->type, ['type' => $achiever->type]))
     @php($type = old('type', $achiever->type))
-    @php($photo = $achiever->image_path ? asset($achiever->image_path) : '')
+    @php($photo = asset($achiever->photoPath()))
     @php($focus = (int) old('photo_focus', $achiever->photo_focus))
 
     <a href="{{ $back }}" class="-mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent"><x-admin.icon name="chevron" class="h-4 w-4 rotate-90" /> All achievers</a>
@@ -63,7 +63,7 @@
                                 @foreach ($crops as [$place, $size, $height])
                                     <figure class="min-w-0">
                                         <div class="{{ $size }} overflow-hidden bg-canvas">
-                                            <img data-photo-preview="photo_focus" src="{{ $photo }}" alt="" @if (! $photo) hidden @endif style="object-position: {{ $focus }}% {{ $height }}" class="h-full w-full object-cover">
+                                            <img data-photo-preview="photo_focus" src="{{ $photo }}" alt="" style="object-position: {{ $focus }}% {{ $height }}" class="h-full w-full object-cover">
                                         </div>
                                         <figcaption class="mt-1.5 text-xs text-muted">{{ $place }}</figcaption>
                                     </figure>
@@ -77,7 +77,10 @@
                         </div>
                     </div>
                     <div class="space-y-4 border-t border-line px-5 py-4">
-                        <x-admin.photo-field name="image" :label="$photo ? 'Change photo' : 'Choose photo'" />
+                        <x-admin.photo-field name="image" :label="$achiever->image_path ? 'Change photo' : 'Choose photo'" :generic="$achiever->image_path ? \App\Models\Achiever::NO_PHOTO : null" />
+                        @if (! $achiever->image_path)
+                            <p class="text-muted">No photo? Leave this empty and the website shows the graduate drawing above.</p>
+                        @endif
                         <x-admin.position-field name="photo_focus" label="Move the photo until the face is in view" :value="$achiever->photo_focus" />
                     </div>
                 </section>

@@ -17,11 +17,9 @@
                 <ul class="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($items as $item)
                         <li data-reveal="up" style="--i: {{ $loop->index % 3 }}" class="group flex gap-5">
-                            @if ($item->image_path)
-                                <div class="h-32 w-28 shrink-0 overflow-hidden bg-paper">
-                                    <x-photo :path="$item->image_path" :alt="'Portrait of '.$item->name" :widths="[320]" sizes="140px" class="zoom -mt-1.5 h-[calc(100%+12px)] w-full object-cover" :style="'object-position: '.$item->photo_focus.'% 50%'" />
-                                </div>
-                            @endif
+                            <div class="h-32 w-28 shrink-0 overflow-hidden bg-paper">
+                                <x-photo :path="$item->photoPath()" :alt="$item->photoAlt()" :widths="[320]" sizes="140px" class="zoom -mt-1.5 h-[calc(100%+12px)] w-full object-cover" :style="'object-position: '.$item->photo_focus.'% 50%'" />
+                            </div>
                             <div>
                                 <h3 class="font-display text-xl leading-tight font-medium tracking-[-0.02em] text-ink">{{ $item->name }}</h3>
                                 @if ($item->degree)
