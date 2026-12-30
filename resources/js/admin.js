@@ -744,6 +744,25 @@ function initSessionLimits() {
     setInterval(check, 15 * 1000);
 }
 
+/** Charts further down the page wait to draw themselves until they are scrolled into view. The marked element is around the moving parts, as those are clipped away while they wait. */
+function initCharts() {
+    const observer = new IntersectionObserver((entries) => entries.filter((entry) => entry.isIntersecting).forEach(({ target }) => {
+        observer.unobserve(target);
+        target.getAnimations({ subtree: true }).forEach((animation) => animation.play());
+    }), { threshold: 0.3 });
+
+    document.querySelectorAll('[data-chart]').forEach((chart) => {
+        if (chart.getBoundingClientRect().top < window.innerHeight) {
+            return;
+        }
+        chart.getAnimations({ subtree: true }).forEach((animation) => {
+            animation.pause();
+            animation.currentTime = 0;
+        });
+        observer.observe(chart);
+    });
+}
+
 /** After a failed save, go straight to the first field that needs fixing. */
 function focusFirstError() {
     document.querySelector('main [aria-invalid="true"]')?.focus();
@@ -753,6 +772,7 @@ initForms();
 initSidebar();
 initInquiryCheck();
 initSessionLimits();
+initCharts();
 initPhotoFields();
 initPhotoPositions();
 initFileFields();

@@ -176,8 +176,59 @@ details > summary::-webkit-details-marker {
   }
 }
 
+/* Kinds of activity on the dashboard. The order in the chart keeps neighbors apart for color-blind people. */
+.kind-changed {
+  --kind: #0052a3;
+}
+.kind-added {
+  --kind: #0e9f6e;
+}
+.kind-deleted {
+  --kind: #d97706;
+}
+.kind-account {
+  --kind: #8b5cf6;
+}
+.kind-fill {
+  background: var(--kind);
+}
+.kind-chip {
+  background: color-mix(in srgb, var(--kind) 12%, #fff);
+  color: color-mix(in srgb, var(--kind) 85%, #000);
+}
+
+/* Charts draw themselves once: columns rise one after another, and a bar fills from the left */
+.chart-column {
+  animation: chart-rise 650ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--place) * 40ms) backwards;
+  transition: opacity 150ms;
+}
+.chart-bar {
+  animation: chart-fill 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes chart-rise {
+  from {
+    clip-path: inset(100% 0 0 0 round 0.25rem 0.25rem 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0.25rem 0.25rem 0 0);
+  }
+}
+@keyframes chart-fill {
+  from {
+    clip-path: inset(0 100% 0 0 round 1rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 1rem);
+  }
+}
+/* The day being looked at stands out from the others */
+.chart-columns:has(li:is(:hover, :focus)) li:not(:hover, :focus) .chart-column {
+  opacity: 0.4;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
+    animation: none !important;
     transition-duration: 0.01ms !important;
   }
 }

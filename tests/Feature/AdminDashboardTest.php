@@ -70,7 +70,7 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
             ->assertSeeInOrder(['Late Sender', 'Today, 1:30 AM'])->assertSee('Yesterday, 11:30 PM')
-            ->assertViewHas('days', fn (array $days): bool => $days[13] === ['label' => '24 Dec', 'count' => 0] && $days[12] === ['label' => '23 Dec', 'count' => 1]);
+            ->assertViewHas('days', fn (array $days): bool => $days[13] === ['label' => '24 Dec', 'count' => 0, 'kinds' => []] && $days[12] === ['label' => '23 Dec', 'count' => 1, 'kinds' => ['account' => 1]]);
         $this->get(route('admin.inquiries.index'))->assertOk()->assertSee('Today, 1:30 AM');
         $this->get(route('admin.inquiries.export'))->assertDownload('inquiries-2026-12-24.csv');
     }
@@ -84,6 +84,37 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
             ->assertViewHas('days', fn (array $days): bool => count($days) === 14 && $days[13]['count'] === 1 && $days[10]['count'] === 2 && array_sum(array_column($days, 'count')) === 3);
+    }
+
+    public function test_upcoming_dates_and_inquiry_totals_are_shown(): void
+    {
+        foreach (['new', 'new', 'resolved'] as $status) {
+            ContactInquiry::create(['name' => 'Sender', 'email' => 'sender@example.com', 'inquiry' => 'Hello', 'status' => $status]);
+        }
+        foreach ([40 => 'Later date', 10 => 'Sooner date', -10 => 'Passed date'] as $days => $title) {
+            ImportantDate::create(['date_label' => strtoupper(now()->addDays($days)->format('d-M-Y')), 'title' => $title, 'is_active' => true]);
+        }
+
+        $this->actingAs($this->admin('super_admin'))->get(route('admin.dashboard'))->assertOk()
+            ->assertSeeInOrder(['3 received in total', 'Coming up', 'Sooner date', 'Later date', 'New 2', 'In progress 0', 'Resolved 1'])
+            ->assertDontSee('Passed date');
+    }
+
+    #[DataProvider('axisSteps')]
+    public function test_the_chart_lines_are_round_numbers(int $actions, int $step): void
+    {
+        $admin = $this->admin('super_admin');
+        ActivityLog::insert(array_fill(0, $actions, ['user_id' => $admin->id, 'action' => 'updated_event', 'created_at' => now()]));
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertViewHas('step', $step);
+    }
+
+    /**
+     * @return array<string, array{int, int}>
+     */
+    public static function axisSteps(): array
+    {
+        return ['nothing yet' => [0, 1], 'a few' => [4, 1], 'some' => [27, 10], 'many' => [81, 50]];
     }
 
     /**

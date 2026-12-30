@@ -18,6 +18,9 @@ class ActivityLog extends Model
         ['key' => 'account', 'label' => 'Sign-ins and passwords', 'verbs' => ['login', 'logout', 'signed', 'reset', 'changed']],
     ];
 
+    /** The icon beside an entry of each kind. */
+    public const array ICONS = ['added' => 'plus', 'changed' => 'edit', 'deleted' => 'close', 'account' => 'shield'];
+
     public $timestamps = false;
 
     protected $fillable = ['user_id', 'action', 'subject_type', 'subject_id', 'description', 'ip_address', 'created_at'];
