@@ -87,7 +87,7 @@ class AdminDegreesTest extends TestCase
         foreach (['/', route('admissions')] as $page) {
             $this->get($page)->assertOk()->assertSee('<a href="'.$address.'4" target="_blank"', false)->assertDontSee('| https://')->assertSee('MS Computer Science');
         }
-        $this->get(route('search', ['query' => 'zoology']))->assertSee('href="'.$address.'168"', false)->assertDontSee('| https://');
+        $this->get(route('search', ['query' => 'zoology']))->assertSee('/admissions#level-', false)->assertDontSee('vu.edu.pk/AboutUs')->assertDontSee('| https://');
 
         $level = DegreeLevel::where('name', 'B.Ed.')->sole();
         foreach (['B.Ed. | javascript:alert(1)', 'B.Ed. | ', '| https://www.vu.edu.pk'] as $line) {

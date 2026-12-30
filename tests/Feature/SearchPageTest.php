@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Achiever;
 use App\Models\Course;
+use App\Models\DegreeLevel;
 use App\Models\Event;
 use App\Models\FacultyMember;
 use App\Models\SuccessStory;
@@ -44,8 +45,9 @@ class SearchPageTest extends TestCase
     {
         FacultyMember::create(['name' => 'Example Member', 'designation' => 'Lab Administrator', 'department' => 'Networks', 'is_active' => true]);
 
-        $this->get(route('search', ['query' => 'BS in Psychology']))->assertOk()->assertSeeInOrder(['Degree programs', 'ProgramDetails?StudyProgramID=10"', 'Psychology', 'BS degrees'], false);
-        $this->get(route('search', ['query' => 'MBA']))->assertSeeInOrder(['Degree programs', '/admissions#programs', 'MBA'], false);
+        $anchor = 'level-'.DegreeLevel::where('name', 'BS degrees')->sole()->id;
+        $this->get(route('search', ['query' => 'BS in Psychology']))->assertOk()->assertSeeInOrder(['Degree programs', '"/admissions#'.$anchor.'"', 'Psychology', 'BS degrees'], false);
+        $this->get(route('admissions'))->assertSeeInOrder(['id="'.$anchor.'"', 'BS degrees'], false);
         $this->get(route('search', ['query' => 'BEd secondary']))->assertSee('B.Ed. Secondary (1.5 years)');
         $this->get(route('search', ['query' => 'video editing']))->assertSee('/admissions#short-courses', false);
         $this->get(route('search', ['query' => 'lab admin']))->assertSeeInOrder(['Faculty and staff', 'Example Member', 'Lab Administrator']);

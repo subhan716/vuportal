@@ -47,7 +47,7 @@
         <p class="mt-4 max-w-[65ch] text-[17px] leading-relaxed justified text-prose">{{ $content->text('programs_text') }}</p>
         <div class="mt-10">
             @foreach ($levels as $level)
-                <div class="grid gap-4 border-t border-rule py-7 lg:grid-cols-12">
+                <div id="level-{{ $level->id }}" class="grid gap-4 border-t border-rule py-7 lg:grid-cols-12">
                     <div class="lg:col-span-3">
                         <h3 class="font-display text-2xl font-medium text-ink">{{ $level['name'] }}</h3>
                         @if ($level['url'])
