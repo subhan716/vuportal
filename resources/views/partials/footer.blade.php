@@ -60,7 +60,7 @@
     </div>
 
     <div class="border-t border-white/15">
-        <div class="shell flex flex-wrap items-center justify-between gap-x-8 py-2.5 text-sm">
+        <div class="shell flex flex-wrap items-center justify-between gap-x-8 py-2.5 text-sm max-xl:pr-22">
             <p>&copy; {{ date('Y') }} {{ $site->text('copyright') }}</p>
             <div class="flex flex-wrap gap-x-6">
                 <a href="mailto:{{ $contact['email'] }}" class="footer-link">{{ $contact['email'] }}</a>
@@ -69,7 +69,12 @@
         </div>
     </div>
 
-    <a href="#home" class="scrollup fixed right-4 bottom-4 z-50 flex hidden h-11 w-11 items-center justify-center border border-white/30 bg-ink text-white transition-colors hover:bg-gold hover:text-ink" aria-label="Scroll to top">
+    <a href="#home" class="scrollup fixed right-4 bottom-4 z-50 max-xl:right-5.5 max-xl:bottom-21 flex hidden h-11 w-11 items-center justify-center border border-white/30 bg-ink text-white transition-colors hover:bg-gold hover:text-ink" aria-label="Scroll to top">
         <x-arrow class="-rotate-90" />
+    </a>
+
+    {{-- Phones and tablets: a WhatsApp chat is always one tap away --}}
+    <a href="{{ $contact['whatsapp'] }}" target="_blank" rel="noopener" data-whatsapp-button aria-label="Chat with us on WhatsApp" class="fixed right-4 bottom-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#1a9e50] text-white shadow-lg shadow-black/25 transition-transform active:scale-95 xl:hidden print:hidden">
+        <i class="fa fa-whatsapp text-[2rem]!" aria-hidden="true"></i>
     </a>
 </footer>

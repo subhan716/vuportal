@@ -6,6 +6,7 @@ use App\Models\Achiever;
 use App\Models\Event;
 use App\Models\ImportantDate;
 use App\Models\Slider;
+use App\Services\PortalLayout;
 use App\Services\TextRepair;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -26,6 +27,15 @@ class HomePageTest extends TestCase
     public function test_it_renders_without_any_database_content(): void
     {
         $this->get('/')->assertOk()->assertDontSee('id="achievers"', false)->assertDontSee('id="campus-life"', false);
+    }
+
+    public function test_every_page_has_a_whatsapp_button_for_phones_and_tablets(): void
+    {
+        $button = '<a href="'.app(PortalLayout::class)->contact()['whatsapp'].'" target="_blank" rel="noopener" data-whatsapp-button';
+
+        foreach (['home', 'admissions', 'contact'] as $page) {
+            $this->get(route($page))->assertOk()->assertSee($button, false);
+        }
     }
 
     public function test_notice_shows_the_nearest_upcoming_date(): void
