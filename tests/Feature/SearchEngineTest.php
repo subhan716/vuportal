@@ -42,6 +42,8 @@ class SearchEngineTest extends TestCase
 
         $response = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml')->assertDontSee(['hidden-event', 'photo-only']);
         $this->assertNotFalse(simplexml_load_string($response->getContent()));
+        $this->assertStringStartsWith('<?xml version="1.0" encoding="UTF-8"?>', $response->getContent());
+        $this->assertStringNotContainsString('<?', file_get_contents(resource_path('views/sitemap.blade.php')), 'Servers with short_open_tag on would run this as PHP.');
         preg_match_all('#<loc>(.+)</loc>#', $response->getContent(), $matches);
         $addresses = $matches[1];
 
