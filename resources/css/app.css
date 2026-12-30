@@ -725,6 +725,9 @@ html:has(.popup[open]) {
 }
 
 /* Photo viewer */
+[data-gallery] :is(a, img) {
+  -webkit-touch-callout: none;
+}
 .lightbox {
   width: 100vw;
   height: 100dvh;

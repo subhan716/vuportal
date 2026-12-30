@@ -245,6 +245,8 @@ function initGallery(gallery) {
         }
     });
     onSwipe(dialog, (step) => show(current + step));
+    // Photos can't be saved with a right click or by dragging them out.
+    ['contextmenu', 'dragstart'].forEach((type) => gallery.addEventListener(type, (event) => event.preventDefault()));
 }
 
 /** Calls back with 1 for a swipe to the left (next) and -1 for one to the right. */
