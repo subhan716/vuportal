@@ -348,6 +348,7 @@ function initGalleryUpload() {
         controls.forEach((control) => (control.disabled = true));
 
         for (const [index, item] of items.entries()) {
+            document.dispatchEvent(new Event('admin:active'));
             say(`Saving ${index + 1} of ${items.length}. Keep this page open.`);
             try {
                 const body = new FormData();
@@ -638,6 +639,111 @@ function initInquiryCheck() {
     timer = setInterval(check, 60 * 1000);
 }
 
+/**
+ * Signs out after a while without typing, clicking or scrolling, with a warning first. Open tabs share one clock.
+ * The server has the same limits; this only tells it that someone is there, and leaves the page when time is up.
+ */
+function initSessionLimits() {
+    const dialog = document.querySelector('[data-session-limits]');
+    if (!dialog) {
+        return;
+    }
+
+    const minute = 60 * 1000;
+    const idleLimit = Number(dialog.dataset.idleMinutes) * minute;
+    const endsAt = Date.now() + Number(dialog.dataset.secondsLeft) * 1000;
+    const storageKey = 'admin-last-used';
+    let lastUsed = Date.now();
+    let lastReported = Date.now();
+    let warning = null;
+    let isEndWarned = false;
+    let isLeaving = false;
+
+    // Private windows can refuse storage. Each tab then keeps its own clock.
+    const share = () => {
+        try {
+            localStorage.setItem(storageKey, String(lastUsed));
+        } catch {}
+    };
+    const idleTime = () => {
+        try {
+            lastUsed = Math.max(lastUsed, Math.min(Number(localStorage.getItem(storageKey)) || 0, Date.now()));
+        } catch {}
+        return Date.now() - lastUsed;
+    };
+    const post = (url, body = {}) => fetch(url, { method: 'POST', redirect: 'manual', headers: { 'X-CSRF-TOKEN': dialog.dataset.token }, body: new URLSearchParams(body) }).catch(() => {});
+
+    const leave = async (reason) => {
+        isLeaving = true;
+        await post(dialog.dataset.logoutUrl, { reason });
+        window.location.assign(dialog.dataset.loginUrl);
+    };
+    const warn = (kind, title, message, button) => {
+        dialog.querySelector('#session-title').textContent = title;
+        dialog.querySelector('#session-message').textContent = message;
+        dialog.querySelector('[data-session-continue]').textContent = button;
+        warning = kind;
+        if (!dialog.open) {
+            dialog.showModal();
+        }
+    };
+
+    const check = () => {
+        if (isLeaving) {
+            return;
+        }
+        const idle = idleTime();
+        const left = endsAt - Date.now();
+        if (left <= 0 || idle >= idleLimit) {
+            leave(left <= 0 ? 'max' : 'idle');
+            return;
+        }
+        if (idle >= idleLimit - 2 * minute) {
+            if (warning !== 'idle') {
+                warn('idle', 'Are you still there?', 'You will be signed out in less than 2 minutes because nothing has happened for a while. Anything not saved will be lost.', 'Stay signed in');
+            }
+            return;
+        }
+        if (warning === 'idle') {
+            // Someone carried on in another tab.
+            dialog.close();
+        }
+        if (left <= 5 * minute && !isEndWarned) {
+            isEndWarned = true;
+            warn('end', 'Save your work now', 'You will be signed out in less than 5 minutes, because you signed in many hours ago. You can sign in again straight away.', 'OK');
+        }
+        if (lastUsed > lastReported && Date.now() - lastReported >= minute) {
+            lastReported = Date.now();
+            post(dialog.dataset.stillHereUrl);
+        }
+    };
+    const used = () => {
+        // Once the warning is due, only its button counts, so waking a sleeping computer doesn't revive an old session.
+        if (isLeaving || idleTime() >= idleLimit - 2 * minute) {
+            return;
+        }
+        if (Date.now() - lastUsed > 1000) {
+            lastUsed = Date.now();
+            share();
+        }
+    };
+
+    share();
+    ['pointerdown', 'keydown', 'scroll', 'admin:active'].forEach((type) => document.addEventListener(type, used, { passive: true }));
+    dialog.addEventListener('close', () => {
+        const wasIdle = warning === 'idle';
+        warning = null;
+        if (wasIdle && !isLeaving && idleTime() < idleLimit) {
+            lastUsed = Date.now();
+            lastReported = Date.now();
+            share();
+            post(dialog.dataset.stillHereUrl);
+        }
+    });
+    document.addEventListener('visibilitychange', check);
+    setInterval(check, 15 * 1000);
+}
+
 /** After a failed save, go straight to the first field that needs fixing. */
 function focusFirstError() {
     document.querySelector('main [aria-invalid="true"]')?.focus();
@@ -646,6 +752,7 @@ function focusFirstError() {
 initForms();
 initSidebar();
 initInquiryCheck();
+initSessionLimits();
 initPhotoFields();
 initPhotoPositions();
 initFileFields();

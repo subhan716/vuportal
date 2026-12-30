@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\LimitAdminSession;
 use App\Services\ActivityLogger;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -58,6 +60,7 @@ class AuthController extends Controller
         Auth::attempt([...$credentials, 'is_active' => true]);
         RateLimiter::clear(array_key_first($limits));
         $request->session()->regenerate();
+        LimitAdminSession::start($request);
 
         $user = $request->user();
         $user->update(['last_login_at' => now()]);
@@ -66,8 +69,24 @@ class AuthController extends Controller
         return redirect()->intended(route('admin.dashboard'));
     }
 
+    /**
+     * The page reports that someone is typing or clicking, which the server can't see by itself.
+     */
+    public function stillHere(): Response
+    {
+        return response()->noContent();
+    }
+
     public function logout(Request $request): RedirectResponse
     {
+        $reason = $request->input('reason');
+
+        if (in_array($reason, ['idle', 'max'], true)) {
+            LimitAdminSession::end($request, $reason);
+
+            return redirect()->route('admin.login')->withErrors(['email' => LimitAdminSession::message($reason)]);
+        }
+
         ActivityLogger::log('logout', Auth::user(), 'Admin logged out');
         Auth::logout();
         $request->session()->invalidate();

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\LimitAdminSession;
 use App\Http\Middleware\SaveAllOrNothing;
 use App\Http\Middleware\SecureConnection;
 use App\Services\FormFailure;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecureConnection::class);
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'admin.limits' => LimitAdminSession::class,
             'all-or-nothing' => SaveAllOrNothing::class,
         ]);
         // Counting attempts comes first, so undoing a failed save never undoes the count.

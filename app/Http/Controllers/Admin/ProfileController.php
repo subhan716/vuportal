@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\LimitAdminSession;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\PhotoStorage;
@@ -100,7 +101,7 @@ class ProfileController extends Controller
 
         return DB::table(config('session.table'))
             ->where('user_id', $request->user()->id)
-            ->where('last_activity', '>=', now()->subMinutes(config('session.lifetime'))->timestamp)
+            ->where('last_activity', '>=', now()->subMinutes(LimitAdminSession::IDLE_MINUTES)->timestamp)
             ->orderByDesc('last_activity')
             ->get()
             ->map(fn (object $session): array => [

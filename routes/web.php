@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AchieverController as AdminAchieverController;
 use App\Http\Controllers\Admin\ActivityLogController as AdminActivityLogController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\ConfirmPasswordController as AdminConfirmPasswordController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DegreeFacultyController as AdminDegreeFacultyController;
@@ -87,8 +88,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
 
-    Route::middleware(['auth', 'auth.session', 'admin', 'all-or-nothing'])->group(function () {
+    Route::middleware(['auth', 'auth.session', 'admin.limits', 'admin', 'all-or-nothing'])->group(function () {
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+        Route::post('/still-here', [AdminAuthController::class, 'stillHere'])->name('still-here');
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
@@ -133,8 +135,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         Route::middleware('admin:super_admin')->group(function () {
-            Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.status');
-            Route::resource('users', AdminUserController::class)->except(['show']);
+            Route::get('/confirm-password', [AdminConfirmPasswordController::class, 'show'])->name('password.confirm');
+            Route::post('/confirm-password', [AdminConfirmPasswordController::class, 'store'])->middleware('throttle:6,1')->name('password.confirm.store');
+            // Opening a page needs the password from the last 15 minutes. Saving allows 15 more, so a form that was just opened can be finished.
+            Route::middleware('password.confirm:admin.password.confirm,900')->group(function () {
+                Route::resource('users', AdminUserController::class)->only(['index', 'create', 'edit']);
+            });
+            Route::middleware('password.confirm:admin.password.confirm,1800')->group(function () {
+                Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.status');
+                Route::resource('users', AdminUserController::class)->only(['store', 'update', 'destroy']);
+            });
             Route::get('/activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
         });
     });

@@ -96,5 +96,14 @@
             <button value="confirm" data-confirm-action class="admin-btn admin-btn-danger">Delete</button>
         </form>
     </dialog>
+
+    <dialog data-session-limits data-idle-minutes="{{ \App\Http\Middleware\LimitAdminSession::IDLE_MINUTES }}" data-seconds-left="{{ \App\Http\Middleware\LimitAdminSession::secondsLeft(request()) }}" data-still-here-url="{{ route('admin.still-here') }}" data-logout-url="{{ route('admin.logout') }}" data-login-url="{{ route('admin.login') }}" data-token="{{ csrf_token() }}"
+            role="alertdialog" aria-labelledby="session-title" aria-describedby="session-message" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg p-5 text-ink shadow-xl backdrop:bg-ink/40">
+        <h2 id="session-title" class="text-base font-semibold"></h2>
+        <p id="session-message" class="mt-2 text-muted"></p>
+        <form method="dialog" class="mt-5 flex justify-end">
+            <button data-session-continue class="admin-btn admin-btn-primary" autofocus></button>
+        </form>
+    </dialog>
 </body>
 </html>

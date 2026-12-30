@@ -21,7 +21,7 @@ class AdminUsersTest extends TestCase
 
         $this->withoutVite();
         $this->admin = User::factory()->create(['name' => 'Head', 'role' => 'super_admin', 'is_active' => true]);
-        $this->actingAs($this->admin);
+        $this->actingAs($this->admin)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
     }
 
     public function test_an_admin_can_be_added_and_changed(): void
@@ -50,7 +50,7 @@ class AdminUsersTest extends TestCase
         $this->assertFalse($user->fresh()->is_active);
         $this->actingAs($user->fresh())->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
 
-        $this->actingAs($this->admin)->delete(route('admin.users.destroy', $user))->assertRedirect();
+        $this->actingAs($this->admin)->withSession(['auth.password_confirmed_at' => now()->timestamp])->delete(route('admin.users.destroy', $user))->assertRedirect();
         $this->assertModelMissing($user);
     }
 
