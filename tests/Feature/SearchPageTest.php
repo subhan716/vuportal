@@ -44,7 +44,8 @@ class SearchPageTest extends TestCase
     {
         FacultyMember::create(['name' => 'Example Member', 'designation' => 'Lab Administrator', 'department' => 'Networks', 'is_active' => true]);
 
-        $this->get(route('search', ['query' => 'BS in Psychology']))->assertOk()->assertSeeInOrder(['Degree programs', '/admissions#programs', 'Psychology', 'BS degrees'], false);
+        $this->get(route('search', ['query' => 'BS in Psychology']))->assertOk()->assertSeeInOrder(['Degree programs', 'ProgramDetails?StudyProgramID=10"', 'Psychology', 'BS degrees'], false);
+        $this->get(route('search', ['query' => 'MBA']))->assertSeeInOrder(['Degree programs', '/admissions#programs', 'MBA'], false);
         $this->get(route('search', ['query' => 'BEd secondary']))->assertSee('B.Ed. Secondary (1.5 years)');
         $this->get(route('search', ['query' => 'video editing']))->assertSee('/admissions#short-courses', false);
         $this->get(route('search', ['query' => 'lab admin']))->assertSeeInOrder(['Faculty and staff', 'Example Member', 'Lab Administrator']);

@@ -61,8 +61,8 @@
                             </span>
                         </summary>
                         <ul class="gap-x-10 pb-4 text-base text-slate-200 sm:columns-2">
-                            @foreach ($level['programs'] as $program)
-                                <li class="break-inside-avoid py-1.5">{{ $program }}</li>
+                            @foreach ($level->programLinks() as $program)
+                                <li class="break-inside-avoid py-1.5">@if ($program['url'])<a href="{{ $program['url'] }}" target="_blank" rel="noopener" class="underline underline-offset-4 transition-colors hover:text-gold">{{ $program['name'] }}</a>@else{{ $program['name'] }}@endif</li>
                             @endforeach
                         </ul>
                         @if ($level['url'])

@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
  */
 class SearchIndex
 {
-    private const string CACHE_KEY = 'search-index.1';
+    private const string CACHE_KEY = 'search-index.2';
 
     /** How much a match counts, by where the word was found. */
     private const float TITLE = 1.0;
@@ -88,13 +88,14 @@ class SearchIndex
         return DegreeLevel::active()->get()->toBase()->flatMap(function (DegreeLevel $level) use ($url): array {
             $degree = SearchWords::of($level->name)[0] ?? '';
 
-            return array_map(function (string $program) use ($level, $degree, $url): array {
+            return array_map(function (array $link) use ($level, $degree, $url): array {
+                $program = $link['name'];
                 $words = SearchWords::of(Str::before($program, '('));
                 $initials = count($words) > 1 ? implode('', array_map(fn (string $word): string => $word[0], $words)) : '';
                 $keywords = [$initials, $initials !== '' ? $degree.$initials : '', self::PROGRAM_NAMES[$program] ?? '', 'degree program'];
 
-                return $this->entry('degrees', $program, $level->name, $url, implode(' ', $keywords));
-            }, $level->programs);
+                return $this->entry('degrees', $program, $level->name, $link['url'] ?? $url, implode(' ', $keywords));
+            }, $level->programLinks());
         })->values()->all();
     }
 

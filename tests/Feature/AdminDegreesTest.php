@@ -76,4 +76,24 @@ class AdminDegreesTest extends TestCase
         $this->delete(route('admin.degree-levels.destroy', $level))->assertRedirect();
         $this->get(route('admissions'))->assertDontSee('MS Zebra Studies');
     }
+
+    public function test_programs_open_their_page_on_the_university_site(): void
+    {
+        $address = 'https://www.vu.edu.pk/AboutUs/ProgramDetails?StudyProgramID=';
+        $links = DegreeLevel::all()->mapWithKeys(fn (DegreeLevel $level): array => [$level->name => array_column($level->programLinks(), 'url', 'name')]);
+        $this->assertSame([$address.'4', $address.'349', $address.'191'], [$links['BS degrees']['Computer Science'], $links['Associate degrees (ADP)']['Computer Science'], $links['Diplomas']['Computer Science']]);
+        $this->assertCount(72, $links->flatten()->filter()->unique());
+
+        foreach (['/', route('admissions')] as $page) {
+            $this->get($page)->assertOk()->assertSee('<a href="'.$address.'4" target="_blank"', false)->assertDontSee('| https://')->assertSee('MS Computer Science');
+        }
+        $this->get(route('search', ['query' => 'zoology']))->assertSee('href="'.$address.'168"', false)->assertDontSee('| https://');
+
+        $level = DegreeLevel::where('name', 'B.Ed.')->sole();
+        foreach (['B.Ed. | javascript:alert(1)', 'B.Ed. | ', '| https://www.vu.edu.pk'] as $line) {
+            $this->put(route('admin.degree-levels.update', $level), ['name' => 'B.Ed.', 'programs' => $line, 'is_active' => '1'])->assertSessionHasErrors('programs');
+        }
+        $this->put(route('admin.degree-levels.update', $level), ['name' => 'B.Ed.', 'programs' => "B.Ed. New | https://example.com/new\nB.Ed. Plain", 'is_active' => '1'])->assertSessionHasNoErrors();
+        $this->get(route('admissions'))->assertSee('href="https://example.com/new"', false)->assertSee('B.Ed. Plain');
+    }
 }

@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\DegreeLevel;
 use App\Services\ActivityLogger;
 use App\Services\TextLines;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class DegreeLevelController extends Controller
 {
@@ -53,7 +55,13 @@ class DegreeLevelController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'programs' => ['required', 'string', 'max:10000'],
+            'programs' => ['required', 'string', 'max:10000', function (string $attribute, string $value, Closure $fail): void {
+                foreach (TextLines::items($value) as $line) {
+                    if (str_contains($line, '|') && (Str::startsWith($line, '|') || ! Str::isUrl(trim(Str::afterLast($line, '|')), ['http', 'https']))) {
+                        $fail("Check this line: “{$line}”. Write it as: Name | https://address");
+                    }
+                }
+            }],
             'url' => ['nullable', 'url:http,https', 'max:255'],
         ], ['url.url' => 'Enter a full web address that starts with https://.'], ['url' => 'web address']);
 
