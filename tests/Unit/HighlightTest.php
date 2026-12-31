@@ -24,4 +24,12 @@ class HighlightTest extends TestCase
             array_map(strval(...), Highlight::paragraphs(['Dear students', 'Join Virtual University', 'Virtual University & CCI']))
         );
     }
+
+    public function test_it_makes_the_institute_bold_once_and_keeps_the_text_safe(): void
+    {
+        $this->assertSame(
+            '<strong class="font-bold">Computer Connection Institute</strong> &lt;b&gt; Computer Connection Institute',
+            Highlight::institute('Computer Connection Institute <b> Computer Connection Institute')->toHtml(),
+        );
+    }
 }

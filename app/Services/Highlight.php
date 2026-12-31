@@ -6,11 +6,13 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
 
 /**
- * Makes the first mention of the university bold in a text.
+ * Makes the first mention of the university or the institute bold in a text.
  */
 class Highlight
 {
     private const string UNIVERSITY = '/Virtual University(?: of Pakistan)?/';
+
+    private const string INSTITUTE = '/Computer Connection Institute/i';
 
     /**
      * The text, safe to print, with the first mention in bold.
@@ -18,6 +20,14 @@ class Highlight
     public static function first(string|Htmlable $text): HtmlString
     {
         return new HtmlString(preg_replace(self::UNIVERSITY, '<strong class="font-bold">$0</strong>', e($text), 1));
+    }
+
+    /**
+     * The text, safe to print, with the first mentions of the institute and of the university in bold.
+     */
+    public static function institute(string|Htmlable $text): HtmlString
+    {
+        return new HtmlString(preg_replace(self::INSTITUTE, '<strong class="font-bold">$0</strong>', self::first($text)->toHtml(), 1));
     }
 
     /**
