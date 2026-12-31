@@ -24,13 +24,24 @@ class SiteSearch
      */
     public function find(string $query): array
     {
+        return $this->search($query, $this->index->get(...));
+    }
+
+    /**
+     * Search another index than the website's. Anything else an entry holds is kept in its result.
+     *
+     * @param  callable(): array{entries: list<array<string, mixed>>, words: array<string, float>}  $index
+     * @return array{results: list<array<string, mixed>>, corrected: ?string}
+     */
+    public function search(string $query, callable $index): array
+    {
         $typed = $this->typedWords($query);
 
         if ($typed === []) {
             return ['results' => [], 'corrected' => null];
         }
 
-        ['entries' => $entries, 'words' => $this->words] = $this->index->get();
+        ['entries' => $entries, 'words' => $this->words] = $index();
         $matches = array_map($this->matches(...), $typed);
         $pairs = array_map(fn (string $first, string $second): array => $this->matches($first.$second), array_slice($typed, 0, -1), array_slice($typed, 1));
         $found = [];

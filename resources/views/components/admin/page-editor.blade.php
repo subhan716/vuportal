@@ -7,7 +7,7 @@
     ...\App\Services\AdminMenu::sections($editor, auth()->user()),
 ])
 @php([$page, $section] = $current === 'slides' ? ['home', 'top'] : explode('.', $current))
-<div class="grid gap-x-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
+<div data-page-editor class="grid gap-x-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
     <nav aria-label="{{ $title }} sections" @class(['lg:sticky lg:top-20 lg:self-start', 'max-lg:hidden' => ! $isOverview])>
         <ul class="max-lg:panel max-lg:divide-y max-lg:divide-line lg:space-y-0.5">
             @foreach ($links as $key => $link)
@@ -23,4 +23,5 @@
         <a href="{{ route('admin.pages.edit', $editor) }}" class="-mt-2 mb-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent lg:hidden"><x-admin.icon name="chevron" class="h-4 w-4 rotate-90" /> All of {{ $title }}</a>
         {{ $slot }}
     </div>
+    {{ $preview ?? '' }}
 </div>

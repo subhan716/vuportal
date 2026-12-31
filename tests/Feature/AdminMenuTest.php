@@ -41,6 +41,16 @@ class AdminMenuTest extends TestCase
         $this->assertSame(['Degree programs'], $this->markedLinks(route('admin.degree-levels.create')));
     }
 
+    public function test_the_group_of_the_open_page_is_unfolded(): void
+    {
+        $this->signInAs('super_admin');
+
+        foreach (['admin.dashboard' => ['add-or-update'], 'admin.activity-logs.index' => ['add-or-update', 'admin']] as $page => $open) {
+            preg_match_all('/data-nav-group="([^"]+)"[^>]* open/', $this->get(route($page))->assertOk()->getContent(), $groups);
+            $this->assertSame($open, $groups[1]);
+        }
+    }
+
     public function test_people_only_see_what_their_role_may_open(): void
     {
         $this->signInAs('content_manager');

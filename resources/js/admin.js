@@ -33,6 +33,155 @@ function initSidebar() {
     });
 }
 
+/** Remembers which groups of the menu are folded. The layout applies it before the page is painted. */
+function initNavGroups() {
+    document.querySelectorAll('[data-nav-group] > summary').forEach((summary) => summary.addEventListener('click', () => {
+        const group = summary.parentElement;
+        try {
+            const saved = JSON.parse(localStorage.getItem('admin-menu')) ?? {};
+            // The click has not changed the group yet.
+            localStorage.setItem('admin-menu', JSON.stringify({ ...saved, [group.dataset.navGroup]: !group.open }));
+        } catch {
+            // Without storage, the groups still fold on this page.
+        }
+    }));
+}
+
+/** Search box over any page, opened with its button or Ctrl+K. Arrow keys choose a result and Enter opens it. */
+function initQuickSearch() {
+    const dialog = document.querySelector('[data-quick-search]');
+    if (!dialog) {
+        return;
+    }
+
+    const input = dialog.querySelector('input');
+    const results = dialog.querySelector('#quick-results');
+    const hint = dialog.querySelector('[data-quick-hint]');
+    const status = dialog.querySelector('[data-quick-status]');
+    const hintText = hint.textContent;
+    let timer = null;
+    let request = null;
+    let isLoading = false;
+    let opensFirst = false;
+
+    const options = () => Array.from(results.querySelectorAll('[role="option"]'));
+    const select = (option) => {
+        options().forEach((other) => other.setAttribute('aria-selected', String(other === option)));
+        if (option) {
+            input.setAttribute('aria-activedescendant', option.id);
+            option.scrollIntoView({ block: 'nearest' });
+        } else {
+            input.removeAttribute('aria-activedescendant');
+        }
+    };
+    const selected = () => results.querySelector('[aria-selected="true"]');
+    const showHint = (text) => {
+        results.replaceChildren();
+        results.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        select(null);
+        hint.textContent = text;
+        hint.hidden = false;
+        status.textContent = text === hintText ? '' : text;
+    };
+
+    const load = async () => {
+        request = new AbortController();
+        const { signal } = request;
+        try {
+            const response = await fetch(`${dialog.dataset.url}?${new URLSearchParams({ search: input.value.trim() })}`, { headers: { Accept: 'application/json' }, signal });
+            if (response.status === 401 || response.redirected) {
+                showHint('You have been signed out. Copy anything you have not saved, then sign in again.');
+                return;
+            }
+            if (!response.ok) {
+                throw new Error(String(response.status));
+            }
+            const html = await response.text();
+            if (signal.aborted) {
+                return;
+            }
+            results.innerHTML = html;
+            results.hidden = false;
+            results.scrollTop = 0;
+            hint.hidden = true;
+            const found = options();
+            input.setAttribute('aria-expanded', String(found.length > 0));
+            status.textContent = found.length === 0 ? 'Nothing found' : `${found.length} ${found.length === 1 ? 'result' : 'results'}`;
+            select(found[0] ?? null);
+            if (opensFirst) {
+                found[0]?.click();
+            }
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                showHint('The search did not work. Please try again.');
+            }
+        } finally {
+            if (!signal.aborted) {
+                isLoading = false;
+                opensFirst = false;
+            }
+        }
+    };
+
+    const open = () => {
+        // Leave a question that is waiting for an answer alone.
+        if (document.querySelector('dialog:modal')) {
+            return;
+        }
+        dialog.showModal();
+        input.select();
+    };
+
+    document.querySelector('[data-quick-open]').addEventListener('click', open);
+    dialog.querySelector('[data-quick-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => event.target === dialog && dialog.close());
+    document.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            dialog.open ? dialog.close() : open();
+        }
+    });
+
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        request?.abort();
+        opensFirst = false;
+        isLoading = input.value.trim().length >= 2;
+        if (isLoading) {
+            timer = setTimeout(load, 200);
+        } else {
+            showHint(hintText);
+        }
+    });
+    input.addEventListener('keydown', (event) => {
+        if (event.isComposing) {
+            return;
+        }
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            // Enter can come before the results of the last letters do.
+            if (isLoading) {
+                opensFirst = true;
+            } else {
+                selected()?.click();
+            }
+        }
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const found = options();
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            select(found[(found.indexOf(selected()) + step + found.length) % found.length] ?? null);
+        }
+    });
+    results.addEventListener('pointermove', (event) => {
+        const option = event.target.closest('[role="option"]');
+        if (option && option !== selected()) {
+            select(option);
+        }
+    });
+}
+
 /** Menus built on <details> close on Escape and on a click elsewhere. */
 function initMenus() {
     const menus = Array.from(document.querySelectorAll('details[data-menu]'));
@@ -270,6 +419,297 @@ async function shrinkPhoto(file) {
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
     return new Promise((resolve) => canvas.toBlob((blob) => resolve(new File([blob], 'photo.jpg', { type: 'image/jpeg' })), 'image/jpeg', 0.85));
+}
+
+/**
+ * The page being edited, with what is typed now. The server puts the text in the real page, and photos that are not
+ * uploaded yet are swapped in here. The box in use is outlined on the page.
+ */
+function initPagePreview() {
+    const pane = document.querySelector('[data-page-preview]');
+    const form = document.querySelector('form[data-editable]');
+    if (!pane || !form) {
+        return;
+    }
+
+    const editor = document.querySelector('[data-page-editor]');
+    const toggle = form.querySelector('[data-preview-toggle]');
+    const stage = pane.querySelector('[data-preview-stage]');
+    const state = pane.querySelector('[data-preview-state]');
+    const note = pane.querySelector('[data-preview-note]');
+    const google = pane.querySelector('[data-preview-google]');
+    const widths = pane.querySelectorAll('[data-preview-width]');
+    const pages = JSON.parse(pane.dataset.pages);
+    const isWide = window.matchMedia('(min-width: 80rem)');
+    const photos = Array.from(form.querySelectorAll('[data-photo]'), (field) => ({ field, image: field.querySelector('[data-photo-preview]'), saved: field.querySelector('[data-photo-preview]').src }));
+    let width = isWide.matches ? 1280 : 390;
+    let frame = null;
+    let shown = null;
+    let current = null;
+    let timer = null;
+    let request = null;
+    let ignored = [];
+
+    const squish = (text) => text.replace(/\s+/g, ' ').trim().toLowerCase();
+    const addressFor = (field) => pages[Object.keys(pages).filter((start) => (field?.name ?? '').startsWith(start)).sort((a, b) => b.length - a.length)[0]];
+    const isOpen = () => pane.open;
+
+    const fit = () => {
+        widths.forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.previewWidth) === width)));
+        const scale = Math.min(1, stage.clientWidth / width);
+        stage.querySelectorAll('iframe').forEach((element) => Object.assign(element.style, {
+            width: `${width}px`,
+            height: `${stage.clientHeight / scale}px`,
+            transform: `scale(${scale})`,
+            left: `${(stage.clientWidth - width * scale) / 2}px`,
+        }));
+    };
+
+    /** The words of a box to look for on the page: of a list, the line with the cursor. */
+    const wordsOf = (field) => {
+        const value = field.value.trim() ? field.value : field.placeholder;
+        const before = field.tagName === 'TEXTAREA' && field.value.trim() ? field.value.slice(0, field.selectionStart).split('\n').length - 1 : 0;
+        const lines = value.split('\n');
+        const line = lines[before]?.trim() ? lines[before] : lines.find((other) => other.trim()) ?? '';
+        const parts = line.split('|')[0].replace(/[*_#>`]/g, '').split(/:[a-z_]+/);
+        return squish(parts.sort((a, b) => b.length - a.length)[0]).slice(0, 80).trim();
+    };
+
+    const isVisible = (element) => element.getClientRects().length > 0 && element.ownerDocument.defaultView.getComputedStyle(element).visibility === 'visible';
+
+    /** The smallest visible elements with these words. */
+    const holders = (element, words) => {
+        if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(element.tagName) || !squish(element.textContent).includes(words)) {
+            return [];
+        }
+        const inside = Array.from(element.children).flatMap((child) => holders(child, words));
+        return inside.length > 0 ? inside : isVisible(element) ? [element] : [];
+    };
+
+    const find = (page, field) => {
+        const photo = photos.findIndex((other) => other.field.contains(field));
+        const images = Array.from(page.images).filter(isVisible);
+        if (photo >= 0) {
+            return images.find((image) => image.dataset.previewPhoto === String(photo));
+        }
+        if (field.name.endsWith('_alt')) {
+            return images.find((image) => squish(image.alt) === squish(field.value || field.placeholder));
+        }
+        const words = wordsOf(field);
+        if (words.length < 2) {
+            return undefined;
+        }
+        const found = holders(page.body, words);
+        const isExact = (element) => squish(element.textContent) === words;
+        const main = page.getElementById('main');
+        // The same words can be in the menu too, so the page itself comes first.
+        return found.sort((a, b) => isExact(b) - isExact(a) || main?.contains(b) - main?.contains(a))[0];
+    };
+
+    /** Outline the box in use on the page, and bring it into view. */
+    const point = (behavior) => {
+        const page = frame?.contentDocument;
+        if (!page?.body || !current) {
+            return;
+        }
+        page.querySelectorAll('[data-preview-target]').forEach((element) => element.removeAttribute('data-preview-target'));
+
+        const isForGoogle = current.name.includes('seo_');
+        google.hidden = !isForGoogle;
+        let message = ignored.length > 0 ? `Not filled in correctly yet, so the saved one is shown: ${ignored.join(', ')}.` : '';
+        if (isForGoogle) {
+            google.querySelector('[data-google-title]').textContent = page.title;
+            google.querySelector('[data-google-text]').textContent = page.querySelector('meta[name="description"]')?.content ?? '';
+        } else {
+            const target = find(page, current);
+            if (target) {
+                target.setAttribute('data-preview-target', '');
+                const { top, bottom } = target.getBoundingClientRect();
+                if (top < 110 || bottom > frame.contentWindow.innerHeight - 20) {
+                    target.scrollIntoView({ block: bottom - top > frame.contentWindow.innerHeight * 0.7 ? 'start' : 'center', behavior });
+                }
+            } else {
+                message ||= 'This box is not visible on this page right now. It may be in a menu, or only show in some cases.';
+            }
+        }
+        note.textContent = message;
+        note.hidden = !message;
+        fit();
+    };
+
+    const prepare = (page) => {
+        // Without this class nothing waits to be scrolled to before it appears.
+        page.documentElement.classList.remove('ready');
+        const style = page.createElement('style');
+        style.textContent = '*, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; } [data-preview-target] { outline: 3px solid #f0a500 !important; outline-offset: 4px !important; }';
+        page.head.append(style);
+        photos.forEach(({ field, image, saved }, index) => {
+            const { name } = field.querySelector('[data-photo-input]');
+            const description = form.elements[`${name}_alt`];
+            const same = Array.from(page.images).filter((other) => [saved, image.src].includes(other.src));
+            // A slide or another section can use the same photo, with a description of its own.
+            const described = description ? same.filter((other) => squish(other.alt) === squish(description.value || description.placeholder)) : [];
+            (described.length > 0 ? described : same).forEach((other) => {
+                other.dataset.previewPhoto = index;
+                if (image.src.startsWith('blob:')) {
+                    other.removeAttribute('srcset');
+                    other.src = image.src;
+                }
+            });
+        });
+        // It is only for looking: links and forms do nothing.
+        page.addEventListener('click', (event) => event.target.closest?.('a[href], button[type="submit"]') && event.preventDefault(), true);
+        page.addEventListener('submit', (event) => event.preventDefault(), true);
+    };
+
+    const fail = (message) => {
+        state.textContent = '';
+        note.textContent = message;
+        note.hidden = false;
+        fit();
+    };
+
+    const load = (address, signal) => {
+        const next = document.createElement('iframe');
+        next.title = 'Preview of the page';
+        next.style.visibility = 'hidden';
+        next.src = address;
+        next.addEventListener('load', () => {
+            if (signal.aborted) {
+                next.remove();
+                return;
+            }
+            const page = next.contentDocument;
+            if (!page?.getElementById('main')) {
+                next.remove();
+                fail('The preview did not load. What you typed is still here.');
+                return;
+            }
+            prepare(page);
+            if (frame && shown === address) {
+                next.contentWindow.scrollTo({ top: frame.contentWindow.scrollY, behavior: 'instant' });
+            }
+            stage.querySelectorAll('iframe').forEach((other) => other !== next && other.remove());
+            frame = next;
+            shown = address;
+            next.style.visibility = '';
+            state.textContent = '';
+            point('instant');
+        }, { once: true });
+        stage.append(next);
+        fit();
+    };
+
+    const refresh = async () => {
+        clearTimeout(timer);
+        request?.abort();
+        if (!isOpen()) {
+            return;
+        }
+        request = new AbortController();
+        const { signal } = request;
+        const data = new FormData(form);
+        ['_method', '_token', ...Array.from(form.querySelectorAll('input[type="file"]'), (input) => input.name)].forEach((name) => data.delete(name));
+        state.textContent = 'Updating…';
+        try {
+            const response = await fetch(pane.dataset.url, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': pane.dataset.token }, body: data, signal });
+            if (response.status === 401 || response.status === 419 || response.redirected) {
+                fail('You have been signed out. Copy anything you have not saved, then sign in again.');
+                return;
+            }
+            if (!response.ok) {
+                throw new Error(String(response.status));
+            }
+            ({ ignored } = await response.json());
+            load(addressFor(current), signal);
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                fail('The preview did not load. What you typed is still here.');
+            }
+        }
+    };
+
+    const remember = (value) => {
+        try {
+            localStorage.setItem('admin-page-preview', value);
+        } catch {}
+    };
+    const isWanted = () => {
+        try {
+            return localStorage.getItem('admin-page-preview') !== 'off';
+        } catch {
+            return true;
+        }
+    };
+
+    const open = () => {
+        if (isWide.matches) {
+            // Unlike show(), this leaves the cursor in the box being typed in.
+            pane.setAttribute('open', '');
+            editor.dataset.previewing = 'true';
+        } else {
+            pane.showModal();
+        }
+        toggle.setAttribute('aria-pressed', 'true');
+        current ??= form.querySelector('.admin-input');
+        refresh();
+    };
+    const close = () => {
+        if (pane.matches(':modal')) {
+            pane.close();
+        }
+        pane.removeAttribute('open');
+        delete editor.dataset.previewing;
+        toggle.setAttribute('aria-pressed', 'false');
+    };
+    const start = () => {
+        if (isWide.matches && isWanted()) {
+            open();
+        }
+    };
+
+    document.querySelector('[data-edit]').addEventListener('click', start);
+    toggle.addEventListener('click', () => {
+        if (isWide.matches) {
+            remember(isOpen() ? 'off' : 'on');
+        }
+        isOpen() ? close() : open();
+    });
+    pane.querySelector('[data-preview-close]').addEventListener('click', () => {
+        if (isWide.matches) {
+            remember('off');
+        }
+        close();
+        toggle.focus();
+    });
+    pane.addEventListener('close', close);
+    isWide.addEventListener('change', () => isOpen() && close());
+    widths.forEach((button) => button.addEventListener('click', () => {
+        width = Number(button.dataset.previewWidth);
+        fit();
+        point('instant');
+    }));
+    new ResizeObserver(fit).observe(stage);
+
+    form.addEventListener('focusin', ({ target }) => {
+        if (!target.name || target === current) {
+            return;
+        }
+        current = target;
+        if (isOpen()) {
+            addressFor(current) === shown ? point('smooth') : refresh();
+        }
+    });
+    form.addEventListener('input', ({ target }) => {
+        current = target.name ? target : current;
+        clearTimeout(timer);
+        timer = setTimeout(refresh, 600);
+    });
+
+    // A section that failed to save comes back open.
+    if (!form.querySelector('fieldset').disabled) {
+        start();
+    }
 }
 
 /** Chosen gallery photos are previewed first. Save sends them one at a time, so any number can be added at once. */
@@ -778,6 +1218,8 @@ function focusFirstError() {
 
 initForms();
 initSidebar();
+initNavGroups();
+initQuickSearch();
 initInquiryCheck();
 initSessionLimits();
 initCharts();
@@ -785,6 +1227,7 @@ initPhotoFields();
 initPhotoPositions();
 initFileFields();
 initEditableSection();
+initPagePreview();
 initGalleryUpload();
 initCoverForm();
 initUnsavedWarnings();

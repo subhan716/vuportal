@@ -54,13 +54,21 @@ class AdminList
     }
 
     /**
+     * Text to look for with "like ... escape '!'".
+     */
+    public static function escape(string $text): string
+    {
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $text);
+    }
+
+    /**
      * Keep the rows with the searched words in one of the given columns.
      *
      * @param  list<string>  $columns
      */
     public function search(Builder $query, array $columns): Builder
     {
-        $term = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $this->search).'%';
+        $term = '%'.self::escape($this->search).'%';
 
         return $query->when($this->search !== '', fn (Builder $query) => $query->where(function (Builder $query) use ($columns, $term): void {
             foreach ($columns as $column) {

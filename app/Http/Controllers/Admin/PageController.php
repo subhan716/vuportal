@@ -6,13 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Services\ActivityLogger;
 use App\Services\AdminMenu;
 use App\Services\PageContent;
+use App\Services\PagePreview;
 use App\Services\PhotoStorage;
 use App\Services\VideoLink;
 use Closure;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Validator;
 
 class PageController extends Controller
 {
@@ -83,6 +86,46 @@ class PageController extends Controller
         ActivityLogger::log('updated_page', null, "Updated {$editorTitle}: {$title}");
 
         return redirect()->route('admin.pages.edit', [$page, $section])->with('section_saved', true);
+    }
+
+    /**
+     * Keep what is typed for the preview, without saving it. Boxes that are not filled in correctly yet are
+     * left out and named in the answer.
+     */
+    public function preview(Request $request, string $page, string $section): JsonResponse
+    {
+        abort_unless(config()->has("pages.{$page}.sections.{$section}"), 404);
+
+        $this->authorizePage($page);
+
+        $values = [];
+        $ignored = [];
+
+        foreach (config("pages.{$page}.sections.{$section}.fields") as $key => $field) {
+            if (in_array($field['type'], ['photo', 'pdf'], true)) {
+                // The browser shows a new photo by itself, because it has not been uploaded.
+                if ($request->boolean("{$key}_original")) {
+                    $values[$key] = '';
+                }
+
+                continue;
+            }
+
+            $value = $field['type'] === 'map' ? $this->mapAddress($request->input($key)) : $request->input($key);
+
+            if (! $request->has($key)) {
+                continue;
+            }
+            if (Validator::make([$key => $value], [$key => $this->rules($field)])->fails()) {
+                $ignored[] = $field['label'];
+            } else {
+                $values[$key] = PageContent::clean($value);
+            }
+        }
+
+        PagePreview::keep($request->user(), $page, $section, $values);
+
+        return response()->json(['ignored' => $ignored]);
     }
 
     private function authorizePage(string $page): void

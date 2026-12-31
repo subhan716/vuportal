@@ -13,6 +13,7 @@ use App\Models\Slider;
 use App\Models\SuccessStory;
 use App\Services\AboutContent;
 use App\Services\PageContent;
+use App\Services\PagePreview;
 use App\Services\PortalLayout;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class HomeController extends Controller
 
         return view('pages.home', [
             'isPreview' => $preview !== null,
-            'popup' => $preview ? ($preview->in_popup ? $preview : null) : Announcement::popup($layout->labels()->text('event_popup_button')),
+            'popup' => PagePreview::isOn() ? null : ($preview ? ($preview->in_popup ? $preview : null) : Announcement::popup($layout->labels()->text('event_popup_button'))),
             'announcement' => $preview ? ($preview->in_bar ? $preview : null) : Announcement::bar(),
             'about' => $about,
             'content' => new PageContent('home'),

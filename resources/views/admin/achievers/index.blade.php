@@ -12,7 +12,7 @@
     <x-admin.list-tools :list="$list" :action="route('admin.achievers.index')" label="Search students" :text="['other', $type === 'gold_medalist' ? 'medalists' : 'positions']" :keep="['type' => $type]">
         <a href="{{ route('admin.achievers.create', ['type' => $type]) }}" class="admin-btn admin-btn-primary min-h-10"><x-admin.icon name="plus" /> Add student</a>
     </x-admin.list-tools>
-    <p class="mb-5 text-muted">{{ $type === 'gold_medalist' ? 'The first 8 are shown on the homepage. All of them are on the Gold medalists page, grouped by convocation.' : 'Shown on the homepage and on the Position holders page, grouped by convocation.' }}</p>
+    <p class="mb-5 text-muted">{{ $type === 'gold_medalist' ? 'The first 8 are shown on the homepage. All of them are on the Gold medalists page, grouped by convocation.' : 'The first 12 are shown on the homepage, or 6 on phones. All of them are on the Position holders page, grouped by convocation.' }}</p>
 
     @if ($achievers->isEmpty())
         <x-admin.list-empty :list="$list">Nobody is listed here yet.</x-admin.list-empty>

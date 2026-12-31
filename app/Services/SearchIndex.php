@@ -39,18 +39,37 @@ class SearchIndex
      */
     public function get(): array
     {
-        return Cache::remember(self::CACHE_KEY, now()->addHour(), function (): array {
-            $entries = [...$this->degrees(), ...$this->courses(), ...$this->shortCourses(), ...$this->pages(), ...$this->people(), ...$this->events()];
-            $words = [];
+        // Text that is not saved yet must not reach other visitors.
+        return PagePreview::isOn() ? $this->build() : Cache::remember(self::CACHE_KEY, now()->addHour(), $this->build(...));
+    }
 
-            foreach ($entries as $entry) {
-                foreach ($entry['words'] as $word => $weight) {
-                    $words[$word] = max($weight, $words[$word] ?? 0);
-                }
+    /**
+     * @return array{entries: list<array{group: string, title: string, detail: ?string, url: string, words: array<string, float>}>, words: array<string, float>}
+     */
+    private function build(): array
+    {
+        return self::of([...$this->degrees(), ...$this->courses(), ...$this->shortCourses(), ...$this->pages(), ...$this->people(), ...$this->events()]);
+    }
+
+    /**
+     * An index of the given entries.
+     *
+     * @template TEntry of array{words: array<string, float>}
+     *
+     * @param  list<TEntry>  $entries
+     * @return array{entries: list<TEntry>, words: array<string, float>}
+     */
+    public static function of(array $entries): array
+    {
+        $words = [];
+
+        foreach ($entries as $entry) {
+            foreach ($entry['words'] as $word => $weight) {
+                $words[$word] = max($weight, $words[$word] ?? 0);
             }
+        }
 
-            return ['entries' => $entries, 'words' => $words];
-        });
+        return ['entries' => $entries, 'words' => $words];
     }
 
     public static function forget(): void
@@ -61,7 +80,7 @@ class SearchIndex
     /**
      * @return array{group: string, title: string, detail: ?string, url: string, words: array<string, float>}
      */
-    private function entry(string $group, string $title, ?string $detail, string $url, string $keywords = '', string $body = ''): array
+    public static function entry(string $group, string $title, ?string $detail, string $url, string $keywords = '', string $body = ''): array
     {
         $words = [];
         $titleWords = SearchWords::of($title);
@@ -77,6 +96,17 @@ class SearchIndex
     }
 
     /**
+     * Other names of a degree program, such as "cs" and "bscs" for Computer Science.
+     */
+    public static function programKeywords(string $program, string $degree): string
+    {
+        $words = SearchWords::of(Str::before($program, '('));
+        $initials = count($words) > 1 ? implode('', array_map(fn (string $word): string => $word[0], $words)) : '';
+
+        return implode(' ', [$initials, $initials !== '' ? $degree.$initials : '', self::PROGRAM_NAMES[$program] ?? '', 'degree program']);
+    }
+
+    /**
      * Degree programs, which are also found by their short names, such as "CS" and "BSCS".
      *
      * @return list<array{group: string, title: string, detail: ?string, url: string, words: array<string, float>}>
@@ -89,11 +119,8 @@ class SearchIndex
 
             return array_map(function (array $link) use ($level, $degree, $url): array {
                 $program = $link['name'];
-                $words = SearchWords::of(Str::before($program, '('));
-                $initials = count($words) > 1 ? implode('', array_map(fn (string $word): string => $word[0], $words)) : '';
-                $keywords = [$initials, $initials !== '' ? $degree.$initials : '', self::PROGRAM_NAMES[$program] ?? '', 'degree program'];
 
-                return $this->entry('degrees', $program, $level->name, $url, implode(' ', $keywords));
+                return self::entry('degrees', $program, $level->name, $url, self::programKeywords($program, $degree));
             }, $level->programLinks());
         })->values()->all();
     }
@@ -103,7 +130,7 @@ class SearchIndex
      */
     private function courses(): array
     {
-        return Course::active()->with('modules')->get()->toBase()->map(fn (Course $course): array => $this->entry(
+        return Course::active()->with('modules')->get()->toBase()->map(fn (Course $course): array => self::entry(
             'courses', $course->title, $course->duration, route('programs.show', $course->slug, false), 'course',
             $course->overview.' '.$course->modules->map(fn ($module): string => $module->title.' '.implode(' ', $module->topics ?? []))->implode(' '),
         ))->all();
@@ -115,7 +142,7 @@ class SearchIndex
     private function shortCourses(): array
     {
         return collect((new PageContent('admissions'))->pairs('short_courses'))
-            ->map(fn (string $duration, string $course): array => $this->entry('short', $course, $duration, route('admissions', [], false).'#short-courses', 'short course'))
+            ->map(fn (string $duration, string $course): array => self::entry('short', $course, $duration, route('admissions', [], false).'#short-courses', 'short course'))
             ->values()->all();
     }
 
@@ -127,13 +154,13 @@ class SearchIndex
     private function people(): array
     {
         return [
-            ...Achiever::active()->get()->toBase()->map(fn (Achiever $achiever): array => $this->entry(
+            ...Achiever::active()->get()->toBase()->map(fn (Achiever $achiever): array => self::entry(
                 'achievers', $achiever->name, $achiever->degree, route($achiever->type === 'gold_medalist' ? 'campus.gold-medalists' : 'campus.position-holders', [], false), '', (string) $achiever->convocation_group,
             )),
-            ...SuccessStory::active()->get()->toBase()->map(fn (SuccessStory $story): array => $this->entry(
+            ...SuccessStory::active()->get()->toBase()->map(fn (SuccessStory $story): array => self::entry(
                 'stories', $story->name, $story->subtitle, $story->link() ?? route('home', [], false).'#stories', '', (string) $story->content,
             )),
-            ...FacultyMember::active()->get()->toBase()->map(fn (FacultyMember $member): array => $this->entry(
+            ...FacultyMember::active()->get()->toBase()->map(fn (FacultyMember $member): array => self::entry(
                 'faculty', $member->name, $member->designation, route('campus.faculty', [], false), (string) $member->department,
             )),
         ];
@@ -144,7 +171,7 @@ class SearchIndex
      */
     private function events(): array
     {
-        return Event::active()->get()->toBase()->map(fn (Event $event): array => $this->entry(
+        return Event::active()->get()->toBase()->map(fn (Event $event): array => self::entry(
             'events', $event->title, $event->subtitle, route('campus.event', $event->slug, false), 'event', (string) $event->description,
         ))->all();
     }
@@ -159,7 +186,7 @@ class SearchIndex
         $labels = $this->layout->labels();
         $settings = $this->layout->settings();
 
-        return array_map(fn (array $page): array => $this->entry('pages', $page[0], null, $page[1], $page[2]), [
+        return array_map(fn (array $page): array => self::entry('pages', $page[0], null, $page[1], $page[2]), [
             [$labels->text('footer_admission'), route('admissions', [], false), 'admissions apply application form online requirements documents checklist credit transfer eligibility merit criteria scholarships fee structure installments dates last date deadline register enroll programs courses virtual university vu cci sialkot'],
             [$labels->text('menu_contact'), route('contact', [], false), 'phone telephone mobile cell number call helpline email whatsapp address map location inquiry timing office virtual university vu cci sialkot'],
             ...array_map(fn (array $campus): array => [$this->layout->tourName($campus['name']), route('campus.tour', $campus['slug'], false), "campus video map address location visit {$campus['name']} {$campus['code']}"], $this->layout->contact()['campuses']),

@@ -27,6 +27,18 @@ class PageContent
         $this->saved = SiteSetting::where('group', self::GROUP)
             ->where('key', 'like', "{$page}.%")
             ->pluck('value', 'key');
+
+        foreach (PagePreview::values($page) as $key => $value) {
+            $this->isOriginal($key, $value) ? $this->saved->forget("{$page}.{$key}") : $this->saved->put("{$page}.{$key}", $value);
+        }
+    }
+
+    /**
+     * Text as it is stored.
+     */
+    public static function clean(?string $value): string
+    {
+        return trim(str_replace("\r\n", "\n", (string) $value));
     }
 
     /**
@@ -117,11 +129,11 @@ class PageContent
      */
     public function save(string $key, ?string $value): void
     {
-        $value = trim(str_replace("\r\n", "\n", (string) $value));
+        $value = self::clean($value);
         $settingKey = "{$this->page}.{$key}";
         SearchIndex::forget();
 
-        if ($value === '' || $value === $this->fields[$key]['default']) {
+        if ($this->isOriginal($key, $value)) {
             SiteSetting::where('key', $settingKey)->delete();
             $this->saved->forget($settingKey);
 
@@ -135,5 +147,10 @@ class PageContent
             'value' => $value,
         ]);
         $this->saved->put($settingKey, $value);
+    }
+
+    private function isOriginal(string $key, string $value): bool
+    {
+        return $value === '' || $value === $this->fields[$key]['default'];
     }
 }

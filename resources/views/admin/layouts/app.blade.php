@@ -31,24 +31,26 @@
 
         <nav aria-label="Admin" class="no-scrollbar flex-1 overflow-y-auto overscroll-contain px-3 py-4">
             @foreach ($navigation as ['heading' => $heading, 'links' => $links])
-                <div class="mb-5">
-                    @if ($heading)
-                        <h2 class="mb-1 px-2.5 text-xs font-medium text-muted">{{ $heading }}</h2>
-                    @endif
-                    <ul class="space-y-0.5">
-                        @foreach ($links as $link)
-                            <li>
-                                <a href="{{ $link['url'] }}" class="side-link" @if ($link['active']) aria-current="page" @endif>
-                                    <x-admin.icon :name="$link['icon']" /> {{ $link['label'] }}
-                                    @if ($link['route'] === 'admin.inquiries.index')
-                                        <span data-inquiry-badge data-check-url="{{ route('admin.inquiries.check', ['after' => (int) \App\Models\ContactInquiry::max('id')]) }}" @if ($newInquiries === 0) hidden @endif class="ml-auto rounded-full bg-accent px-2 text-xs leading-5 font-semibold text-white tabular-nums"><span data-count>{{ $newInquiries }}</span><span class="sr-only"> new</span></span>
-                                    @endif
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
+                @if ($heading)
+                    <details data-nav-group="{{ Str::slug($heading) }}" class="nav-group" @if ($heading === 'Add or update' || in_array(true, array_column($links, 'active'), true)) open @endif>
+                        <summary>{{ $heading }} <x-admin.icon name="chevron" class="h-4 w-4 shrink-0" /></summary>
+                        @include('admin.layouts.nav-links')
+                    </details>
+                @else
+                    @include('admin.layouts.nav-links')
+                @endif
             @endforeach
+            {{-- Runs before the menu is painted, so that groups do not jump. The group of the open page always stays open. --}}
+            <script>
+                try {
+                    const savedGroups = JSON.parse(localStorage.getItem('admin-menu')) ?? {};
+                    document.querySelectorAll('[data-nav-group]').forEach((group) => {
+                        if (group.dataset.navGroup in savedGroups && !group.querySelector('[aria-current]')) {
+                            group.open = savedGroups[group.dataset.navGroup];
+                        }
+                    });
+                } catch {}
+            </script>
         </nav>
     </aside>
 
@@ -57,7 +59,10 @@
             <button type="button" data-sidebar-open aria-label="Open menu" aria-controls="admin-sidebar" aria-expanded="false" class="flex h-11 w-11 shrink-0 items-center justify-center lg:hidden"><x-admin.icon name="menu" /></button>
             <h1 class="min-w-0 flex-1 truncate text-base font-semibold">@yield('page-title', 'Dashboard')</h1>
 
-
+            <button type="button" data-quick-open aria-keyshortcuts="Control+K Meta+K" class="flex min-h-11 items-center gap-2 rounded-md px-3 text-muted hover:text-ink sm:min-h-9 sm:border sm:border-line sm:hover:bg-canvas lg:w-56">
+                <x-admin.icon name="search" class="sm:h-4 sm:w-4" /> <span class="max-sm:sr-only">Search</span>
+                <kbd aria-hidden="true" class="ml-auto rounded border border-line px-1.5 font-sans text-xs leading-5 max-lg:hidden">Ctrl K</kbd>
+            </button>
             <a href="{{ route('home') }}" target="_blank" class="admin-btn border-transparent text-muted max-sm:hidden">View website <x-admin.icon name="external" class="h-4 w-4" /></a>
             <details data-menu class="relative">
                 <summary class="flex min-h-11 list-none items-center gap-2 rounded-md px-2 hover:bg-canvas">
@@ -87,6 +92,8 @@
             @yield('content')
         </main>
     </div>
+
+    @include('admin.search.dialog')
 
     <dialog data-confirm-dialog aria-labelledby="confirm-title" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg p-5 text-ink shadow-xl backdrop:bg-ink/40">
         <h2 id="confirm-title" class="text-base font-semibold">Delete permanently?</h2>

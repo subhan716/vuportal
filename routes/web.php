@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\InquiryController as AdminInquiryController;
 use App\Http\Controllers\Admin\ListController as AdminListController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Admin\SearchController as AdminSearchController;
 use App\Http\Controllers\Admin\SliderController as AdminSliderController;
 use App\Http\Controllers\Admin\SuccessStoryController as AdminSuccessStoryController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -92,6 +93,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
         Route::post('/still-here', [AdminAuthController::class, 'stillHere'])->name('still-here');
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/search', AdminSearchController::class)->middleware('throttle:120,1')->name('search');
         Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
         Route::delete('/profile/photo', [AdminProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
@@ -100,6 +102,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::middleware('admin:super_admin,content_manager')->group(function () {
             Route::get('/pages/{page}/{section?}', [AdminPageController::class, 'edit'])->name('pages.edit');
+            Route::post('/pages/{page}/{section}/preview', [AdminPageController::class, 'preview'])->middleware('throttle:120,1')->name('pages.preview');
             Route::put('/pages/{page}/{section}', [AdminPageController::class, 'update'])->name('pages.update');
             Route::resource('sliders', AdminSliderController::class)->except(['show']);
             Route::resource('important-dates', AdminImportantDateController::class)->except(['show']);
