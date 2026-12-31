@@ -7,9 +7,9 @@ use App\Models\Event;
 use App\Models\EventPhoto;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
-use App\Services\ItemRemover;
 use App\Services\ListOrder;
 use App\Services\PhotoStorage;
+use App\Services\Trash;
 use App\Services\UniqueSlug;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -131,7 +131,7 @@ class EventController extends Controller
 
     public function destroyPhoto(EventPhoto $photo): RedirectResponse
     {
-        $event = $photo->event;
+        $event = $photo->event ?? abort(404);
 
         if ($event->is_active && $event->photos()->count() === 1) {
             return redirect()->route('admin.events.edit', $event)->with('error', 'An event on the website needs at least one photo. Add another photo first, or hide the event.');
@@ -148,12 +148,9 @@ class EventController extends Controller
         return redirect()->route('admin.events.edit', $event)->with('success', 'Photo deleted.');
     }
 
-    public function destroy(Event $event): RedirectResponse
+    public function destroy(Request $request, Event $event): RedirectResponse
     {
-        ItemRemover::delete($event);
-        ActivityLogger::log('deleted_event', null, "Deleted event: {$event->title}");
-
-        return redirect()->to(AdminList::url('events'))->with('success', "“{$event->title}” deleted.");
+        return redirect()->to(AdminList::url('events'))->with('success', Trash::deleteOne($request->boolean('permanently'), $event));
     }
 
     /**

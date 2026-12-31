@@ -118,7 +118,7 @@
                             </div>
                         </form>
                         <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
-                            <form action="{{ route('admin.inquiries.destroy', [$selected, ...$filters]) }}" method="POST" data-confirm="The message from {{ $selected->name }} and its notes will be deleted.">
+                            <form action="{{ route('admin.inquiries.destroy', [$selected, ...$filters]) }}" method="POST" data-trash data-confirm-title="Delete the message from {{ $selected->name }}?" data-confirm="{{ \App\Services\Trash::NOTICE }}">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="admin-btn min-h-10 text-red-700"><x-admin.icon name="trash" class="h-4 w-4" /> Delete</button>

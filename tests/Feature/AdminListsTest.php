@@ -94,9 +94,10 @@ class AdminListsTest extends TestCase
         $change('show')->assertSee('now shown');
         $this->assertTrue($first->fresh()->is_active && $second->fresh()->is_active);
 
-        $change('delete')->assertSee('deleted.');
-        $this->assertSame([null, null], [$first->fresh(), $second->fresh()]);
-        $this->assertNotNull($other->fresh());
+        $change('delete')->assertSee('moved to Recently deleted.');
+        $this->assertSoftDeleted($first);
+        $this->assertSoftDeleted($second);
+        $this->assertNotSoftDeleted($other);
         $this->assertStringEndsWith(': Item 1, Item 2', ActivityLog::latest('id')->value('description'));
         $change('delete')->assertSee('These items were already deleted.');
     }

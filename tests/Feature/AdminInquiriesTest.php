@@ -93,7 +93,7 @@ class AdminInquiriesTest extends TestCase
 
         $this->delete(route('admin.inquiries.destroy', $inquiry))->assertRedirect(route('admin.inquiries.index'));
 
-        $this->assertModelMissing($inquiry);
+        $this->assertSoftDeleted($inquiry);
     }
 
     public function test_the_export_follows_the_filter_and_disarms_formulas(): void

@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class FacultyMember extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = ['name', 'designation', 'qualification', 'department', 'email', 'campus', 'sort_order', 'is_active'];
 
     protected $casts = ['is_active' => 'boolean'];

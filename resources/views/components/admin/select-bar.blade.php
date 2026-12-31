@@ -1,5 +1,5 @@
-@props(['action'])
-{{-- Appears with the tick boxes. Each button asks first, then changes every selected row of this page. --}}
+@props(['action', 'buttons' => ['show' => 'Show', 'hide' => 'Hide', 'delete' => 'Delete']])
+{{-- Appears with the tick boxes. "buttons" are the actions, explained in initSelection. Each button asks first, then changes every selected row of this page. --}}
 
 <form id="selected-rows" action="{{ $action }}" method="POST" data-select-form hidden class="panel sticky bottom-4 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 shadow-lg">
     @csrf
@@ -11,8 +11,8 @@
     </div>
     <div class="flex flex-wrap gap-2">
         <button type="button" data-select-cancel class="admin-btn min-h-10">Cancel</button>
-        <button type="button" data-select-action="show" class="admin-btn min-h-10">Show</button>
-        <button type="button" data-select-action="hide" class="admin-btn min-h-10">Hide</button>
-        <button type="button" data-select-action="delete" class="admin-btn admin-btn-danger min-h-10">Delete</button>
+        @foreach ($buttons as $name => $label)
+            <button type="button" data-select-action="{{ $name }}" class="admin-btn min-h-10 {{ in_array($name, ['delete', 'purge'], true) ? 'admin-btn-danger' : '' }}">{{ $label }}</button>
+        @endforeach
     </div>
 </form>

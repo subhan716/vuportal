@@ -33,7 +33,7 @@
                             <div class="row-status"><x-admin.status-toggle :action="route('admin.lists.status', ['sliders', $slider->id])" :label="$slider->title" :active="$slider->is_active" /></div>
                             <div class="row-actions flex items-center">
                                 <a href="{{ route('admin.sliders.edit', $slider) }}" aria-label="Edit {{ $slider->title }}" title="Edit" class="icon-btn"><x-admin.icon name="edit" /></a>
-                                <form action="{{ route('admin.sliders.destroy', $slider) }}" method="POST" data-confirm="“{{ $slider->title }}” will be removed from the homepage. To take it off for a while, hide it instead." data-confirm-title="Delete this slide?">
+                                <form action="{{ route('admin.sliders.destroy', $slider) }}" method="POST" data-trash data-confirm="{{ \App\Services\Trash::NOTICE }}" data-confirm-title="Delete “{{ $slider->title }}”?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" aria-label="Delete {{ $slider->title }}" title="Delete" class="icon-btn icon-btn-danger"><x-admin.icon name="trash" /></button>

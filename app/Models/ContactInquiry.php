@@ -5,9 +5,12 @@ namespace App\Models;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ContactInquiry extends Model
 {
+    use SoftDeletes;
+
     public const STATUSES = ['new' => 'New', 'in_progress' => 'In progress', 'resolved' => 'Resolved'];
 
     protected $fillable = ['name', 'phone', 'email', 'inquiry', 'status', 'admin_notes'];

@@ -1,7 +1,7 @@
 @aware(['list', 'items', 'name', 'cards' => null])
-@props(['item', 'index', 'label', 'detail' => null, 'summary' => null, 'cells' => [], 'view' => null, 'first', 'confirm', 'icon' => 'image', 'color' => null])
+@props(['item', 'index', 'label', 'detail' => null, 'summary' => null, 'cells' => [], 'view' => null, 'first', 'icon' => 'image', 'color' => null])
 {{-- "detail" is the line under the label, "summary" replaces the extra columns on phones, "view" is the public page,
-     "first" says what being first means, and "confirm" what deleting does. The slot holds the photo.
+     "first" says what being first means. The slot holds the photo.
      Without one, a card shows "icon" on "color". --}}
 
 @php($isSortable = ! $list->isFiltered() && $items->total() > 1)
@@ -50,7 +50,7 @@
                         <button type="submit" class="menu-item">Move to the top</button>
                     </form>
                 @endif
-                <form action="{{ route("admin.{$name}.destroy", $item) }}" method="POST" class="mt-1 border-t border-line pt-1 first:mt-0 first:border-0 first:pt-0" data-confirm="{{ $confirm }} To take it off the website for a while, hide it instead." data-confirm-title="Delete “{{ $label }}”?">
+                <form action="{{ route("admin.{$name}.destroy", $item) }}" method="POST" class="mt-1 border-t border-line pt-1 first:mt-0 first:border-0 first:pt-0" data-trash data-confirm="{{ \App\Services\Trash::NOTICE }}" data-confirm-title="Delete “{{ $label }}”?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="menu-item text-red-700">Delete</button>

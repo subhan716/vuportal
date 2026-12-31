@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Achiever extends Model
 {
+    use SoftDeletes;
+
     public const array TYPES = ['gold_medalist' => 'Gold medalists', 'position_holder' => 'Position holders'];
 
     /**

@@ -8,6 +8,7 @@ use App\Models\DegreeLevel;
 use App\Services\ActivityLogger;
 use App\Services\PhotoStorage;
 use App\Services\TextLines;
+use App\Services\Trash;
 use App\Services\UniqueSlug;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -62,13 +63,9 @@ class DegreeFacultyController extends Controller
         return redirect()->route('admin.degree-faculties.index')->with('success', "“{$degreeFaculty->name}” saved.");
     }
 
-    public function destroy(DegreeFaculty $degreeFaculty): RedirectResponse
+    public function destroy(Request $request, DegreeFaculty $degreeFaculty): RedirectResponse
     {
-        $degreeFaculty->delete();
-        array_map(PhotoStorage::delete(...), [$degreeFaculty->photo_path, $degreeFaculty->poster_path]);
-        ActivityLogger::log('deleted_degree_faculty', null, "Deleted faculty: {$degreeFaculty->name}");
-
-        return redirect()->route('admin.degree-faculties.index')->with('success', "“{$degreeFaculty->name}” deleted.");
+        return redirect()->route('admin.degree-faculties.index')->with('success', Trash::deleteOne($request->boolean('permanently'), $degreeFaculty));
     }
 
     /**

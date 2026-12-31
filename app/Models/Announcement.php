@@ -5,12 +5,13 @@ namespace App\Models;
 use Database\Factories\AnnouncementFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 class Announcement extends Model
 {
     /** @use HasFactory<AnnouncementFactory> */
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /**
      * Where the button can lead, with the route of each page. "other" uses link_url.

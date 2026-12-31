@@ -77,7 +77,7 @@ class AdminSearch
 
         foreach (AdminMenu::sidebar($user) as ['links' => $links]) {
             foreach ($links as $link) {
-                $screens[] = $this->entry('Screens', $link['icon'], $link['label'], null, $link['url'], $link['route'] === 'admin.activity-logs.index' ? 'history changes sign-ins' : '');
+                $screens[] = $this->entry('Screens', $link['icon'], $link['label'], null, $link['url'], ['admin.activity-logs.index' => 'history changes sign-ins', 'admin.trash.index' => 'trash bin restore undo removed'][$link['route']] ?? '');
             }
         }
 

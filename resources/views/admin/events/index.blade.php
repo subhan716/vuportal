@@ -24,7 +24,7 @@
             @foreach ($events as $event)
                 @php($photos = $event->photos_count.' '.Str::plural('photo', $event->photos_count))
                 <x-admin.list-row :item="$event" :index="$loop->index" :label="$event->title" :detail="$event->subtitle !== $event->title ? $event->subtitle : null" :summary="$photos" :cells="[$event->starts_on?->format('j M Y') ?? 'No date', $event->photos_count]"
-                                  :view="route('campus.event', $event->slug)" first="first on the homepage and in the gallery" :confirm="'The event and its '.$photos.' will be deleted for good.'">
+                                  :view="route('campus.event', $event->slug)" first="first on the homepage and in the gallery">
                     @if ($event->coverPath())
                         <x-photo :path="$event->coverPath()" alt="" :widths="[640]" sizes="18rem" draggable="false" :style="$event->coverPosition()" class="h-full w-full object-cover" />
                     @endif

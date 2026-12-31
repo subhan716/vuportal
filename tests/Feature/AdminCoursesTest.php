@@ -58,7 +58,7 @@ class AdminCoursesTest extends TestCase
         $this->get(route('admin.courses.index'))->assertOk()->assertSeeInOrder(['Second', 'First']);
         $this->assertSame(1, $first->modules()->sole()->sort_order);
 
-        $this->delete(route('admin.courses.destroy', $second))->assertRedirect();
+        $this->delete(route('admin.courses.destroy', $second), ['permanently' => '1'])->assertRedirect();
         $this->assertDatabaseMissing('course_modules', ['title' => 'Gone']);
         $this->assertDatabaseHas('course_modules', ['title' => 'Kept']);
     }

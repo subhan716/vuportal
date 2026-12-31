@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 /**
@@ -11,6 +12,8 @@ use Illuminate\Support\Str;
  */
 class DegreeLevel extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = ['name', 'url', 'programs', 'sort_order', 'is_active'];
 
     protected $casts = ['programs' => 'array', 'is_active' => 'boolean'];

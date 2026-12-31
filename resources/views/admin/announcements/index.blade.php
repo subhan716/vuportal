@@ -36,7 +36,7 @@
                 @php($place = $announcement->in_popup ? ($announcement->in_bar ? 'Popup and bar' : 'Popup') : 'Bar')
                 <x-admin.list-row :item="$announcement" :index="$loop->index" :label="$announcement->title" :detail="$announcement->id === $popup?->id ? 'This popup opens now' : null" :icon="$announcement->look()['icon']" :color="$announcement->look()['accent']"
                                   :summary="$announcement->look()['label'].' · '.$place.' · '.$announcement->stateLabel()" :cells="[$announcement->look()['label'], $place, $announcement->stateLabel()]"
-                                  first="first, so its popup opens before the others" confirm="The announcement and its poster will be deleted for good.">
+                                  first="first, so its popup opens before the others">
                     @if ($announcement->image_path)
                         <x-photo :path="$announcement->image_path" alt="" :widths="[640]" sizes="18rem" draggable="false" class="h-full w-full object-cover" />
                     @endif

@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 class ImportantDate extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = ['date_label', 'title', 'url', 'is_external', 'sort_order', 'is_active'];
 
     protected $casts = ['is_external' => 'boolean', 'is_active' => 'boolean'];

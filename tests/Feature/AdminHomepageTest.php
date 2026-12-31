@@ -100,7 +100,7 @@ class AdminHomepageTest extends TestCase
         Storage::disk('public')->assertMissing($oldPhoto);
         $this->get(route('home'))->assertDontSee('data-caption="First"', false);
 
-        $this->delete(route('admin.sliders.destroy', $second))->assertRedirect();
+        $this->delete(route('admin.sliders.destroy', $second), ['permanently' => '1'])->assertRedirect();
         Storage::disk('public')->assertMissing(substr($second->image_path, 8));
         $this->get(route('home'))->assertOk();
     }

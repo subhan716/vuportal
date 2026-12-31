@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Slider;
 use App\Services\ActivityLogger;
 use App\Services\PhotoStorage;
+use App\Services\Trash;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,13 +65,9 @@ class SliderController extends Controller
         return redirect()->route('admin.sliders.index')->with('success', 'Slide saved.');
     }
 
-    public function destroy(Slider $slider): RedirectResponse
+    public function destroy(Request $request, Slider $slider): RedirectResponse
     {
-        $slider->delete();
-        PhotoStorage::delete($slider->image_path);
-        ActivityLogger::log('deleted_slider', null, "Deleted slide: {$slider->title}");
-
-        return redirect()->route('admin.sliders.index')->with('success', 'Slide deleted.');
+        return redirect()->route('admin.sliders.index')->with('success', Trash::deleteOne($request->boolean('permanently'), $slider));
     }
 
     /**

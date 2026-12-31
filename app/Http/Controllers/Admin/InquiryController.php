@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ContactInquiry;
 use App\Services\ActivityLogger;
+use App\Services\Trash;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -66,11 +67,7 @@ class InquiryController extends Controller
 
     public function destroy(Request $request, ContactInquiry $inquiry): RedirectResponse
     {
-        $id = $inquiry->id;
-        $inquiry->delete();
-        ActivityLogger::log('deleted_inquiry', null, "Deleted inquiry #{$id}");
-
-        return redirect()->route('admin.inquiries.index', $this->filters($request))->with('success', 'Inquiry deleted.');
+        return redirect()->route('admin.inquiries.index', $this->filters($request))->with('success', Trash::deleteOne($request->boolean('permanently'), $inquiry));
     }
 
     private function inbox(Request $request, ?ContactInquiry $selected = null): View

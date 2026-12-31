@@ -259,6 +259,8 @@ function showError(message) {
 /** Forms with an inline confirm() or data-confirm ask in the shared dialog; every other form submits once. */
 function initForms() {
     const dialog = document.querySelector('[data-confirm-dialog]');
+    // Skips Recently deleted. It has to be ticked again every time.
+    const permanent = dialog?.querySelector('[data-confirm-permanent] input');
     let pending = null;
 
     // Without internet the browser would replace the page, and what was typed would be gone.
@@ -303,13 +305,25 @@ function initForms() {
             action.textContent = form.dataset.confirmAction ?? 'Delete';
             action.classList.toggle('admin-btn-danger', form.dataset.confirmSafe === undefined);
             action.classList.toggle('admin-btn-primary', form.dataset.confirmSafe !== undefined);
+            permanent.checked = false;
+            permanent.parentElement.hidden = form.dataset.trash === undefined;
             dialog.returnValue = '';
             dialog.showModal();
         });
     });
 
+    permanent?.addEventListener('change', () => {
+        dialog.querySelector('[data-confirm-action]').textContent = permanent.checked ? 'Delete permanently' : 'Delete';
+        dialog.querySelector('[data-confirm-message]').textContent = permanent.checked ? 'It is removed now, with any photos, and cannot be restored.' : pending.dataset.confirm;
+    });
+
     dialog?.addEventListener('close', () => {
         if (dialog.returnValue === 'confirm' && pending && !isOffline()) {
+            if (pending.dataset.trash !== undefined && permanent.checked) {
+                const field = document.createElement('input');
+                Object.assign(field, { type: 'hidden', name: 'permanently', value: '1' });
+                pending.append(field);
+            }
             submitOnce(pending);
             pending.submit();
         }
@@ -967,7 +981,7 @@ function initLivePreview() {
     });
 }
 
-/** Tick boxes on the rows of a list, to show, hide or delete several at once. */
+/** Tick boxes on the rows of a list, to show, hide, delete or restore several at once. */
 function initSelection() {
     const start = document.querySelector('[data-select-start]');
     const form = document.querySelector('[data-select-form]');
@@ -1029,13 +1043,16 @@ function initSelection() {
         const [verb, result] = {
             show: ['Show', 'Visitors will be able to see them on the website.'],
             hide: ['Hide', 'Visitors will no longer see them. Nothing is deleted.'],
-            delete: ['Delete', 'They will be deleted for good, with their photos.'],
+            delete: ['Delete', 'They move to Recently deleted, where you can restore them for 30 days.'],
+            restore: ['Restore', 'They go back to their lists. What was on the website stays hidden until you show it.'],
+            purge: ['Delete permanently', 'They are removed now, with any photos, and cannot be restored.'],
         }[action];
         form.elements.action.value = action;
-        form.dataset.confirmTitle = `${verb} ${chosen.length === 1 ? 'this item' : `these ${chosen.length} items`}?`;
+        form.dataset.confirmTitle = `${verb.split(' ')[0]} ${chosen.length === 1 ? 'this item' : `these ${chosen.length} items`}${action === 'purge' ? ' permanently' : ''}?`;
         form.dataset.confirm = `${names}. ${result}`;
         form.dataset.confirmAction = verb;
-        form.toggleAttribute('data-confirm-safe', action !== 'delete');
+        form.toggleAttribute('data-confirm-safe', !['delete', 'purge'].includes(action));
+        form.toggleAttribute('data-trash', action === 'delete');
         form.requestSubmit();
     }));
 }

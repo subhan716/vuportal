@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\SearchController as AdminSearchController;
 use App\Http\Controllers\Admin\SliderController as AdminSliderController;
 use App\Http\Controllers\Admin\SuccessStoryController as AdminSuccessStoryController;
+use App\Http\Controllers\Admin\TrashController as AdminTrashController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AdmissionsController;
 use App\Http\Controllers\CampusLifeController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SuccessStoryController;
+use App\Services\Trash;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -99,6 +101,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/profile/photo', [AdminProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
         Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('profile.password');
         Route::delete('/profile/devices', [AdminProfileController::class, 'signOutOtherDevices'])->name('profile.devices.destroy');
+        // Which types of items a person may open is checked by the controller.
+        Route::get('/trash', [AdminTrashController::class, 'index'])->name('trash.index');
+        Route::patch('/trash/selected', [AdminTrashController::class, 'updateMany'])->name('trash.selected');
+        Route::controller(AdminTrashController::class)->prefix('trash/{type}/{id}')->name('trash.')->where(['type' => implode('|', array_keys(Trash::TYPES)), 'id' => '[0-9]+'])->group(function () {
+            Route::patch('/', 'restore')->name('restore');
+            Route::delete('/', 'destroy')->name('destroy');
+        });
 
         Route::middleware('admin:super_admin,content_manager')->group(function () {
             Route::get('/pages/{page}/{section?}', [AdminPageController::class, 'edit'])->name('pages.edit');

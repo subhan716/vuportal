@@ -14,8 +14,8 @@ use App\Models\Slider;
 use App\Models\SuccessStory;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
-use App\Services\ItemRemover;
 use App\Services\ListOrder;
+use App\Services\Trash;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -85,6 +85,7 @@ class ListController extends Controller
 
         $first = $items->first();
         $isShown = $data['action'] === 'show';
+        $isPermanent = $request->boolean('permanently');
         $count = fn (int $number): string => $number.' '.Str::plural(self::SELECTABLE[$list], $number);
 
         // An event without a photo cannot be on the website.
@@ -93,12 +94,12 @@ class ListController extends Controller
 
         if ($items->isNotEmpty()) {
             if ($data['action'] === 'delete') {
-                ItemRemover::delete(...$items->all());
+                Trash::delete($isPermanent, ...$items->all());
             } else {
                 $items->each(fn (Model $item) => $item->update(['is_active' => $isShown]));
             }
 
-            $verb = ['show' => 'Showed', 'hide' => 'Hid', 'delete' => 'Deleted'][$data['action']];
+            $verb = ['show' => 'Showed', 'hide' => 'Hid', 'delete' => $isPermanent ? 'Permanently deleted' : 'Deleted'][$data['action']];
             ActivityLogger::log(
                 ($data['action'] === 'delete' ? 'deleted_' : 'updated_').$this->subject($first),
                 null,
@@ -112,7 +113,7 @@ class ListController extends Controller
         }
 
         return $items->isEmpty() ? $response : $response->with('success', $done.match ($data['action']) {
-            'delete' => ' deleted.',
+            'delete' => $isPermanent ? ' deleted permanently.' : ' moved to Recently deleted.',
             'hide' => ' now hidden.',
             'show' => $first instanceof Announcement ? ' now shown, each on its own days.' : ' now shown on the website.',
         });

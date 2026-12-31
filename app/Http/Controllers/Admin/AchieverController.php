@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Achiever;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
-use App\Services\ItemRemover;
 use App\Services\ListOrder;
 use App\Services\PhotoStorage;
+use App\Services\Trash;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -75,12 +75,9 @@ class AchieverController extends Controller
         return $this->toList($achiever, "“{$achiever->name}” saved.");
     }
 
-    public function destroy(Achiever $achiever): RedirectResponse
+    public function destroy(Request $request, Achiever $achiever): RedirectResponse
     {
-        ItemRemover::delete($achiever);
-        ActivityLogger::log('deleted_achiever', null, "Deleted achiever: {$achiever->name}");
-
-        return $this->toList($achiever, "“{$achiever->name}” deleted.");
+        return $this->toList($achiever, Trash::deleteOne($request->boolean('permanently'), $achiever));
     }
 
     private function form(Achiever $achiever): View

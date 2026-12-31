@@ -19,7 +19,7 @@
         <x-admin.list-table :list="$list" :items="$members" name="faculty" heading="Name" :columns="['Job title' => 'minmax(0,14rem)', 'Email' => 'minmax(0,14rem)']">
             @foreach ($members as $member)
                 <x-admin.list-row :item="$member" :index="$loop->index" :label="$member->name" :summary="collect([$member->designation, $member->email])->filter()->join(', ')" :cells="[$member->designation, $member->email]"
-                                  first="first on the Faculty page" confirm="This person will be deleted for good." />
+                                  first="first on the Faculty page" />
             @endforeach
         </x-admin.list-table>
     @endif

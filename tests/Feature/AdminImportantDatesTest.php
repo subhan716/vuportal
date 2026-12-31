@@ -60,6 +60,6 @@ class AdminImportantDatesTest extends TestCase
         $this->get(route('home'))->assertDontSee('Admissions open');
 
         $this->delete(route('admin.important-dates.destroy', $item))->assertRedirect();
-        $this->assertModelMissing($item);
+        $this->assertSoftDeleted($item);
     }
 }

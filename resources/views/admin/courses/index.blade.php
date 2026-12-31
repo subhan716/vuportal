@@ -20,7 +20,7 @@
             @foreach ($courses as $course)
                 @php($outline = $course->modules_count ? $course->modules_count.' '.Str::plural('section', $course->modules_count) : 'None')
                 <x-admin.list-row :item="$course" :index="$loop->index" icon="book" color="#cfe1f7" :label="$course->title" :summary="collect([$course->duration, $course->modules_count ? $outline : 'No outline yet'])->filter()->join(', ')" :cells="[$course->duration, $outline]"
-                                  :view="route('programs.show', $course->slug)" first="the first course on the website" confirm="The course and its outline will be deleted for good.">
+                                  :view="route('programs.show', $course->slug)" first="the first course on the website">
                     @if ($course->image_path)
                         <x-photo :path="$course->image_path" alt="" :widths="[480]" sizes="6rem" draggable="false" class="h-full w-full object-cover" />
                     @endif

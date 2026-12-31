@@ -102,6 +102,10 @@
     <dialog data-confirm-dialog aria-labelledby="confirm-title" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg p-5 text-ink shadow-xl backdrop:bg-black/50">
         <h2 id="confirm-title" class="text-base font-semibold">Delete permanently?</h2>
         <p data-confirm-message class="mt-2 text-muted"></p>
+        <label data-confirm-permanent hidden class="mt-4 flex min-h-11 cursor-pointer items-center gap-3 rounded-md bg-canvas px-3 py-2">
+            <input type="checkbox" autocomplete="off" class="h-5 w-5 shrink-0 cursor-pointer accent-red-700">
+            <span><span class="font-medium">Delete permanently.</span> <span class="text-muted">This can't be undone.</span></span>
+        </label>
         <form method="dialog" class="mt-5 flex justify-end gap-2">
             <button value="cancel" class="admin-btn" autofocus>Cancel</button>
             <button value="confirm" data-confirm-action class="admin-btn admin-btn-danger">Delete</button>

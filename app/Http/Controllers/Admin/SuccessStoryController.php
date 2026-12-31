@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\SuccessStory;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
-use App\Services\ItemRemover;
 use App\Services\ListOrder;
 use App\Services\PhotoStorage;
+use App\Services\Trash;
 use App\Services\UniqueSlug;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -70,12 +70,9 @@ class SuccessStoryController extends Controller
         return redirect()->to(AdminList::url('success-stories'))->with('success', "“{$successStory->name}” saved.");
     }
 
-    public function destroy(SuccessStory $successStory): RedirectResponse
+    public function destroy(Request $request, SuccessStory $successStory): RedirectResponse
     {
-        ItemRemover::delete($successStory);
-        ActivityLogger::log('deleted_success_story', null, "Deleted story: {$successStory->name}");
-
-        return redirect()->to(AdminList::url('success-stories'))->with('success', "“{$successStory->name}” deleted.");
+        return redirect()->to(AdminList::url('success-stories'))->with('success', Trash::deleteOne($request->boolean('permanently'), $successStory));
     }
 
     /**

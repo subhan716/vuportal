@@ -72,7 +72,7 @@ class AdminEventsTest extends TestCase
         $this->assertSame($second->image_path, $event->fresh()->coverPath());
         $this->delete(route('admin.events.photos.destroy', $second))->assertSessionHas('error');
 
-        $this->delete(route('admin.events.destroy', $event))->assertRedirect();
+        $this->delete(route('admin.events.destroy', $event), ['permanently' => '1'])->assertRedirect();
         Storage::disk('public')->assertMissing(substr($second->image_path, 8));
         $this->assertModelMissing($event);
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ImportantDate;
 use App\Services\ActivityLogger;
+use App\Services\Trash;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,12 +59,9 @@ class ImportantDateController extends Controller
         return redirect()->route('admin.important-dates.index')->with('success', "“{$importantDate->title}” saved.");
     }
 
-    public function destroy(ImportantDate $importantDate): RedirectResponse
+    public function destroy(Request $request, ImportantDate $importantDate): RedirectResponse
     {
-        $importantDate->delete();
-        ActivityLogger::log('deleted_important_date', null, "Deleted important date: {$importantDate->title}");
-
-        return redirect()->route('admin.important-dates.index')->with('success', "“{$importantDate->title}” deleted.");
+        return redirect()->route('admin.important-dates.index')->with('success', Trash::deleteOne($request->boolean('permanently'), $importantDate));
     }
 
     /**

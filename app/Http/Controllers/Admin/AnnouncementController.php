@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
-use App\Services\ItemRemover;
 use App\Services\ListOrder;
 use App\Services\PhotoStorage;
+use App\Services\Trash;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -83,12 +83,9 @@ class AnnouncementController extends Controller
         return $this->saved($announcement);
     }
 
-    public function destroy(Announcement $announcement): RedirectResponse
+    public function destroy(Request $request, Announcement $announcement): RedirectResponse
     {
-        ItemRemover::delete($announcement);
-        ActivityLogger::log('deleted_announcement', null, "Deleted announcement: {$announcement->title}");
-
-        return redirect()->to(AdminList::url('announcements'))->with('success', "“{$announcement->title}” deleted.");
+        return redirect()->to(AdminList::url('announcements'))->with('success', Trash::deleteOne($request->boolean('permanently'), $announcement));
     }
 
     private function saved(Announcement $announcement): RedirectResponse

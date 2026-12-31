@@ -19,7 +19,7 @@
         <x-admin.list-table :list="$list" cards="compact" :items="$stories" name="success-stories" heading="Graduate" :columns="['Story' => '9rem']">
             @foreach ($stories as $story)
                 <x-admin.list-row :item="$story" :index="$loop->index" :label="$story->name" :detail="$story->subtitle" :summary="$story->kind()" :cells="[$story->kind()]" :view="$story->hasArticle() ? $story->link() : null"
-                                  first="the first graduate on the homepage" :confirm="$story->hasArticle() ? 'The graduate and the full story will be deleted for good.' : 'This graduate will be deleted for good.'">
+                                  first="the first graduate on the homepage">
                     <x-photo :path="$story->image_path" alt="" :widths="[360]" sizes="6rem" draggable="false" :style="'object-position: '.$story->image_focus.'% 0%'" class="h-full w-full object-cover" />
                 </x-admin.list-row>
             @endforeach

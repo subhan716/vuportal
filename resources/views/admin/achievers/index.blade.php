@@ -24,7 +24,7 @@
             @foreach ($achievers as $achiever)
                 @php($convocation = Str::ucfirst($achiever->convocation_group ?? ''))
                 <x-admin.list-row :item="$achiever" :index="$loop->index" :label="$achiever->name" :detail="$achiever->degree" :summary="collect([$convocation, $achiever->cgpa ? 'CGPA '.$achiever->cgpa : null])->filter()->join(', ')" :cells="[$convocation, $achiever->cgpa]"
-                                  first="first in this list" confirm="This achiever will be deleted for good.">
+                                  first="first in this list">
                     <x-photo :path="$achiever->photoPath()" alt="" :widths="[320]" sizes="6rem" draggable="false" :style="'object-position: '.$achiever->photo_focus.'% 15%'" class="h-full w-full object-cover" />
                 </x-admin.list-row>
             @endforeach

@@ -7,10 +7,10 @@ use App\Models\Course;
 use App\Models\CourseModule;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
-use App\Services\ItemRemover;
 use App\Services\ListOrder;
 use App\Services\PhotoStorage;
 use App\Services\TextLines;
+use App\Services\Trash;
 use App\Services\UniqueSlug;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -66,12 +66,9 @@ class CourseController extends Controller
         return redirect()->route('admin.courses.edit', $course)->with('success', 'Course saved.');
     }
 
-    public function destroy(Course $course): RedirectResponse
+    public function destroy(Request $request, Course $course): RedirectResponse
     {
-        ItemRemover::delete($course);
-        ActivityLogger::log('deleted_course', null, "Deleted course: {$course->title}");
-
-        return redirect()->to(AdminList::url('courses'))->with('success', "“{$course->title}” deleted.");
+        return redirect()->to(AdminList::url('courses'))->with('success', Trash::deleteOne($request->boolean('permanently'), $course));
     }
 
     public function storeModule(Request $request, Course $course): RedirectResponse
@@ -87,6 +84,7 @@ class CourseController extends Controller
 
     public function updateModule(Request $request, CourseModule $module): RedirectResponse
     {
+        abort_if($module->course === null, 404);
         $module->update($this->validatedModule($request));
         ActivityLogger::log('updated_course_module', $module->course, "Updated “{$module->title}” in the {$module->course->title} outline");
 
@@ -108,6 +106,7 @@ class CourseController extends Controller
 
     public function destroyModule(CourseModule $module): RedirectResponse
     {
+        abort_if($module->course === null, 404);
         $module->delete();
         ActivityLogger::log('deleted_course_module', $module->course, "Deleted “{$module->title}” from the {$module->course->title} outline");
 

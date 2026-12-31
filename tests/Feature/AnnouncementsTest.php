@@ -78,7 +78,7 @@ class AnnouncementsTest extends TestCase
         $this->patch(route('admin.lists.status', ['announcements', $announcement->id]), ['is_active' => '0'])->assertSessionHas('success');
         $this->get(route('home'))->assertDontSee('data-popup', false);
 
-        $this->delete(route('admin.announcements.destroy', $announcement))->assertSessionHas('success');
+        $this->delete(route('admin.announcements.destroy', $announcement), ['permanently' => '1'])->assertSessionHas('success');
         $this->assertDatabaseEmpty('announcements');
     }
 

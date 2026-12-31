@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DegreeLevel;
 use App\Services\ActivityLogger;
 use App\Services\TextLines;
+use App\Services\Trash;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -40,12 +41,9 @@ class DegreeLevelController extends Controller
         return redirect()->route('admin.degree-faculties.index')->with('success', "“{$degreeLevel->name}” saved.");
     }
 
-    public function destroy(DegreeLevel $degreeLevel): RedirectResponse
+    public function destroy(Request $request, DegreeLevel $degreeLevel): RedirectResponse
     {
-        $degreeLevel->delete();
-        ActivityLogger::log('deleted_degree_level', null, "Deleted degree level: {$degreeLevel->name}");
-
-        return redirect()->route('admin.degree-faculties.index')->with('success', "“{$degreeLevel->name}” deleted.");
+        return redirect()->route('admin.degree-faculties.index')->with('success', Trash::deleteOne($request->boolean('permanently'), $degreeLevel));
     }
 
     /**

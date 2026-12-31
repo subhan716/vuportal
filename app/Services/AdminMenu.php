@@ -55,10 +55,13 @@ class AdminMenu
             ] : []],
             ['heading' => 'Text and photos on pages', 'links' => $isManager ? array_map(self::editorLink(...), ['home', 'admissions', 'about', 'facilities', 'contact', 'headings']) : []],
             ['heading' => 'On every page', 'links' => $isManager ? array_map(self::editorLink(...), ['frame', 'search']) : []],
-            ['heading' => 'Admin', 'links' => $isSuperAdmin ? [
-                self::link('Admin users', 'shield', 'users'),
-                self::link('Activity log', 'history', 'activity-logs'),
-            ] : []],
+            ['heading' => 'Admin', 'links' => [
+                self::link('Recently deleted', 'trash', 'trash'),
+                ...($isSuperAdmin ? [
+                    self::link('Admin users', 'shield', 'users'),
+                    self::link('Activity log', 'history', 'activity-logs'),
+                ] : []),
+            ]],
         ], fn (array $group): bool => $group['links'] !== []));
     }
 

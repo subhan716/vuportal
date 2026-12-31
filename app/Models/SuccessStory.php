@@ -6,12 +6,15 @@ use App\Services\TextLines;
 use App\Services\TextRepair;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * A graduate shown on the homepage. One with an article also has a page of their own.
  */
 class SuccessStory extends Model
 {
+    use SoftDeletes;
+
     /** Where a graduate without an article can lead. */
     public const array LINKS = [
         '' => 'Nowhere, show the photo only',

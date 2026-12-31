@@ -43,7 +43,7 @@ class AdminPeopleTest extends TestCase
         $this->get(route('campus.gold-medalists'))->assertDontSee('New Medalist');
         Storage::disk('public')->assertExists($photo);
 
-        $this->delete(route('admin.achievers.destroy', $achiever))->assertRedirect(route('admin.achievers.index', ['type' => 'position_holder']));
+        $this->delete(route('admin.achievers.destroy', $achiever), ['permanently' => '1'])->assertRedirect(route('admin.achievers.index', ['type' => 'position_holder']));
         Storage::disk('public')->assertMissing($photo);
     }
 

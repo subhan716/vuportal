@@ -4,10 +4,13 @@ namespace App\Models;
 
 use App\Services\TextRepair;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 class Event extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = ['title', 'subtitle', 'starts_on', 'ends_on', 'is_announced', 'slug', 'thumbnail_path', 'cover_path', 'cover_focus', 'description', 'legacy_path', 'sort_order', 'is_active'];
 
     protected $casts = ['starts_on' => 'date', 'ends_on' => 'date', 'is_announced' => 'boolean', 'is_active' => 'boolean'];

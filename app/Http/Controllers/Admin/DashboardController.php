@@ -15,6 +15,7 @@ use App\Models\ImportantDate;
 use App\Models\Slider;
 use App\Models\SuccessStory;
 use App\Models\User;
+use App\Services\Trash;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -25,6 +26,8 @@ class DashboardController extends Controller
 {
     public function index(Request $request): View
     {
+        Trash::removeExpired();
+
         $user = $request->user();
         $managesContent = $user->hasRole('content_manager');
         $managesInquiries = $user->hasRole('inquiry_officer');
