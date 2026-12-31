@@ -33,6 +33,28 @@ function initSidebar() {
     });
 }
 
+/** Dark mode. The choice is kept in this browser, and the layout applies it before the page is painted. */
+function initTheme() {
+    const button = document.querySelector('[data-theme-toggle]');
+    const root = document.documentElement;
+    const apply = (theme) => {
+        root.dataset.theme = theme;
+        button?.setAttribute('aria-pressed', String(theme === 'dark'));
+    };
+
+    apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+    button?.addEventListener('click', () => {
+        apply(root.dataset.theme === 'dark' ? 'light' : 'dark');
+        try {
+            localStorage.setItem('admin-theme', root.dataset.theme);
+        } catch {
+            // Without storage, the choice lasts until the next page.
+        }
+    });
+    // Other open tabs follow.
+    window.addEventListener('storage', (event) => event.key === 'admin-theme' && apply(event.newValue === 'dark' ? 'dark' : 'light'));
+}
+
 /** Remembers which groups of the menu are folded. The layout applies it before the page is painted. */
 function initNavGroups() {
     document.querySelectorAll('[data-nav-group] > summary').forEach((summary) => summary.addEventListener('click', () => {
@@ -1108,7 +1130,30 @@ function initStoryForm() {
 /** Choosing a filter applies it straight away. */
 function initListFilters() {
     document.querySelectorAll('[data-filter-form] select').forEach((select) => {
-        select.addEventListener('change', () => select.form.requestSubmit());
+        select.addEventListener('change', () => {
+            if (select.name === 'period' && select.value && select.form.elements.date) {
+                select.form.elements.date.value = '';
+            }
+            select.form.requestSubmit();
+        });
+    });
+    document.querySelectorAll('[data-filter-form] input[type="date"]').forEach((input) => {
+        let isTyping = false;
+        const apply = () => {
+            if (input.value === input.defaultValue || !input.checkValidity()) {
+                return;
+            }
+            // One day and a longer period would often have nothing in common.
+            if (input.value && input.form.elements.period) {
+                input.form.elements.period.value = '';
+            }
+            input.form.requestSubmit();
+        };
+        // A typed date is complete only after leaving the box, but one picked from the calendar is ready.
+        input.addEventListener('keydown', () => (isTyping = true));
+        input.addEventListener('pointerdown', () => (isTyping = false));
+        input.addEventListener('change', () => isTyping || apply());
+        input.addEventListener('blur', apply);
     });
 }
 
@@ -1288,6 +1333,7 @@ function focusFirstError() {
 initForms();
 initSidebar();
 initNavGroups();
+initTheme();
 initQuickSearch();
 initInquiryCheck();
 initSessionLimits();

@@ -13,6 +13,8 @@ use Illuminate\Support\Carbon;
 
 class ActivityLogController extends Controller
 {
+    private const int PER_PAGE = 10;
+
     private const array PERIODS = ['1' => 'Today', '7' => 'Last 7 days', '30' => 'Last 30 days'];
 
     public function index(Request $request): View
@@ -21,6 +23,7 @@ class ActivityLogController extends Controller
             'person' => ['label' => 'Person', 'all' => 'Everyone', 'options' => User::orderBy('name')->pluck('name', 'id')->all()],
             'kind' => ['label' => 'Kind of activity', 'all' => 'All activity', 'options' => array_column(ActivityLog::KINDS, 'label', 'key')],
             'period' => ['label' => 'Period', 'all' => 'Any time', 'options' => self::PERIODS],
+            'date' => ['label' => 'Date'],
         ]);
 
         $logs = $list->search(ActivityLog::with('user'), ['description'])
@@ -29,13 +32,16 @@ class ActivityLogController extends Controller
             ->when($list->chosen['period'] ?? null, fn (Builder $query, string $days) => $query->where(
                 'created_at', '>=', Carbon::today(config('app.display_timezone'))->subDays((int) $days - 1)->utc(),
             ))
+            ->when($list->chosen['date'] ?? null, function (Builder $query, string $date): void {
+                $day = Carbon::parse($date, config('app.display_timezone'))->startOfDay();
+                $query->where('created_at', '>=', $day->copy()->utc())->where('created_at', '<', $day->copy()->addDay()->utc());
+            })
             ->latest('created_at')->latest('id')
-            ->paginate(25)->withQueryString();
+            ->paginate(self::PER_PAGE)->withQueryString();
 
         return view('admin.activity-logs.index', [
             'list' => $list,
             'logs' => $logs,
-            'days' => $logs->getCollection()->groupBy(fn (ActivityLog $log): string => $log->localTime()->toDateString()),
         ]);
     }
 }

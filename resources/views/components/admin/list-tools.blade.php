@@ -15,7 +15,11 @@
         </div>
         @foreach ($list->filters as $key => $filter)
             <label for="filter-{{ $key }}" class="sr-only">{{ $filter['label'] }}</label>
-            <select id="filter-{{ $key }}" name="{{ $key }}" class="admin-input min-h-10 w-auto min-w-0 py-1.5 max-sm:flex-1">
+            @if (! isset($filter['options']))
+                <input id="filter-{{ $key }}" type="date" name="{{ $key }}" value="{{ $list->chosen[$key] ?? '' }}" min="2000-01-01" max="{{ now(config('app.display_timezone'))->toDateString() }}" title="{{ $filter['label'] }}" class="admin-input min-h-10 w-auto min-w-0 py-1.5 max-sm:flex-1 max-sm:basis-2/5">
+                @continue
+            @endif
+            <select id="filter-{{ $key }}" name="{{ $key }}" class="admin-input min-h-10 w-auto min-w-0 py-1.5 max-sm:flex-1 max-sm:basis-2/5">
                 <option value="">{{ $filter['all'] }}</option>
                 @foreach ($filter['options'] as $value => $option)
                     <option value="{{ $value }}" @selected(($list->chosen[$key] ?? null) === (string) $value)>{{ $option }}</option>
@@ -28,9 +32,9 @@
     </form>
     <div class="flex flex-wrap gap-2">
         @if ($cards)
-            <div role="group" aria-label="Show the list as" class="flex rounded-md bg-[#e9ecf1] p-1">
+            <div role="group" aria-label="Show the list as" class="flex rounded-md bg-line p-1">
                 @foreach (['table' => 'Table', 'cards' => 'Cards'] as $view => $name)
-                    <button type="button" data-view-button="{{ $view }}" title="{{ $name }}" aria-pressed="{{ $view === 'cards' ? 'true' : 'false' }}" class="inline-flex min-h-8 items-center gap-1.5 rounded px-2.5 font-medium text-muted aria-pressed:bg-white aria-pressed:text-accent aria-pressed:shadow-sm"><x-admin.icon :name="$view" class="h-4 w-4" /> <span class="sm:max-2xl:sr-only">{{ $name }}</span></button>
+                    <button type="button" data-view-button="{{ $view }}" title="{{ $name }}" aria-pressed="{{ $view === 'cards' ? 'true' : 'false' }}" class="inline-flex min-h-8 items-center gap-1.5 rounded px-2.5 font-medium text-muted aria-pressed:bg-surface aria-pressed:text-accent aria-pressed:shadow-sm"><x-admin.icon :name="$view" class="h-4 w-4" /> <span class="sm:max-2xl:sr-only">{{ $name }}</span></button>
                 @endforeach
             </div>
         @endif

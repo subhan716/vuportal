@@ -4,19 +4,21 @@
 @section('page-title', 'Admin users')
 
 @section('content')
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-muted">People who can sign in to this panel, and what each of them can do.</p>
-        <a href="{{ route('admin.users.create') }}" class="admin-btn admin-btn-primary min-h-10"><x-admin.icon name="plus" /> Add admin</a>
-    </div>
+    <x-admin.banner title="Admin users" icon="shield" tone="navy" class="mb-5">
+        <p>People who can sign in to this panel, and what each of them can do.</p>
+        <x-slot:actions>
+            <a href="{{ route('admin.users.create') }}" class="banner-btn"><x-admin.icon name="plus" class="h-4 w-4" /> Add admin</a>
+        </x-slot:actions>
+    </x-admin.banner>
 
-    <div class="panel">
+    <div class="dash-card">
         <div aria-hidden="true" class="hidden grid-cols-[minmax(0,1fr)_9rem_10.5rem_5rem_7rem] items-center gap-x-3 border-b border-line px-4 py-2.5 text-xs font-medium text-muted md:grid">
             <span>Name</span><span>Role</span><span>Last sign-in</span><span>Access</span><span></span>
         </div>
         <ul class="divide-y divide-line">
             @foreach ($users as $user)
                 @php($isSelf = $user->is(auth()->user()))
-                <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 last:rounded-b-lg hover:bg-canvas/60 md:grid-cols-[minmax(0,1fr)_9rem_10.5rem_5rem_7rem]">
+                <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 last:rounded-b-2xl hover:bg-canvas/60 md:grid-cols-[minmax(0,1fr)_9rem_10.5rem_5rem_7rem]">
                     <div class="flex min-w-0 items-center gap-3 max-md:items-start">
                         <x-admin.avatar :user="$user" />
                         <div class="min-w-0">

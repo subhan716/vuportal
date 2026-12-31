@@ -36,7 +36,7 @@
                         </details>
                     @endif
                 </fieldset>
-                <div data-edit-actions @if (! $isEditing) hidden @endif class="sticky bottom-0 z-[2] -mx-5 mt-5 -mb-5 flex flex-wrap items-center justify-end gap-x-2 gap-y-3 rounded-b-2xl border-t border-line bg-white px-5 py-3 sm:-mx-6 sm:-mb-6 sm:px-6">
+                <div data-edit-actions @if (! $isEditing) hidden @endif class="sticky bottom-0 z-[2] -mx-5 mt-5 -mb-5 flex flex-wrap items-center justify-end gap-x-2 gap-y-3 rounded-b-2xl border-t border-line bg-surface px-5 py-3 sm:-mx-6 sm:-mb-6 sm:px-6">
                     <p class="mr-auto text-muted max-sm:w-full">Clear a box to bring back its original text.</p>
                     <button type="button" data-preview-toggle aria-pressed="false" class="admin-btn min-h-10 aria-pressed:border-accent aria-pressed:text-accent">Preview</button>
                     <button type="button" data-edit-cancel class="admin-btn min-h-10">Cancel</button>

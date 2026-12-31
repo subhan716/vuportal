@@ -9,7 +9,7 @@
 <div class="relative mt-5 h-44 pl-7">
     <div aria-hidden="true" class="absolute inset-0 flex flex-col-reverse justify-between">
         @foreach (range(0, $top, $step) as $value)
-            <span class="relative block h-0 border-t border-line/70"><span class="absolute -top-2.5 left-0 bg-white pr-2 text-xs leading-5 text-muted tabular-nums">{{ $value }}</span></span>
+            <span class="relative block h-0 border-t border-line/70"><span class="absolute -top-2.5 left-0 bg-surface pr-2 text-xs leading-5 text-muted tabular-nums">{{ $value }}</span></span>
         @endforeach
     </div>
     <div class="absolute inset-y-0 right-0 left-7">
@@ -24,8 +24,8 @@
             @foreach ($columns as $column)
                 <li tabindex="0" aria-label="{{ $column['label'] }}: {{ $column['count'] }} {{ Str::plural($unit, $column['count']) }}" class="group relative flex-1 outline-none">
                     <span aria-hidden="true" class="absolute inset-y-0 left-1/2 border-l border-dashed border-(--series) opacity-0 group-hover:opacity-60 group-focus:opacity-60"></span>
-                    <span aria-hidden="true" class="absolute left-1/2 h-3 w-3 -translate-x-1/2 translate-y-1/2 rounded-full bg-(--series) ring-2 ring-white {{ $loop->last ? '' : 'opacity-0' }} group-hover:opacity-100 group-focus:opacity-100" style="bottom: {{ round($column['count'] / $top * 100, 1) }}%"></span>
-                    <span aria-hidden="true" class="pointer-events-none invisible absolute top-0 z-10 {{ isset($kinds) ? 'w-36' : 'w-32' }} rounded-lg bg-ink p-3 text-xs text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 {{ $loop->index < $half ? 'left-1/2 ml-3' : 'right-1/2 mr-3' }}">
+                    <span aria-hidden="true" class="absolute left-1/2 h-3 w-3 -translate-x-1/2 translate-y-1/2 rounded-full bg-(--series) ring-2 ring-surface {{ $loop->last ? '' : 'opacity-0' }} group-hover:opacity-100 group-focus:opacity-100" style="bottom: {{ round($column['count'] / $top * 100, 1) }}%"></span>
+                    <span aria-hidden="true" class="pointer-events-none invisible absolute top-0 z-10 {{ isset($kinds) ? 'w-36' : 'w-32' }} rounded-lg bg-tip p-3 text-xs text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 {{ $loop->index < $half ? 'left-1/2 ml-3' : 'right-1/2 mr-3' }}">
                         <span class="block text-sm font-semibold">{{ $column['count'] }} {{ Str::plural($unit, $column['count']) }}</span>
                         <span class="block text-white/80">{{ $column['label'] }}</span>
                         @foreach ($kinds ?? [] as $kind => $label)

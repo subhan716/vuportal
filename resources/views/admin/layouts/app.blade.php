@@ -14,12 +14,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+    @include('admin.layouts.theme')
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
 <body>
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
 
-    <div data-sidebar-backdrop hidden class="fixed inset-0 z-30 bg-ink/40 lg:hidden"></div>
+    <div data-sidebar-backdrop hidden class="fixed inset-0 z-30 bg-black/50 lg:hidden"></div>
     <aside id="admin-sidebar" class="admin-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col lg:w-60">
         <div class="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line pr-2 pl-4">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 font-semibold">
@@ -55,7 +56,7 @@
     </aside>
 
     <div class="flex min-h-screen flex-col lg:pl-60">
-        <header class="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-white px-3 sm:px-6">
+        <header class="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-surface px-3 sm:px-6">
             <button type="button" data-sidebar-open aria-label="Open menu" aria-controls="admin-sidebar" aria-expanded="false" class="flex h-11 w-11 shrink-0 items-center justify-center lg:hidden"><x-admin.icon name="menu" /></button>
             <h1 class="min-w-0 flex-1 truncate text-base font-semibold">@yield('page-title', 'Dashboard')</h1>
 
@@ -64,6 +65,9 @@
                 <kbd aria-hidden="true" class="ml-auto rounded border border-line px-1.5 font-sans text-xs leading-5 max-lg:hidden">Ctrl K</kbd>
             </button>
             <a href="{{ route('home') }}" target="_blank" class="admin-btn border-transparent text-muted max-sm:hidden">View website <x-admin.icon name="external" class="h-4 w-4" /></a>
+            <button type="button" data-theme-toggle aria-pressed="false" aria-label="Dark mode" title="Dark mode" class="grid h-11 w-11 shrink-0 place-items-center rounded-md text-muted hover:bg-canvas hover:text-ink sm:h-9 sm:w-9">
+                <x-admin.icon name="moon" class="in-data-[theme=dark]:hidden" /><x-admin.icon name="sun" class="hidden in-data-[theme=dark]:block" />
+            </button>
             <details data-menu class="relative">
                 <summary class="flex min-h-11 list-none items-center gap-2 rounded-md px-2 hover:bg-canvas">
                     @if ($user->avatar_path)
@@ -95,7 +99,7 @@
 
     @include('admin.search.dialog')
 
-    <dialog data-confirm-dialog aria-labelledby="confirm-title" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg p-5 text-ink shadow-xl backdrop:bg-ink/40">
+    <dialog data-confirm-dialog aria-labelledby="confirm-title" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg p-5 text-ink shadow-xl backdrop:bg-black/50">
         <h2 id="confirm-title" class="text-base font-semibold">Delete permanently?</h2>
         <p data-confirm-message class="mt-2 text-muted"></p>
         <form method="dialog" class="mt-5 flex justify-end gap-2">
@@ -105,7 +109,7 @@
     </dialog>
 
     <dialog data-session-limits data-idle-minutes="{{ \App\Http\Middleware\LimitAdminSession::IDLE_MINUTES }}" data-seconds-left="{{ \App\Http\Middleware\LimitAdminSession::secondsLeft(request()) }}" data-still-here-url="{{ route('admin.still-here') }}" data-logout-url="{{ route('admin.logout') }}" data-login-url="{{ route('admin.login') }}" data-token="{{ csrf_token() }}"
-            role="alertdialog" aria-labelledby="session-title" aria-describedby="session-message" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg p-5 text-ink shadow-xl backdrop:bg-ink/40">
+            role="alertdialog" aria-labelledby="session-title" aria-describedby="session-message" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg p-5 text-ink shadow-xl backdrop:bg-black/50">
         <h2 id="session-title" class="text-base font-semibold"></h2>
         <p id="session-message" class="mt-2 text-muted"></p>
         <form method="dialog" class="mt-5 flex justify-end">

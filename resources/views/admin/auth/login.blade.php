@@ -9,9 +9,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+    @include('admin.layouts.theme')
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
-<body class="bg-white">
+<body class="bg-surface">
     <div class="grid min-h-dvh lg:grid-cols-[minmax(28rem,2fr)_3fr]">
         <main class="flex flex-col px-6 py-8 sm:px-12">
             <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-3 self-start font-semibold">
@@ -50,7 +51,7 @@
 
             <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center self-start text-muted hover:text-ink hover:underline">Back to the website</a>
         </main>
-        <div class="relative overflow-hidden bg-ink max-lg:hidden">
+        <div class="relative overflow-hidden bg-tip max-lg:hidden">
             <x-photo path="images/events/orientation-fall-2017-33/04.jpg" alt="" :widths="[960, 1600]" sizes="60vw" eager class="absolute inset-0 h-full w-full object-cover object-[45%_50%]" />
         </div>
     </div>

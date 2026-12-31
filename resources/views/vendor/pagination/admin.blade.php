@@ -8,7 +8,7 @@
                 @if ($paginator->previousPageUrl())
                     <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="admin-btn min-h-10">Previous</a>
                 @else
-                    <span aria-disabled="true" class="admin-btn min-h-10 opacity-50 hover:bg-white">Previous</span>
+                    <span aria-disabled="true" class="admin-btn min-h-10 opacity-50 hover:bg-surface">Previous</span>
                 @endif
                 @unless ($compact)
                     <ul class="flex gap-1 max-sm:hidden">
@@ -17,7 +17,7 @@
                                 <li class="grid h-10 w-8 place-items-center text-muted" aria-hidden="true">…</li>
                             @else
                                 @foreach ($element as $page => $url)
-                                    <li><a href="{{ $url }}" aria-label="Page {{ $page }}" @if ($page === $paginator->currentPage()) aria-current="page" @endif class="grid h-10 min-w-10 place-items-center rounded-md px-2 font-medium tabular-nums hover:bg-white aria-[current=page]:bg-accent aria-[current=page]:text-white">{{ $page }}</a></li>
+                                    <li><a href="{{ $url }}" aria-label="Page {{ $page }}" @if ($page === $paginator->currentPage()) aria-current="page" @endif class="grid h-10 min-w-10 place-items-center rounded-md px-2 font-medium tabular-nums hover:bg-surface aria-[current=page]:bg-accent-fill aria-[current=page]:text-white">{{ $page }}</a></li>
                                 @endforeach
                             @endif
                         @endforeach
@@ -26,7 +26,7 @@
                 @if ($paginator->nextPageUrl())
                     <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="admin-btn min-h-10">Next</a>
                 @else
-                    <span aria-disabled="true" class="admin-btn min-h-10 opacity-50 hover:bg-white">Next</span>
+                    <span aria-disabled="true" class="admin-btn min-h-10 opacity-50 hover:bg-surface">Next</span>
                 @endif
             </div>
         @endif

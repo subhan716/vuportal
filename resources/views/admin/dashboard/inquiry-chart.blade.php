@@ -4,7 +4,7 @@
         <h2 id="inquiry-chart-heading" class="font-semibold">Inquiries received</h2>
         <div role="group" aria-label="Time shown" class="flex rounded-full bg-canvas p-1">
             @foreach ($ranges as $key => $range)
-                <button type="button" data-range="{{ $key }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" class="min-h-8 rounded-full px-3 text-xs font-semibold text-muted aria-pressed:bg-accent aria-pressed:text-white">{{ $range['name'] }}</button>
+                <button type="button" data-range="{{ $key }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" class="min-h-8 rounded-full px-3 text-xs font-semibold text-muted aria-pressed:bg-accent-fill aria-pressed:text-white">{{ $range['name'] }}</button>
             @endforeach
         </div>
     </div>

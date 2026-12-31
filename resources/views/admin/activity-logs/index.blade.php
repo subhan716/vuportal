@@ -3,33 +3,45 @@
 @section('title', 'Activity log')
 @section('page-title', 'Activity log')
 
-@php($today = now(config('app.display_timezone')))
-@php($marks = ['added' => ['plus', 'bg-emerald-100 text-emerald-900'], 'changed' => ['edit', 'bg-accent-soft text-accent'], 'deleted' => ['close', 'bg-red-100 text-red-800'], 'account' => ['shield', 'bg-canvas text-muted']])
+@php($marks = ['added' => 'bg-emerald-100 text-emerald-900', 'changed' => 'bg-accent-soft text-accent', 'deleted' => 'bg-red-100 text-red-800', 'account' => 'bg-canvas text-muted'])
+@php($kinds = [...array_column(\App\Models\ActivityLog::KINDS, 'label', 'key'), 'account' => 'Account'])
 
 @section('content')
+    <x-admin.banner title="Activity log" icon="history" tone="navy" class="mb-5">
+        <p>What every admin added, changed or deleted, and when they signed in.</p>
+    </x-admin.banner>
     <x-admin.list-tools :list="$list" :action="route('admin.activity-logs.index')" label="Search activity" />
 
-    @forelse ($days as $date => $entries)
-        @php($day = $entries->first()->localTime())
-        <section aria-labelledby="day-{{ $date }}" class="mb-6">
-            <h2 id="day-{{ $date }}" class="mb-2 font-semibold">{{ match (true) { $day->isSameDay($today) => 'Today', $day->isSameDay($today->copy()->subDay()) => 'Yesterday', default => $day->format('l, j F Y') } }}</h2>
-            <ol class="panel divide-y divide-line">
-                @foreach ($entries as $log)
-                    @php([$icon, $color] = $marks[$log->kind()])
-                    <li class="flex items-start gap-3 px-4 py-2.5 md:items-center">
-                        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full {{ $color }}"><x-admin.icon :name="$icon" class="h-4 w-4" /></span>
-                        <div class="min-w-0 flex-1 md:grid md:grid-cols-[minmax(0,1fr)_12rem_8.5rem] md:items-center md:gap-x-4">
-                            <p class="wrap-anywhere">{{ $log->description ?? Str::ucfirst(str_replace('_', ' ', $log->action)) }}</p>
-                            <p class="truncate text-muted">{{ $log->user?->name ?? 'System or deleted admin' }}</p>
-                            <p class="truncate text-muted max-md:hidden" title="Internet address {{ $log->ip_address }}">{{ $log->ip_address }}</p>
-                        </div>
-                        <time datetime="{{ $log->created_at->toIso8601String() }}" class="w-16 shrink-0 text-right whitespace-nowrap text-muted tabular-nums">{{ $log->localTime()->format('g:i A') }}</time>
-                    </li>
-                @endforeach
-            </ol>
-        </section>
-    @empty
+    @if ($logs->isEmpty())
         <x-admin.list-empty :list="$list">No activity yet.</x-admin.list-empty>
-    @endforelse
-    {{ $logs->links('vendor.pagination.admin') }}
+    @else
+        <div class="dash-card overflow-hidden">
+            <table class="w-full table-fixed text-left">
+                <thead class="border-b border-line text-xs text-muted max-md:sr-only">
+                    <tr class="[&>th]:px-4 [&>th]:py-2.5 [&>th]:font-medium">
+                        <th scope="col">Activity</th>
+                        <th scope="col" class="w-28">Kind</th>
+                        <th scope="col" class="w-44">Person</th>
+                        <th scope="col" class="w-32">Date</th>
+                        <th scope="col" class="w-24">Time</th>
+                        <th scope="col" class="w-36 max-xl:hidden">IP address</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach ($logs as $log)
+                        @php($time = $log->localTime())
+                        <tr class="hover:bg-canvas/60 max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-2 max-md:gap-y-1 max-md:px-4 max-md:py-3 md:[&>td]:px-4 md:[&>td]:py-2.5">
+                            <td class="wrap-anywhere max-md:w-full max-md:font-medium">{{ $log->description ?? Str::ucfirst(str_replace('_', ' ', $log->action)) }}</td>
+                            <td><span class="inline-flex min-h-6 items-center rounded-full px-2.5 text-xs font-medium {{ $marks[$log->kind()] }}">{{ $kinds[$log->kind()] }}</span></td>
+                            <td class="truncate text-muted">{{ $log->user?->name ?? 'System or deleted admin' }}</td>
+                            <td class="whitespace-nowrap text-muted tabular-nums"><time datetime="{{ $log->created_at->toIso8601String() }}">{{ $time->format('j M Y') }}</time></td>
+                            <td class="whitespace-nowrap text-muted tabular-nums">{{ $time->format('g:i A') }}</td>
+                            <td class="truncate text-muted max-xl:hidden" title="{{ $log->ip_address }}">{{ $log->ip_address ?? '–' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+    <div class="mt-5">{{ $logs->links('vendor.pagination.admin') }}</div>
 @endsection

@@ -1,4 +1,4 @@
-<dialog data-quick-search data-url="{{ route('admin.search') }}" aria-label="Quick search" class="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-xl overflow-hidden rounded-lg bg-white text-ink shadow-xl backdrop:bg-ink/40 sm:mt-24">
+<dialog data-quick-search data-url="{{ route('admin.search') }}" aria-label="Quick search" class="mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-xl overflow-hidden rounded-lg bg-surface text-ink shadow-xl backdrop:bg-black/50 sm:mt-24">
     <div class="flex items-center gap-3 border-b border-line pr-2 pl-4">
         <x-admin.icon name="search" class="text-muted" />
         <input type="text" enterkeyhint="go" role="combobox" aria-label="Search the admin panel" aria-expanded="false" aria-controls="quick-results" aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="100" placeholder="Search the admin panel" class="h-14 min-w-0 flex-1 bg-transparent text-base outline-none">

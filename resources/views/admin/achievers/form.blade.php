@@ -37,7 +37,7 @@
                             <legend class="mb-1.5 font-medium">Shown under</legend>
                             <div class="grid grid-cols-2 gap-1 rounded-xl bg-canvas p-1 sm:max-w-sm">
                                 @foreach (\App\Models\Achiever::TYPES as $key => $label)
-                                    <label class="flex min-h-10 cursor-pointer items-center justify-center rounded-md px-3 text-center font-medium text-muted hover:text-ink has-checked:bg-white has-checked:text-accent has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent">
+                                    <label class="flex min-h-10 cursor-pointer items-center justify-center rounded-md px-3 text-center font-medium text-muted hover:text-ink has-checked:bg-surface has-checked:text-accent has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent">
                                         <input type="radio" name="type" value="{{ $key }}" @checked($type === $key) class="sr-only"> {{ $label }}
                                     </label>
                                 @endforeach

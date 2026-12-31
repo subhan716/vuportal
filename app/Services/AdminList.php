@@ -25,7 +25,7 @@ class AdminList
 
     /**
      * @param  string  $name  Route name of the list, such as "courses", with an optional part after a dot
-     * @param  array<string, array{label: string, all: string, options: array<string, string>}>  $filters
+     * @param  array<string, array{label: string, all?: string, options?: array<string, string>}>  $filters  One without options is a date
      */
     public function __construct(Request $request, string $name, public readonly array $filters = ['status' => self::STATUS])
     {
@@ -33,10 +33,18 @@ class AdminList
         $this->search = is_string($search) ? Str::limit(trim($search), 100, '') : '';
         $this->chosen = collect($filters)
             ->map(fn (array $filter, string $key): mixed => $request->query($key))
-            ->filter(fn (mixed $value, string $key): bool => is_string($value) && isset($filters[$key]['options'][$value]))
+            ->filter(fn (mixed $value, string $key): bool => is_string($value) && (isset($filters[$key]['options']) ? isset($filters[$key]['options'][$value]) : self::isDate($value)))
             ->all();
 
         $request->session()->put("admin_lists.{$name}", $request->fullUrl());
+    }
+
+    /**
+     * Whether the text is a day that exists, such as 2026-12-31.
+     */
+    private static function isDate(string $text): bool
+    {
+        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $text, $parts) === 1 && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
     }
 
     /**

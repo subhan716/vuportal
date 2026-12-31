@@ -27,6 +27,14 @@ class AdminMenuTest extends TestCase
         $this->assertEqualsCanonicalizing($all->values()->all(), $shown->all());
     }
 
+    public function test_dark_mode_is_applied_before_the_page_is_painted(): void
+    {
+        $this->get(route('admin.login'))->assertOk()->assertSee("localStorage.getItem('admin-theme')", false);
+
+        $this->signInAs('super_admin');
+        $this->get(route('admin.dashboard'))->assertOk()->assertSeeInOrder(["localStorage.getItem('admin-theme')", '</head>', 'data-theme-toggle'], false);
+    }
+
     public function test_the_sidebar_marks_the_editor_of_the_open_section(): void
     {
         $this->signInAs('super_admin');
