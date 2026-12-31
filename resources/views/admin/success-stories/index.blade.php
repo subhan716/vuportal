@@ -11,7 +11,7 @@
             <a href="{{ route('admin.success-stories.create') }}" class="banner-btn"><x-admin.icon name="plus" class="h-4 w-4" /> Add graduate</a>
         </x-slot:actions>
     </x-admin.banner>
-    <x-admin.list-tools :list="$list" cards :action="route('admin.success-stories.index')" label="Search graduates" />
+    <x-admin.list-tools :list="$list" :selectable="$stories->isNotEmpty()" cards :action="route('admin.success-stories.index')" label="Search graduates" />
 
     @if ($stories->isEmpty())
         <x-admin.list-empty :list="$list">There are no graduates yet, so the homepage leaves this section out.</x-admin.list-empty>

@@ -1,7 +1,7 @@
-@props(['list', 'action', 'label', 'keep' => [], 'text' => null, 'cards' => false])
+@props(['list', 'action', 'label', 'keep' => [], 'text' => null, 'cards' => false, 'selectable' => false])
 {{-- Search and filters above a list. The slot holds the add button. "keep" holds query values that are not filters,
      "text" is the page and section with the headings around the list on the website, and "cards" adds the choice
-     between a table and photo cards. --}}
+     between a table and photo cards. "selectable" adds the button that shows a tick box on every row. --}}
 
 <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
     <form action="{{ $action }}" method="GET" role="search" data-filter-form class="flex min-w-0 flex-1 flex-wrap items-center gap-2 max-sm:basis-full">
@@ -31,6 +31,9 @@
         @endif
     </form>
     <div class="flex flex-wrap gap-2">
+        @if ($selectable)
+            <button type="button" data-select-start aria-pressed="false" class="admin-btn min-h-10 aria-pressed:border-accent aria-pressed:text-accent"><x-admin.icon name="check" class="h-4 w-4" /> Select</button>
+        @endif
         @if ($cards)
             <div role="group" aria-label="Show the list as" class="flex rounded-md bg-line p-1">
                 @foreach (['table' => 'Table', 'cards' => 'Cards'] as $view => $name)

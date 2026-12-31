@@ -8,6 +8,7 @@
 @php($place = $items->firstItem() + $index)
 @php($edit = route("admin.{$name}.edit", $item))
 <li data-id="{{ $item->id }}" data-label="{{ $label }}" class="{{ $isSortable ? 'grid-cols-[2.25rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]' }} list-row grid items-center gap-x-3 bg-surface px-3 py-2 md:py-0.5 first:rounded-t-2xl last:rounded-b-2xl hover:bg-canvas/60 md:grid-cols-(--columns) md:first:rounded-t-none">
+    <label class="row-select h-10 w-9 cursor-pointer place-items-center"><input type="checkbox" name="ids[]" value="{{ $item->id }}" form="selected-rows" autocomplete="off" aria-label="Select {{ $label }}" class="h-5 w-5 cursor-pointer accent-accent"></label>
     @if ($isSortable)
         <x-admin.drag-handle :label="$label" />
         <span data-place class="row-place text-muted tabular-nums max-md:hidden">{{ $place }}</span>

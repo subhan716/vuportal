@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Achiever;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
+use App\Services\ItemRemover;
 use App\Services\ListOrder;
 use App\Services\PhotoStorage;
 use Illuminate\Contracts\View\View;
@@ -76,8 +77,7 @@ class AchieverController extends Controller
 
     public function destroy(Achiever $achiever): RedirectResponse
     {
-        $achiever->delete();
-        PhotoStorage::delete($achiever->image_path);
+        ItemRemover::delete($achiever);
         ActivityLogger::log('deleted_achiever', null, "Deleted achiever: {$achiever->name}");
 
         return $this->toList($achiever, "“{$achiever->name}” deleted.");

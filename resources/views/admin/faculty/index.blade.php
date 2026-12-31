@@ -11,7 +11,7 @@
             <a href="{{ route('admin.faculty.create') }}" class="banner-btn"><x-admin.icon name="plus" class="h-4 w-4" /> Add person</a>
         </x-slot:actions>
     </x-admin.banner>
-    <x-admin.list-tools :list="$list" :action="route('admin.faculty.index')" label="Search people" />
+    <x-admin.list-tools :list="$list" :selectable="$members->isNotEmpty()" :action="route('admin.faculty.index')" label="Search people" />
 
     @if ($members->isEmpty())
         <x-admin.list-empty :list="$list">Nobody is listed yet.</x-admin.list-empty>

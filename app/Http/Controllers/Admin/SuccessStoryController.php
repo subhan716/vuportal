@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SuccessStory;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
+use App\Services\ItemRemover;
 use App\Services\ListOrder;
 use App\Services\PhotoStorage;
 use App\Services\UniqueSlug;
@@ -71,8 +72,7 @@ class SuccessStoryController extends Controller
 
     public function destroy(SuccessStory $successStory): RedirectResponse
     {
-        $successStory->delete();
-        array_map(PhotoStorage::delete(...), [$successStory->image_path, $successStory->photo_path]);
+        ItemRemover::delete($successStory);
         ActivityLogger::log('deleted_success_story', null, "Deleted story: {$successStory->name}");
 
         return redirect()->to(AdminList::url('success-stories'))->with('success', "“{$successStory->name}” deleted.");

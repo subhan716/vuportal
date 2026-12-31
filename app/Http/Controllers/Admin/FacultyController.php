@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FacultyMember;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
+use App\Services\ItemRemover;
 use App\Services\PortalLayout;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -51,7 +52,7 @@ class FacultyController extends Controller
 
     public function destroy(FacultyMember $faculty): RedirectResponse
     {
-        $faculty->delete();
+        ItemRemover::delete($faculty);
         ActivityLogger::log('deleted_faculty', null, "Deleted staff member: {$faculty->name}");
 
         return redirect()->to(AdminList::url('faculty'))->with('success', "“{$faculty->name}” deleted.");

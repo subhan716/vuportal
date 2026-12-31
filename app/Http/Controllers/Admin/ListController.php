@@ -14,11 +14,13 @@ use App\Models\Slider;
 use App\Models\SuccessStory;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
+use App\Services\ItemRemover;
 use App\Services\ListOrder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * What every admin list can do with its rows: show or hide them and change their order.
@@ -38,6 +40,16 @@ class ListController extends Controller
         'sliders' => Slider::class,
     ];
 
+    /** Lists where several rows can be selected, and what one of them is called. */
+    private const array SELECTABLE = [
+        'announcements' => 'announcement',
+        'events' => 'event',
+        'courses' => 'course',
+        'achievers' => 'student',
+        'success-stories' => 'graduate',
+        'faculty' => 'person',
+    ];
+
     public function updateStatus(Request $request, string $list, int $id): RedirectResponse
     {
         $item = self::LISTS[$list]::findOrFail($id);
@@ -51,6 +63,59 @@ class ListController extends Controller
         ActivityLogger::log('updated_'.$this->subject($item), $item, ($isActive ? 'Showed ' : 'Hid ').$this->label($item));
 
         return $this->backToList($list, $item)->with('success', "“{$this->label($item)}” is now ".($isActive ? ($item instanceof Announcement && $item->state() !== 'live' ? 'shown on its days only. '.$item->stateLabel().'.' : 'shown on the website.') : 'hidden.'));
+    }
+
+    /**
+     * Show, hide or delete the selected rows.
+     */
+    public function updateMany(Request $request, string $list): RedirectResponse
+    {
+        abort_unless(isset(self::SELECTABLE[$list]), 404);
+
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'max:100'],
+            'ids.*' => ['integer'],
+            'action' => ['required', 'in:show,hide,delete'],
+        ], ['ids.required' => 'Select at least one item first.']);
+        $items = self::LISTS[$list]::whereKey($data['ids'])->orderBy('sort_order')->orderBy('id')->get();
+
+        if ($items->isEmpty()) {
+            return redirect()->back()->withErrors(['ids' => 'These items were already deleted.']);
+        }
+
+        $first = $items->first();
+        $isShown = $data['action'] === 'show';
+        $count = fn (int $number): string => $number.' '.Str::plural(self::SELECTABLE[$list], $number);
+
+        // An event without a photo cannot be on the website.
+        [$skipped, $items] = $items->partition(fn (Model $item): bool => $isShown && $item instanceof Event && $item->coverPath() === null);
+        $done = $count($items->count());
+
+        if ($items->isNotEmpty()) {
+            if ($data['action'] === 'delete') {
+                ItemRemover::delete(...$items->all());
+            } else {
+                $items->each(fn (Model $item) => $item->update(['is_active' => $isShown]));
+            }
+
+            $verb = ['show' => 'Showed', 'hide' => 'Hid', 'delete' => 'Deleted'][$data['action']];
+            ActivityLogger::log(
+                ($data['action'] === 'delete' ? 'deleted_' : 'updated_').$this->subject($first),
+                null,
+                Str::limit("{$verb} {$done}: ".$items->map($this->label(...))->join(', '), 240),
+            );
+        }
+
+        $response = $this->backToList($list, $first);
+        if ($skipped->isNotEmpty()) {
+            $response->withErrors(['ids' => $count($skipped->count()).' stayed hidden. Add at least one photo first: '.$skipped->map($this->label(...))->join(', ').'.']);
+        }
+
+        return $items->isEmpty() ? $response : $response->with('success', $done.match ($data['action']) {
+            'delete' => ' deleted.',
+            'hide' => ' now hidden.',
+            'show' => $first instanceof Announcement ? ' now shown, each on its own days.' : ' now shown on the website.',
+        });
     }
 
     /**

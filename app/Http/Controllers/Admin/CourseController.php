@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\CourseModule;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
+use App\Services\ItemRemover;
 use App\Services\ListOrder;
 use App\Services\PhotoStorage;
 use App\Services\TextLines;
@@ -67,8 +68,7 @@ class CourseController extends Controller
 
     public function destroy(Course $course): RedirectResponse
     {
-        $course->delete();
-        PhotoStorage::delete($course->image_path);
+        ItemRemover::delete($course);
         ActivityLogger::log('deleted_course', null, "Deleted course: {$course->title}");
 
         return redirect()->to(AdminList::url('courses'))->with('success', "“{$course->title}” deleted.");

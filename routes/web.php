@@ -108,6 +108,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('important-dates', AdminImportantDateController::class)->except(['show']);
             Route::controller(AdminListController::class)->prefix('lists/{list}')->name('lists.')->where(['list' => implode('|', array_keys(AdminListController::LISTS)), 'id' => '[0-9]+'])->group(function () {
                 Route::put('/order', 'updateOrder')->name('order');
+                Route::patch('/selected', 'updateMany')->name('selected');
                 Route::patch('/{id}/status', 'updateStatus')->name('status');
                 Route::patch('/{id}/top', 'moveToTop')->name('top');
             });

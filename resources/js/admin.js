@@ -282,10 +282,10 @@ function initForms() {
         }
 
         const inline = (form.getAttribute('onsubmit') ?? '').match(/confirm\((['"])(.+?)\1\)/);
-        const message = form.dataset.confirm ?? inline?.[2];
         form.removeAttribute('onsubmit');
 
         form.addEventListener('submit', (event) => {
+            const message = form.dataset.confirm ?? inline?.[2];
             if (isOffline()) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
@@ -967,6 +967,79 @@ function initLivePreview() {
     });
 }
 
+/** Tick boxes on the rows of a list, to show, hide or delete several at once. */
+function initSelection() {
+    const start = document.querySelector('[data-select-start]');
+    const form = document.querySelector('[data-select-form]');
+    if (!start || !form) {
+        return;
+    }
+
+    const group = form.closest('[data-order-group]');
+    const rows = Array.from(group.querySelectorAll('.list-row'));
+    const boxes = rows.map((row) => row.querySelector('.row-select input'));
+    const all = form.querySelector('[data-select-all]');
+    const orderForm = group.querySelector('[data-order-form]');
+    const isSelecting = () => group.dataset.selecting !== undefined;
+
+    const update = () => {
+        const count = boxes.filter((box) => box.checked).length;
+        form.querySelector('[data-select-count]').textContent = count ? `${count} selected` : 'Click the items you want';
+        form.querySelectorAll('[data-select-action]').forEach((button) => (button.disabled = count === 0));
+        all.textContent = count === boxes.length ? 'Select none' : 'Select all on this page';
+    };
+    const setSelecting = (isOn) => {
+        group.toggleAttribute('data-selecting', isOn);
+        start.setAttribute('aria-pressed', String(isOn));
+        form.hidden = !isOn;
+        boxes.forEach((box) => (box.checked = false));
+        // A click anywhere on a row selects it, so its links and buttons rest.
+        rows.forEach((row) => row.querySelectorAll('.row-main, .row-status, .row-actions').forEach((part) => (part.inert = isOn)));
+        update();
+    };
+
+    start.addEventListener('click', () => {
+        if (orderForm && !orderForm.hidden) {
+            orderForm.querySelector('[data-order-status]').textContent = 'Save or cancel the new order first.';
+            return;
+        }
+        setSelecting(!isSelecting());
+    });
+    form.querySelector('[data-select-cancel]').addEventListener('click', () => {
+        setSelecting(false);
+        start.focus();
+    });
+    all.addEventListener('click', () => {
+        const isChecked = boxes.some((box) => !box.checked);
+        boxes.forEach((box) => (box.checked = isChecked));
+        update();
+    });
+    rows.forEach((row, index) => row.addEventListener('click', (event) => {
+        if (isSelecting() && !event.target.closest('.row-select')) {
+            boxes[index].checked = !boxes[index].checked;
+            update();
+        }
+    }));
+    boxes.forEach((box) => box.addEventListener('change', update));
+
+    form.querySelectorAll('[data-select-action]').forEach((button) => button.addEventListener('click', () => {
+        const { selectAction: action } = button.dataset;
+        const chosen = rows.filter((row, index) => boxes[index].checked).map((row) => row.dataset.label);
+        const names = chosen.slice(0, 5).map((name) => `“${name}”`).join(', ') + (chosen.length > 5 ? ` and ${chosen.length - 5} more` : '');
+        const [verb, result] = {
+            show: ['Show', 'Visitors will be able to see them on the website.'],
+            hide: ['Hide', 'Visitors will no longer see them. Nothing is deleted.'],
+            delete: ['Delete', 'They will be deleted for good, with their photos.'],
+        }[action];
+        form.elements.action.value = action;
+        form.dataset.confirmTitle = `${verb} ${chosen.length === 1 ? 'this item' : `these ${chosen.length} items`}?`;
+        form.dataset.confirm = `${names}. ${result}`;
+        form.dataset.confirmAction = verb;
+        form.toggleAttribute('data-confirm-safe', action !== 'delete');
+        form.requestSubmit();
+    }));
+}
+
 /** A list of photos is shown as cards or as a table. The choice is remembered, and is the same for every such list. */
 function initListViews() {
     const buttons = Array.from(document.querySelectorAll('[data-view-button]'));
@@ -1350,6 +1423,7 @@ initUnsavedWarnings();
 initLivePreview();
 initListFilters();
 initListViews();
+initSelection();
 document.querySelectorAll('[data-sortable]').forEach(initSortableList);
 initStoryForm();
 focusFirstError();

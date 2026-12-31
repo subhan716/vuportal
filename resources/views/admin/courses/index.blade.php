@@ -11,7 +11,7 @@
             <a href="{{ route('admin.courses.create') }}" class="banner-btn"><x-admin.icon name="plus" class="h-4 w-4" /> Add course</a>
         </x-slot:actions>
     </x-admin.banner>
-    <x-admin.list-tools :list="$list" cards :action="route('admin.courses.index')" label="Search courses" />
+    <x-admin.list-tools :list="$list" :selectable="$courses->isNotEmpty()" cards :action="route('admin.courses.index')" label="Search courses" />
 
     @if ($courses->isEmpty())
         <x-admin.list-empty :list="$list">There are no courses yet.</x-admin.list-empty>

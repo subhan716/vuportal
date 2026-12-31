@@ -5,7 +5,7 @@
 
 @php($isSortable = ! $list->isFiltered() && $items->total() > 1)
 @php($widths = [...($isSortable ? ['2.25rem', '2rem'] : []), 'minmax(0,1fr)', ...array_values($columns), '6rem', '7rem'])
-<div data-order-group @if ($cards) data-view="cards" data-shape="{{ $cards }}" @endif style="--columns: {{ implode(' ', $widths) }}">
+<div data-order-group @if ($cards) data-view="cards" data-shape="{{ $cards }}" @endif style="--columns: {{ implode(' ', $widths) }}; --select-columns: {{ implode(' ', $isSortable ? $widths : ['2.25rem', ...$widths]) }}">
     @if ($cards)
         {{-- Runs before the list is painted, so that it does not jump --}}
         <script>
@@ -24,6 +24,8 @@
         <div aria-hidden="true" class="list-head hidden grid-cols-(--columns) items-center gap-x-3 border-b border-line px-3 py-2.5 text-xs font-medium text-muted md:grid">
             @if ($isSortable)
                 <span class="col-span-2">Order</span>
+            @else
+                <span class="select-head"></span>
             @endif
             @foreach ([$heading, ...array_keys($columns), 'Status'] as $label)
                 <span>{{ $label }}</span>
@@ -33,6 +35,7 @@
             {{ $slot }}
         </ol>
     </div>
+    <x-admin.select-bar :action="route('admin.lists.selected', $name)" />
     @if ($isSortable)
         <x-admin.order-bar :action="route('admin.lists.order', $name)" />
     @endif

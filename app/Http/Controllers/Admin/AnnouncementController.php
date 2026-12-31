@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
+use App\Services\ItemRemover;
 use App\Services\ListOrder;
 use App\Services\PhotoStorage;
 use Illuminate\Contracts\View\View;
@@ -84,8 +85,7 @@ class AnnouncementController extends Controller
 
     public function destroy(Announcement $announcement): RedirectResponse
     {
-        $announcement->delete();
-        PhotoStorage::delete($announcement->image_path);
+        ItemRemover::delete($announcement);
         ActivityLogger::log('deleted_announcement', null, "Deleted announcement: {$announcement->title}");
 
         return redirect()->to(AdminList::url('announcements'))->with('success', "“{$announcement->title}” deleted.");

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Achiever;
+use App\Models\ActivityLog;
 use App\Models\Course;
 use App\Models\Event;
 use App\Models\FacultyMember;
@@ -69,6 +70,55 @@ class AdminListsTest extends TestCase
             $record = $model::where($title, "Item {$number}")->sole();
             $this->followingRedirects()->delete(route("admin.{$list}.destroy", $record))->assertOk()->assertSee($number === 13 ? 'Item 14' : 'Item 12');
         }
+    }
+
+    /**
+     * @param  class-string<Model>  $model
+     * @param  array<string, string>  $attributes
+     */
+    #[DataProvider('lists')]
+    public function test_several_rows_are_shown_hidden_and_deleted_together(string $list, string $model, string $title, array $attributes): void
+    {
+        $hasCover = $list === 'events' ? ['thumbnail_path' => 'images/none.jpg'] : [];
+        [$first, $second, $other] = array_map(function (int $number) use ($attributes, $hasCover, $model, $title): Model {
+            $record = [...$attributes, ...$hasCover, $title => "Item {$number}", 'is_active' => true];
+
+            return $model::create(in_array('slug', (new $model)->getFillable(), true) ? [...$record, 'slug' => "item-{$number}"] : $record);
+        }, [1, 2, 3]);
+        $change = fn (string $action) => $this->followingRedirects()->patch(route('admin.lists.selected', $list), ['ids' => [$first->id, $second->id], 'action' => $action])->assertOk();
+
+        $this->get(route("admin.{$list}.index"))->assertSee(['data-select-start', 'aria-label="Select Item 1"'], false);
+
+        $change('hide')->assertSee('now hidden.');
+        $this->assertSame([false, false, true], [$first->fresh()->is_active, $second->fresh()->is_active, $other->fresh()->is_active]);
+        $change('show')->assertSee('now shown');
+        $this->assertTrue($first->fresh()->is_active && $second->fresh()->is_active);
+
+        $change('delete')->assertSee('deleted.');
+        $this->assertSame([null, null], [$first->fresh(), $second->fresh()]);
+        $this->assertNotNull($other->fresh());
+        $this->assertStringEndsWith(': Item 1, Item 2', ActivityLog::latest('id')->value('description'));
+        $change('delete')->assertSee('These items were already deleted.');
+    }
+
+    public function test_selected_events_without_a_photo_stay_hidden(): void
+    {
+        [$ready, $empty] = array_map(fn (string $path): Event => Event::create(['title' => "Event {$path}", 'slug' => "event-{$path}", 'thumbnail_path' => $path, 'is_active' => false]), ['photo.jpg', '']);
+
+        $this->followingRedirects()->patch(route('admin.lists.selected', 'events'), ['ids' => [$ready->id, $empty->id], 'action' => 'show'])
+            ->assertSee(['1 event now shown on the website.', '1 event stayed hidden. Add at least one photo first']);
+        $this->assertTrue($ready->fresh()->is_active);
+        $this->assertFalse($empty->fresh()->is_active);
+    }
+
+    public function test_a_selection_needs_rows_a_known_action_and_a_list_that_has_it(): void
+    {
+        $this->patch(route('admin.lists.selected', 'events'), ['action' => 'hide'])->assertSessionHasErrors('ids');
+        $this->patch(route('admin.lists.selected', 'events'), ['ids' => [1], 'action' => 'rename'])->assertSessionHasErrors('action');
+        $this->patch(route('admin.lists.selected', 'sliders'), ['ids' => [1], 'action' => 'hide'])->assertNotFound();
+
+        $this->actingAs(User::factory()->create(['role' => 'inquiry_officer', 'is_active' => true]));
+        $this->patch(route('admin.lists.selected', 'events'), ['ids' => [1], 'action' => 'delete'])->assertForbidden();
     }
 
     public function test_only_lists_with_photos_can_be_shown_as_cards(): void

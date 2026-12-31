@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\EventPhoto;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
+use App\Services\ItemRemover;
 use App\Services\ListOrder;
 use App\Services\PhotoStorage;
 use App\Services\UniqueSlug;
@@ -149,10 +150,7 @@ class EventController extends Controller
 
     public function destroy(Event $event): RedirectResponse
     {
-        $photos = $event->photos()->pluck('image_path')->push($event->thumbnail_path);
-
-        $event->delete();
-        $photos->each(PhotoStorage::delete(...));
+        ItemRemover::delete($event);
         ActivityLogger::log('deleted_event', null, "Deleted event: {$event->title}");
 
         return redirect()->to(AdminList::url('events'))->with('success', "“{$event->title}” deleted.");

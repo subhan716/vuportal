@@ -26,7 +26,7 @@
         @endforeach
     </section>
 
-    <x-admin.list-tools :list="$list" cards :action="route('admin.announcements.index')" label="Search announcements" />
+    <x-admin.list-tools :list="$list" :selectable="$announcements->isNotEmpty()" cards :action="route('admin.announcements.index')" label="Search announcements" />
 
     @if ($announcements->isEmpty())
         <x-admin.list-empty :list="$list">No announcements yet.</x-admin.list-empty>

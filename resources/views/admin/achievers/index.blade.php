@@ -15,7 +15,7 @@
             <a href="{{ route('admin.achievers.create', ['type' => $type]) }}" class="banner-btn"><x-admin.icon name="plus" class="h-4 w-4" /> Add student</a>
         </x-slot:actions>
     </x-admin.banner>
-    <x-admin.list-tools :list="$list" cards :action="route('admin.achievers.index')" label="Search students" :keep="['type' => $type]" />
+    <x-admin.list-tools :list="$list" :selectable="$achievers->isNotEmpty()" cards :action="route('admin.achievers.index')" label="Search students" :keep="['type' => $type]" />
 
     @if ($achievers->isEmpty())
         <x-admin.list-empty :list="$list">Nobody is listed here yet.</x-admin.list-empty>

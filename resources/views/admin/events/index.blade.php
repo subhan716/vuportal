@@ -15,7 +15,7 @@
             <a href="{{ route('admin.events.create') }}" class="banner-btn"><x-admin.icon name="plus" class="h-4 w-4" /> Add event</a>
         </x-slot:actions>
     </x-admin.banner>
-    <x-admin.list-tools :list="$list" cards :action="route('admin.events.index')" label="Search events" />
+    <x-admin.list-tools :list="$list" :selectable="$events->isNotEmpty()" cards :action="route('admin.events.index')" label="Search events" />
 
     @if ($events->isEmpty())
         <x-admin.list-empty :list="$list">No events yet.</x-admin.list-empty>
