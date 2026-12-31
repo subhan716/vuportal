@@ -47,7 +47,7 @@ class HomeController extends Controller
                 'medalists' => (clone $medalists)->count(),
             ],
             'medalists' => $medalists->take(8)->get(),
-            'positionHolders' => Achiever::active()->where('type', 'position_holder')->get(),
+            'positionHolders' => Achiever::active()->where('type', 'position_holder')->take(12)->get(),
             'stories' => $stories,
             'graduates' => $graduates,
             'events' => Event::active()->with(['photos' => fn ($query) => $query->limit(1)])->take(16)->get(),

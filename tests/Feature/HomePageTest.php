@@ -89,6 +89,16 @@ class HomePageTest extends TestCase
             ->assertViewHas('positionHolders', fn ($holders): bool => $holders->pluck('name')->all() === ['Position Holder Person']);
     }
 
+    public function test_only_the_first_twelve_position_holders_are_shown(): void
+    {
+        foreach (range(13, 1) as $place) {
+            Achiever::create(['type' => 'position_holder', 'name' => "Holder {$place}", 'degree' => '2nd Position in BSCS', 'convocation_group' => '7th Convocation', 'image_path' => 'images/test.jpg', 'sort_order' => $place]);
+        }
+
+        $this->get('/')->assertOk()
+            ->assertViewHas('positionHolders', fn ($holders): bool => $holders->pluck('sort_order')->all() === range(1, 12));
+    }
+
     public function test_hero_shows_active_slides_in_admin_order(): void
     {
         Slider::create(['title' => 'Second slide', 'image_path' => 'images/b.jpg', 'sort_order' => 2]);
