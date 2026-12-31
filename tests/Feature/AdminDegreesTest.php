@@ -42,7 +42,7 @@ class AdminDegreesTest extends TestCase
 
         $this->put(route('admin.degree-faculties.update', $law), [...$details, 'is_active' => null])->assertSessionHasNoErrors();
         $this->get('/')->assertDontSee('Criminal Law');
-        $this->get(route('admin.degree-faculties.index'))->assertOk()->assertSee('Hidden. Civil Law');
+        $this->get(route('admin.degree-faculties.index'))->assertOk()->assertSee(['Law: hidden', 'Civil Law']);
     }
 
     public function test_both_lists_can_be_reordered_by_dragging(): void

@@ -27,8 +27,18 @@ class AdminImportantDatesTest extends TestCase
         }
 
         $this->assertSame(['14-AUG-2026', '01-FEB-2027', '01-MAR-2027'], ImportantDate::active()->pluck('date_label')->all());
-        $this->get(route('admin.important-dates.index'))->assertOk()->assertSeeInOrder(['Admissions open', 'Next on the homepage', 'Classes begin', 'Passed', 'Independence day']);
+        $this->get(route('admin.important-dates.index'))->assertOk()->assertSeeInOrder(['2 upcoming', '1 passed', 'In 40 days', 'Admissions open', 'Next on the homepage', 'Classes begin', 'Passed', 'Independence day', '131 days ago']);
         $this->get(route('home'))->assertViewHas('notice', fn (ImportantDate $notice): bool => $notice->title === 'Admissions open');
+    }
+
+    public function test_the_countdown_follows_the_day_in_pakistan(): void
+    {
+        // Already the 24th in Pakistan.
+        $this->travelTo('2026-12-23 20:00:00');
+
+        foreach (['24-DEC-2026' => 'Today', '25-DEC-2026' => 'Tomorrow', '23-DEC-2026' => 'Yesterday', '03-JAN-2027' => 'In 10 days', 'soon' => null] as $label => $countdown) {
+            $this->assertSame($countdown, (new ImportantDate(['date_label' => $label]))->countdown());
+        }
     }
 
     public function test_a_link_needs_a_web_address_and_no_date(): void

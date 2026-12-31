@@ -182,6 +182,30 @@ function initQuickSearch() {
     });
 }
 
+/** Buttons that choose how much time a chart shows. The browser remembers the last choice. */
+function initRanges() {
+    document.querySelectorAll('[data-ranges]').forEach((chart) => {
+        const buttons = Array.from(chart.querySelectorAll('[data-range]'));
+        const show = (range) => {
+            buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.range === range)));
+            chart.querySelectorAll('[data-range-panel]').forEach((panel) => (panel.hidden = panel.dataset.rangePanel !== range));
+        };
+
+        try {
+            const saved = localStorage.getItem('admin-inquiry-range');
+            if (buttons.some((button) => button.dataset.range === saved)) {
+                show(saved);
+            }
+        } catch {}
+        buttons.forEach((button) => button.addEventListener('click', () => {
+            show(button.dataset.range);
+            try {
+                localStorage.setItem('admin-inquiry-range', button.dataset.range);
+            } catch {}
+        }));
+    });
+}
+
 /** Menus built on <details> close on Escape and on a click elsewhere. */
 function initMenus() {
     const menus = Array.from(document.querySelectorAll('details[data-menu]'));
@@ -749,7 +773,7 @@ function initGalleryUpload() {
         const image = document.createElement('img');
         image.src = item.url;
         image.alt = file.name;
-        image.className = 'aspect-[3/2] w-full rounded-md bg-canvas object-cover';
+        image.className = 'aspect-[4/3] w-full rounded-xl bg-canvas object-cover';
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = 'Remove';
@@ -765,16 +789,29 @@ function initGalleryUpload() {
         chosen.push(item);
     };
 
-    input.addEventListener('change', () => {
-        const files = Array.from(input.files);
+    const choose = (files) => {
         const accepted = files.filter((file) => input.accept.split(',').includes(file.type));
         const refused = files.filter((file) => !accepted.includes(file)).map((file) => file.name);
-        input.value = '';
         accepted.forEach(add);
         refresh();
         const waiting = chosen.length ? `${count(chosen.length)} not saved yet.` : '';
         say(refused.length ? `Only JPG, PNG or WebP photos can be added, so these were left out: ${refused.join(', ')}. ${waiting}` : waiting, refused.length > 0);
+    };
+
+    input.addEventListener('change', () => {
+        const files = Array.from(input.files);
+        input.value = '';
+        choose(files);
     });
+
+    const dropZone = form.querySelector('[data-drop-zone]');
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach((type) => dropZone.addEventListener(type, (event) => {
+        event.preventDefault();
+        dropZone.toggleAttribute('data-dropping', ['dragenter', 'dragover'].includes(type) && !input.disabled);
+        if (type === 'drop' && !input.disabled && event.dataTransfer.files.length) {
+            choose(Array.from(event.dataTransfer.files));
+        }
+    }));
 
     cancelButton.addEventListener('click', () => {
         if (savedCount > 0) {
@@ -887,19 +924,46 @@ function initUnsavedWarnings() {
 function initLivePreview() {
     document.querySelectorAll('form[data-live-preview]').forEach((form) => {
         form.addEventListener('input', ({ target }) => {
-            const text = form.querySelector(`[data-preview-text="${target.name}"]`);
-            if (text) {
+            document.querySelectorAll(`[data-preview-text="${target.name}"]`).forEach((text) => {
                 const value = target.value.trim();
                 text.textContent = value || (text.dataset.previewEmpty ?? '');
                 if (text.dataset.previewEmpty === undefined) {
                     text.parentElement.hidden = !value;
                 }
-            }
-            if (target.name === 'type') {
+            });
+            document.querySelectorAll(`[data-preview-date="${target.name}"]`).forEach((leaf) => {
+                const date = target.valueAsDate;
+                const show = (part, options, empty) => (leaf.querySelector(`[data-leaf="${part}"]`).textContent = date ? date.toLocaleDateString('en', { ...options, timeZone: 'UTC' }) : empty);
+                show('month', { month: 'short' }, 'Month');
+                show('day', { day: 'numeric' }, '?');
+                show('year', { year: 'numeric' }, 'Year');
+            });
+            if (['type', 'kind'].includes(target.name)) {
                 form.querySelectorAll('[data-preview-for]').forEach((preview) => (preview.hidden = preview.dataset.previewFor !== target.value));
             }
         });
     });
+}
+
+/** A list of photos is shown as cards or as a table. The choice is remembered, and is the same for every such list. */
+function initListViews() {
+    const buttons = Array.from(document.querySelectorAll('[data-view-button]'));
+    const show = (view) => {
+        buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.viewButton === view)));
+        document.querySelectorAll('[data-view]').forEach((list) => (list.dataset.view = view));
+    };
+
+    try {
+        if (buttons.length && localStorage.getItem('admin-list-view') === 'table') {
+            show('table');
+        }
+    } catch {}
+    buttons.forEach((button) => button.addEventListener('click', () => {
+        show(button.dataset.viewButton);
+        try {
+            localStorage.setItem('admin-list-view', button.dataset.viewButton);
+        } catch {}
+    }));
 }
 
 /** Rows are reordered by dragging the handle, or with the arrow keys on it. Nothing is stored until Save order. */
@@ -909,6 +973,7 @@ function initSortableList(list) {
     const first = Number(list.dataset.first);
     const savedOrder = Array.from(list.children);
     let dragged = null;
+    let pointerX = 0;
     let pointerY = 0;
     let isChanged = false;
 
@@ -921,16 +986,18 @@ function initSortableList(list) {
     };
 
     const follow = () => {
+        // Cards are beside each other, so the card under the pointer gives up its place.
+        const areCards = list.closest('[data-view="cards"]') !== null;
         const target = Array.from(list.children).find((row) => {
             const box = row.getBoundingClientRect();
-            return row !== dragged && pointerY >= box.top && pointerY <= box.bottom;
+            return row !== dragged && pointerY >= box.top && pointerY <= box.bottom && (!areCards || (pointerX >= box.left && pointerX <= box.right));
         });
         if (target) {
             const box = target.getBoundingClientRect();
             const isAbove = dragged.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING;
-            if (isAbove && pointerY < box.top + box.height / 2) {
+            if (isAbove && (areCards || pointerY < box.top + box.height / 2)) {
                 target.before(dragged);
-            } else if (!isAbove && pointerY > box.top + box.height / 2) {
+            } else if (!isAbove && (areCards || pointerY > box.top + box.height / 2)) {
                 target.after(dragged);
             }
         }
@@ -967,12 +1034,14 @@ function initSortableList(list) {
         }
         dragged = handle.closest('li');
         dragged.dataset.dragging = '';
+        pointerX = event.clientX;
         pointerY = event.clientY;
         document.body.style.userSelect = 'none';
         requestAnimationFrame(scrollAtEdges);
     });
     window.addEventListener('pointermove', (event) => {
         if (dragged) {
+            pointerX = event.clientX;
             pointerY = event.clientY;
             follow();
         }
@@ -982,12 +1051,12 @@ function initSortableList(list) {
 
     list.addEventListener('keydown', (event) => {
         const handle = event.target.closest('[data-drag]');
-        if (!handle || !['ArrowUp', 'ArrowDown'].includes(event.key)) {
+        if (!handle || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
             return;
         }
         event.preventDefault();
         const row = handle.closest('li');
-        if (event.key === 'ArrowUp') {
+        if (['ArrowUp', 'ArrowLeft'].includes(event.key)) {
             row.previousElementSibling?.before(row);
         } else {
             row.nextElementSibling?.after(row);
@@ -1223,6 +1292,7 @@ initQuickSearch();
 initInquiryCheck();
 initSessionLimits();
 initCharts();
+initRanges();
 initPhotoFields();
 initPhotoPositions();
 initFileFields();
@@ -1233,6 +1303,7 @@ initCoverForm();
 initUnsavedWarnings();
 initLivePreview();
 initListFilters();
+initListViews();
 document.querySelectorAll('[data-sortable]').forEach(initSortableList);
 initStoryForm();
 focusFirstError();

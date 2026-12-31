@@ -1,5 +1,5 @@
 {{-- One section of a course outline. Only one is open at a time. --}}
-<form action="{{ $module ? route('admin.courses.modules.update', $module) : route('admin.courses.modules.store', $course) }}" method="POST" data-warn-unsaved class="space-y-5 border-b border-line bg-canvas/60 p-5">
+<form action="{{ $module ? route('admin.courses.modules.update', $module) : route('admin.courses.modules.store', $course) }}" method="POST" data-warn-unsaved class="mb-3 space-y-4 rounded-xl bg-canvas p-4">
     @csrf
     @if ($module)
         @method('PUT')

@@ -1,14 +1,15 @@
-<section class="panel overflow-hidden lg:col-span-12" aria-labelledby="content-heading">
-    <h2 id="content-heading" class="px-5 pt-5 pb-4 font-semibold">Published on the website</h2>
-    <ul class="grid grid-cols-1 gap-px border-t border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+<section class="dash-card p-5 md:col-span-12" aria-labelledby="content-heading">
+    <h2 id="content-heading" class="font-semibold">Published on the website</h2>
+    <ul class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
         @foreach ($content as $type)
-            <li class="flex items-center gap-3 bg-white py-4 pr-3 pl-5">
-                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-accent-soft text-accent"><x-admin.icon :name="$type['icon']" /></span>
-                <div class="min-w-0 flex-1">
-                    <p class="flex items-baseline gap-2"><span class="text-xl font-semibold">{{ number_format($type['published']) }}</span>@if ($type['hidden'])<span class="text-muted">{{ $type['hidden'] }} hidden</span>@endif</p>
-                    <a href="{{ $type['index'] }}" class="font-medium hover:text-accent hover:underline">{{ $type['label'] }}</a>
-                </div>
-                <a href="{{ $type['create'] }}" class="grid h-10 w-10 shrink-0 place-items-center rounded-md text-muted hover:bg-accent-soft hover:text-accent" aria-label="Add to {{ Str::lower($type['label']) }}"><x-admin.icon name="plus" /></a>
+            <li>
+                <a href="{{ $type['index'] }}" class="flex h-full flex-col rounded-xl bg-canvas p-3 transition-colors hover:bg-accent-soft hover:text-accent">
+                    <span class="flex items-center justify-between"><span class="text-xl font-bold">{{ number_format($type['published']) }}</span><x-admin.icon :name="$type['icon']" class="text-accent" /></span>
+                    <span class="text-[0.8125rem] leading-snug tracking-tight">{{ $type['label'] }}</span>
+                    @if ($type['hidden'])
+                        <span class="text-xs text-muted">{{ $type['hidden'] }} hidden</span>
+                    @endif
+                </a>
             </li>
         @endforeach
     </ul>

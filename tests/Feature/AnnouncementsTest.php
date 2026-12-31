@@ -73,7 +73,7 @@ class AnnouncementsTest extends TestCase
 
         $this->put(route('admin.announcements.update', $announcement), [...$values, 'starts_on' => '2027-01-10', 'remove_image' => '1'])->assertSessionHasNoErrors()->assertRedirect(route('admin.announcements.index'));
         Storage::disk('public')->assertMissing(substr($announcement->image_path, 8));
-        $this->get(route('admin.announcements.index'))->assertSee(['Live until 15 Feb 2027', 'This popup opens now']);
+        $this->get(route('admin.announcements.index'))->assertSee(['Popup on the homepage now', 'Live until 15 Feb 2027', 'This popup opens now', 'No bar is shown today.']);
 
         $this->patch(route('admin.lists.status', ['announcements', $announcement->id]), ['is_active' => '0'])->assertSessionHas('success');
         $this->get(route('home'))->assertDontSee('data-popup', false);

@@ -13,7 +13,8 @@ use Illuminate\Support\Str;
  */
 class AdminList
 {
-    public const int PER_PAGE = 10;
+    /** Fills every row of two, three or four photo cards. */
+    public const int PER_PAGE = 12;
 
     public const array STATUS = ['label' => 'Status', 'all' => 'Shown and hidden', 'options' => ['shown' => 'Shown', 'hidden' => 'Hidden']];
 

@@ -12,7 +12,7 @@
     @csrf
     @method('PATCH')
     <input type="hidden" name="is_active" value="{{ $active ? 0 : 1 }}">
-    <button type="submit" aria-label="{{ $label }}: {{ Str::lower($states[$next]) }}. {{ $verbs[$next] }}" title="Click to {{ Str::lower($verbs[$next]) }}"
+    <button type="submit" aria-label="{{ $label }}: {{ Str::lower($states[1 - $next]) }}. {{ $verbs[$next] }}" title="Click to {{ Str::lower($verbs[$next]) }}"
             class="inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium hover:ring-1 {{ $active ? 'bg-emerald-100 text-emerald-900 hover:ring-emerald-700' : 'bg-amber-100 text-amber-900 hover:ring-amber-700' }}">
         <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full {{ $active ? 'bg-emerald-700' : 'bg-amber-700' }}"></span>{{ $states[$active ? 0 : 1] }}
     </button>

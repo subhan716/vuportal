@@ -1,15 +1,27 @@
-@props(['list', 'items', 'name', 'heading', 'columns' => []])
+@props(['list', 'items', 'name', 'heading', 'columns' => [], 'cards' => null])
 {{-- A page of an admin list, as a table on computers and cards on phones. "name" is the list's route name,
-     "columns" maps each extra column to its width, and the slot holds one x-admin.list-row per item. --}}
+     "columns" maps each extra column to its width, and the slot holds one x-admin.list-row per item. "cards"
+     is the kind of card, "wide" or "compact", in a list that can also be shown as photo cards. --}}
 
 @php($isSortable = ! $list->isFiltered() && $items->total() > 1)
 @php($widths = [...($isSortable ? ['2.25rem', '2rem'] : []), 'minmax(0,1fr)', ...array_values($columns), '6rem', '7rem'])
-<div data-order-group style="--columns: {{ implode(' ', $widths) }}">
+<div data-order-group @if ($cards) data-view="cards" data-shape="{{ $cards }}" @endif style="--columns: {{ implode(' ', $widths) }}">
+    @if ($cards)
+        {{-- Runs before the list is painted, so that it does not jump --}}
+        <script>
+            try {
+                if (localStorage.getItem('admin-list-view') === 'table') {
+                    document.currentScript.parentElement.dataset.view = 'table';
+                    document.querySelectorAll('[data-view-button]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.viewButton === 'table')));
+                }
+            } catch {}
+        </script>
+    @endif
     @if ($list->isFiltered() && $items->total() > 1)
         <p class="mb-3 text-muted">Clear the search and filters to change the order.</p>
     @endif
-    <div class="panel">
-        <div aria-hidden="true" class="hidden grid-cols-(--columns) items-center gap-x-3 border-b border-line px-3 py-2.5 text-xs font-medium text-muted md:grid">
+    <div class="list-frame dash-card">
+        <div aria-hidden="true" class="list-head hidden grid-cols-(--columns) items-center gap-x-3 border-b border-line px-3 py-2.5 text-xs font-medium text-muted md:grid">
             @if ($isSortable)
                 <span class="col-span-2">Order</span>
             @endif

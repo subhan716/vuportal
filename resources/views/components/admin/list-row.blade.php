@@ -1,36 +1,39 @@
-@aware(['list', 'items', 'name'])
-@props(['item', 'index', 'label', 'detail' => null, 'summary' => null, 'cells' => [], 'view' => null, 'first', 'confirm'])
+@aware(['list', 'items', 'name', 'cards' => null])
+@props(['item', 'index', 'label', 'detail' => null, 'summary' => null, 'cells' => [], 'view' => null, 'first', 'confirm', 'icon' => 'image', 'color' => null])
 {{-- "detail" is the line under the label, "summary" replaces the extra columns on phones, "view" is the public page,
-     "first" says what being first means, and "confirm" what deleting does. The slot holds the photo. --}}
+     "first" says what being first means, and "confirm" what deleting does. The slot holds the photo.
+     Without one, a card shows "icon" on "color". --}}
 
 @php($isSortable = ! $list->isFiltered() && $items->total() > 1)
 @php($place = $items->firstItem() + $index)
 @php($edit = route("admin.{$name}.edit", $item))
-<li data-id="{{ $item->id }}" data-label="{{ $label }}" class="{{ $isSortable ? 'grid-cols-[2.25rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]' }} grid items-center gap-x-3 bg-white px-3 py-2 first:rounded-t-lg last:rounded-b-lg hover:bg-canvas/60 md:grid-cols-(--columns) md:first:rounded-t-none">
+<li data-id="{{ $item->id }}" data-label="{{ $label }}" class="{{ $isSortable ? 'grid-cols-[2.25rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]' }} list-row grid items-center gap-x-3 bg-white px-3 py-2 md:py-0.5 first:rounded-t-2xl last:rounded-b-2xl hover:bg-canvas/60 md:grid-cols-(--columns) md:first:rounded-t-none">
     @if ($isSortable)
         <x-admin.drag-handle :label="$label" />
-        <span data-place class="text-muted tabular-nums max-md:hidden">{{ $place }}</span>
+        <span data-place class="row-place text-muted tabular-nums max-md:hidden">{{ $place }}</span>
     @endif
-    <div class="flex min-h-11 min-w-0 items-center gap-3">
+    <div class="row-main flex min-h-11 min-w-0 items-center gap-3">
         @if ($slot->isNotEmpty())
-            <div class="h-11 w-16 shrink-0 overflow-hidden rounded bg-canvas {{ $item->is_active ? '' : 'opacity-50' }}">{{ $slot }}</div>
+            <div class="row-photo h-11 w-16 shrink-0 overflow-hidden rounded bg-canvas {{ $item->is_active ? '' : 'opacity-50' }}">{{ $slot }}</div>
+        @elseif ($cards)
+            <div class="row-photo row-no-photo hidden place-items-center {{ $color ? 'text-[#0a192f]' : 'text-muted' }}" @if ($color) style="background: {{ $color }}" @endif><x-admin.icon :name="$icon" class="{{ $color ? 'h-12! w-12!' : 'h-7! w-7!' }}" /></div>
         @endif
-        <div class="min-w-0">
+        <div class="row-text min-w-0">
             <a href="{{ $edit }}" draggable="false" class="font-semibold hover:text-accent hover:underline md:block md:truncate">{{ $label }}</a>
             @if ($detail)
-                <p class="text-muted md:truncate">{{ $detail }}</p>
+                <p class="row-detail text-muted md:truncate">{{ $detail }}</p>
             @endif
             @if ($summary)
-                <p class="wrap-anywhere text-muted md:hidden">{{ $summary }}</p>
+                <p class="row-summary wrap-anywhere text-muted md:hidden">{{ $summary }}</p>
             @endif
-            <div class="mt-1.5 md:hidden"><x-admin.status-toggle :action="route('admin.lists.status', [$name, $item->id])" :label="$label" :active="$item->is_active" /></div>
+            <div class="row-inline-status mt-1.5 md:hidden"><x-admin.status-toggle :action="route('admin.lists.status', [$name, $item->id])" :label="$label" :active="$item->is_active" /></div>
         </div>
     </div>
     @foreach ($cells as $cell)
-        <p class="truncate text-muted tabular-nums max-md:hidden" @if (is_string($cell)) title="{{ $cell }}" @endif>{{ $cell }}</p>
+        <p class="row-cell truncate text-muted tabular-nums max-md:hidden" @if (is_string($cell)) title="{{ $cell }}" @endif>{{ $cell }}</p>
     @endforeach
-    <div class="max-md:hidden"><x-admin.status-toggle :action="route('admin.lists.status', [$name, $item->id])" :label="$label" :active="$item->is_active" /></div>
-    <div class="flex items-center justify-end gap-1 max-md:self-start">
+    <div class="row-status max-md:hidden"><x-admin.status-toggle :action="route('admin.lists.status', [$name, $item->id])" :label="$label" :active="$item->is_active" /></div>
+    <div class="row-actions flex items-center justify-end gap-1 max-md:self-start">
         <a href="{{ $edit }}" aria-label="Edit {{ $label }}" class="admin-btn max-md:hidden">Edit</a>
         <details data-menu class="relative">
             <summary aria-label="More actions for {{ $label }}" class="grid h-10 w-10 list-none place-items-center rounded-md text-muted hover:bg-canvas hover:text-ink"><x-admin.icon name="more" /></summary>

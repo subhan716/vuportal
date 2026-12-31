@@ -1,33 +1,24 @@
-<div @class(['panel flex flex-col divide-y divide-line', 'lg:col-span-4' => $content, 'lg:col-span-12' => ! $content])>
-    <section aria-labelledby="attention-heading" class="p-5">
-        <h2 id="attention-heading" class="font-semibold">Needs attention</h2>
-        @forelse ($attention as $task)
-            <div class="mt-3 flex gap-3 rounded-md bg-amber-50 p-3">
-                <x-admin.icon name="alert" class="mt-0.5 text-amber-700" />
-                <div class="min-w-0">
-                    <p class="wrap-anywhere">{{ $task['text'] }}</p>
-                    <a href="{{ $task['url'] }}" class="inline-flex min-h-8 items-center font-medium text-accent hover:underline">{{ $task['action'] }}</a>
-                </div>
-            </div>
-        @empty
-            <p class="mt-3 flex items-center gap-2 rounded-md bg-emerald-50 p-3 text-emerald-900"><x-admin.icon name="check" /> Nothing needs your attention.</p>
-        @endforelse
-    </section>
-
-    @if ($dates !== null)
-        <section aria-labelledby="dates-heading" class="flex-1 p-5">
-            <div class="flex items-center justify-between gap-4">
-                <h2 id="dates-heading" class="font-semibold">Coming up</h2>
-                <a href="{{ route('admin.important-dates.index') }}" class="font-medium text-accent hover:underline">All dates</a>
-            </div>
-            @forelse ($dates as $date)
-                <a href="{{ $date['url'] }}" class="group mt-3 flex items-center gap-3">
-                    <span class="grid h-12 w-12 shrink-0 place-content-center rounded-md bg-accent-soft text-center text-accent"><span class="text-lg leading-5 font-semibold">{{ $date['day'] }}</span><span class="text-xs leading-4 font-medium">{{ $date['month'] }}</span></span>
-                    <span class="line-clamp-2 font-medium group-hover:text-accent group-hover:underline">{{ $date['title'] }}</span>
-                </a>
-            @empty
-                <p class="mt-2 text-muted">Dates you add for admissions, exams and classes appear here and on the website.</p>
-            @endforelse
-        </section>
+<section @class(['dash-card min-w-0 p-5', 'md:col-span-4' => $inquiries !== null, 'md:col-span-6' => $inquiries === null]) aria-labelledby="attention-heading">
+    <h2 id="attention-heading" class="flex items-center gap-2 font-semibold">Needs attention @if ($attention)<span class="rounded-full bg-amber-100 px-2 text-xs leading-5 text-amber-900">{{ count($attention) }}</span>@endif</h2>
+    @if ($attention === [])
+        <p class="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-emerald-900"><x-admin.icon name="check" /> Nothing needs your attention.</p>
     @endif
-</div>
+    @foreach (array_chunk($attention, 4) as $tasks)
+        @if ($loop->index === 1)
+            <details><summary class="inline-flex min-h-9 list-none items-center font-medium text-accent hover:underline">Show {{ count($attention) - 4 }} more</summary>
+        @endif
+        <ul @class(['mt-2' => $loop->first])>
+            @foreach ($tasks as $task)
+                <li>
+                    <a href="{{ $task['url'] }}" class="group flex items-center gap-3 py-2">
+                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-800"><x-admin.icon name="alert" class="h-4 w-4" /></span>
+                        <span class="min-w-0"><span class="line-clamp-2 leading-snug">{{ $task['text'] }}</span><span class="text-xs font-medium text-accent group-hover:underline">{{ $task['action'] }}</span></span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+        @if ($loop->last && $loop->index > 0)
+            </details>
+        @endif
+    @endforeach
+</section>

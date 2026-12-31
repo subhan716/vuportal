@@ -4,42 +4,57 @@
 @section('page-title', 'Degree programs')
 
 @section('content')
-    <div class="grid items-start gap-6 xl:grid-cols-2">
-        @foreach ([
-            ['Faculties', 'Shown with photos on the homepage. Their posters are on the Admissions page.', $faculties, 'faculty', 'degree-faculties'],
-            ['Programs by level', 'The full list of programs on the homepage, the Admissions page and in search.', $levels, 'level', 'degree-levels'],
-        ] as [$heading, $description, $items, $noun, $route])
-            <div data-order-group>
-                <section class="panel">
-                    <div class="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-                        <div>
-                            <h2 class="text-base font-semibold">{{ $heading }}</h2>
-                            <p class="mt-1 text-muted">{{ $description }}</p>
-                        </div>
-                        <a href="{{ route("admin.{$route}.create") }}" class="admin-btn min-h-10 shrink-0"><x-admin.icon name="plus" /> Add {{ $noun }}</a>
-                    </div>
+    <x-admin.banner title="Degree programs" icon="graduation" tone="navy">
+        <span class="banner-pill">{{ $faculties->count() }} {{ Str::plural('faculty', $faculties->count()) }}</span>
+        <span class="banner-pill">{{ $levels->count() }} {{ Str::plural('level', $levels->count()) }}</span>
+        <span class="banner-pill">{{ $levels->sum(fn ($level) => count($level->programs)) }} programs</span>
+        <x-slot:actions>
+            <a href="{{ route('admin.degree-levels.create') }}" class="banner-btn banner-btn-quiet"><x-admin.icon name="plus" class="h-4 w-4" /> Add level</a>
+            <a href="{{ route('admin.degree-faculties.create') }}" class="banner-btn"><x-admin.icon name="plus" class="h-4 w-4" /> Add faculty</a>
+        </x-slot:actions>
+    </x-admin.banner>
+
+    <div class="mt-5 grid items-start gap-5 xl:grid-cols-2">
+        @foreach ([['Faculties', 'image', 'teal', 'With photos on the homepage. Posters are on Admissions.', $faculties, 'degree-faculties', 'faculty'], ['Programs by level', 'book', 'blue', 'The full list on the homepage, Admissions and in search.', $levels, 'degree-levels', 'level']] as [$heading, $icon, $tone, $description, $items, $route, $noun])
+            <div data-order-group class="min-w-0">
+                <x-admin.card :title="$heading" :icon="$icon" :tone="$tone" :description="$description">
                     @if ($items->isEmpty())
-                        <p class="p-5 text-muted">Nothing here yet.</p>
+                        <p class="text-muted">Nothing here yet.</p>
                     @endif
-                    <ol @if ($items->count() > 1) data-sortable data-first="1" @endif class="divide-y divide-line">
+                    @if ($noun === 'level' && $items->isNotEmpty())
+                        <div aria-hidden="true" class="flex gap-3 border-b border-line pb-2 text-xs font-medium text-muted max-sm:hidden">
+                            <span class="flex-1 {{ $items->count() > 1 ? 'pl-12' : '' }}">Level</span>
+                            <span class="w-16 text-right">Programs</span>
+                            <span class="w-40">Status</span>
+                        </div>
+                    @endif
+                    <ol @if ($items->count() > 1) data-sortable data-first="1" @endif class="{{ $noun === 'level' ? '-mb-3 divide-y divide-line' : '-mx-3 -my-2' }}">
                         @foreach ($items as $item)
-                            <li data-id="{{ $item->id }}" data-label="{{ $item->name }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 sm:flex-nowrap sm:px-4">
+                            <li data-id="{{ $item->id }}" data-label="{{ $item->name }}" class="flex items-center gap-3 hover:bg-canvas {{ $noun === 'level' ? 'py-1' : 'rounded-xl py-1.5 pr-1 pl-2' }}">
                                 @if ($items->count() > 1)
-                                    <div class="flex shrink-0 items-center gap-1">
-                                        <x-admin.drag-handle :label="$item->name" />
-                                        <span data-place class="w-5 text-muted tabular-nums">{{ $loop->iteration }}</span>
-                                    </div>
+                                    <x-admin.drag-handle :label="$item->name" />
+                                    <span data-place class="sr-only">{{ $loop->iteration }}</span>
+                                @endif
+                                @if ($noun === 'faculty')
+                                    <x-photo :path="$item->photo_path" alt="" :widths="[320]" sizes="4rem" draggable="false" :style="'object-position: '.$item->photo_focus.'% 50%'" class="h-11 w-16 shrink-0 rounded-lg object-cover max-sm:hidden {{ $item->is_active ? '' : 'opacity-50' }}" />
                                 @endif
                                 <div class="min-w-0 flex-1">
-                                    <a href="{{ route("admin.{$route}.edit", $item) }}" class="font-semibold hover:text-accent hover:underline">{{ $item->name }}</a>
-                                    <p class="mt-0.5 line-clamp-2 text-muted">{{ $item->is_active ? '' : 'Hidden. ' }}{{ $noun === 'faculty' ? implode(', ', $item->subjects) : count($item->programs).' '.Str::plural('program', count($item->programs)) }}</p>
+                                    <a href="{{ route("admin.{$route}.edit", $item) }}" draggable="false" title="{{ $item->name }}" class="block font-semibold hover:text-accent sm:truncate hover:underline">{{ $item->name }}</a>
+                                    @if ($noun === 'faculty')
+                                        <p class="truncate text-xs text-muted">{{ implode(', ', $item->subjects) }}</p>
+                                    @else
+                                        <p class="text-xs text-muted sm:hidden">{{ count($item->programs) }} {{ Str::plural('program', count($item->programs)) }}</p>
+                                    @endif
                                 </div>
-                                <x-admin.row-actions :edit="route('admin.'.$route.'.edit', $item)" :destroy="route('admin.'.$route.'.destroy', $item)" :label="$item->name" :title="'Delete this '.$noun.'?'"
-                                                     :confirm="'“'.$item->name.'” will be deleted for good. To take it off the website for a while, edit it and hide it instead.'" />
+                                @if ($noun === 'level')
+                                    <span class="w-16 shrink-0 text-right tabular-nums max-sm:hidden">{{ count($item->programs) }}</span>
+                                @endif
+                                <div class="shrink-0"><x-admin.status-toggle :action="route('admin.lists.status', [$route, $item->id])" :label="$item->name" :active="$item->is_active" /></div>
+                                <div class="-ml-2 flex shrink-0 items-center">@include('admin.degrees.actions')</div>
                             </li>
                         @endforeach
                     </ol>
-                </section>
+                </x-admin.card>
                 @if ($items->count() > 1)
                     <x-admin.order-bar :action="route('admin.lists.order', $route)" />
                 @endif

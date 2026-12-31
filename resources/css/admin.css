@@ -207,7 +207,7 @@ details > summary::-webkit-details-marker {
   }
 }
 
-/* Kinds of activity on the dashboard. The order in the chart keeps neighbors apart for color-blind people. */
+/* Kinds of activity on the dashboard */
 .kind-changed {
   --kind: #0052a3;
 }
@@ -218,43 +218,77 @@ details > summary::-webkit-details-marker {
   --kind: #d97706;
 }
 .kind-account {
-  --kind: #8b5cf6;
-}
-.kind-fill {
-  background: var(--kind);
+  --kind: #64748b;
 }
 .kind-chip {
   background: color-mix(in srgb, var(--kind) 12%, #fff);
   color: color-mix(in srgb, var(--kind) 85%, #000);
 }
 
-/* Charts draw themselves once: columns rise one after another, and a bar fills from the left */
-.chart-column {
-  animation: chart-rise 650ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--place) * 40ms) backwards;
-  transition: opacity 150ms;
+/* Dashboard */
+@layer components {
+  .dash-card {
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(20 26 36 / 0.05), 0 8px 24px -8px rgb(20 26 36 / 0.12);
+  }
+  .figure-card {
+    position: relative;
+    overflow: hidden;
+    padding: 1.125rem 1.25rem;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, var(--from), var(--to));
+    color: #fff;
+    box-shadow: 0 10px 24px -10px var(--from);
+    transition: translate 150ms ease;
+  }
+  .figure-card:hover {
+    translate: 0 -2px;
+  }
+  .figure-card:has(:focus-visible) {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
 }
+/* White text is readable on both ends of each color */
+.figure-1,
+.tone-blue {
+  --from: #003f80;
+  --to: #0a66c2;
+}
+.figure-2,
+.tone-navy {
+  --from: #0f1d31;
+  --to: #1d4f91;
+}
+.figure-3,
+.tone-teal {
+  --from: #134e4a;
+  --to: #0f766e;
+}
+.figure-4,
+.tone-gold {
+  --from: #854d0e;
+  --to: #a16207;
+}
+.series-inquiries {
+  --series: #0a66c2;
+}
+.series-activity {
+  --series: #0f766e;
+}
+
+/* A chart draws itself once, from the left */
 .chart-bar {
   animation: chart-fill 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
-@keyframes chart-rise {
-  from {
-    clip-path: inset(100% 0 0 0 round 0.25rem 0.25rem 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 0.25rem 0.25rem 0 0);
-  }
-}
 @keyframes chart-fill {
   from {
-    clip-path: inset(0 100% 0 0 round 1rem);
+    clip-path: inset(-10% 100% -10% 0);
   }
   to {
-    clip-path: inset(0 0 0 0 round 1rem);
+    clip-path: inset(-10% 0 -10% 0);
   }
-}
-/* The day being looked at stands out from the others */
-.chart-columns:has(li:is(:hover, :focus)) li:not(:hover, :focus) .chart-column {
-  opacity: 0.4;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -380,4 +414,453 @@ details > summary::-webkit-details-marker {
   outline: 2px solid var(--color-accent);
   outline-offset: -1px;
   background: var(--color-accent-soft);
+}
+
+/* An admin list as photo cards. The rows are the same as in the table. */
+[data-view='cards'] {
+  & .list-frame {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  & .list-head,
+  & .row-cell,
+  & .row-inline-status {
+    display: none;
+  }
+  & .list-frame > ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1.25rem;
+  }
+  & .list-row {
+    position: relative;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(20 26 36 / 0.05), 0 8px 24px -8px rgb(20 26 36 / 0.12);
+    transition: box-shadow 150ms ease;
+  }
+  & .list-row:hover {
+    box-shadow: 0 1px 2px rgb(20 26 36 / 0.05), 0 14px 32px -8px rgb(20 26 36 / 0.25);
+  }
+  & .row-main {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch;
+    gap: 0;
+  }
+  & .row-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    border-radius: 1rem 1rem 0 0;
+    background: var(--color-canvas);
+  }
+  & .row-no-photo {
+    display: grid;
+  }
+  & .row-text {
+    padding: 0.875rem 1rem 0;
+  }
+  & .row-text > :is(a, .row-detail) {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  & .row-summary {
+    display: block;
+    font-size: 0.75rem;
+  }
+  & .row-status {
+    display: block;
+    padding: 0.75rem 0 0.875rem 1rem;
+  }
+  & .row-actions {
+    align-self: center;
+    padding-right: 0.5rem;
+  }
+  & [data-drag],
+  & .row-place {
+    position: absolute;
+    z-index: 1;
+    top: 0.5rem;
+    border-radius: 0.5rem;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--color-ink);
+    box-shadow: 0 1px 4px rgb(20 26 36 / 0.25);
+  }
+  & [data-drag] {
+    left: 0.5rem;
+  }
+  & .row-place {
+    right: 0.5rem;
+    display: block;
+    min-width: 1.75rem;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+    text-align: center;
+  }
+}
+/* Compact cards: a small photo beside the text, so that a whole page of them fits on one screen */
+[data-view='cards'][data-shape='compact'] {
+  & .list-frame > ol {
+    grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+    gap: 1rem;
+  }
+  & .list-row {
+    min-height: 7.5rem;
+    padding-left: 6rem;
+  }
+  & .row-photo {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 6rem;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 1rem 0 0 1rem;
+  }
+  & .row-text {
+    padding: 0.75rem 0.75rem 0 0.875rem;
+  }
+  & .row-text > :is(a, .row-detail) {
+    -webkit-line-clamp: 1;
+  }
+  & .row-status {
+    padding: 0.375rem 0 0.625rem 0.875rem;
+  }
+  & .row-actions .admin-btn {
+    min-height: 2rem;
+    padding-block: 0.25rem;
+  }
+  & [data-drag] {
+    top: 0.375rem;
+    left: 0.375rem;
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  & .row-place {
+    inset: auto auto 0.375rem 0.375rem;
+    line-height: 1.25rem;
+  }
+}
+@media (width < 40rem) {
+  [data-view='cards'] .list-frame > ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+.tone-gray {
+  --from: #475569;
+  --to: #64748b;
+}
+/* The colored top of a page, and cards with a colored icon */
+.tone-chip {
+  background: linear-gradient(135deg, var(--from), var(--to));
+  color: #fff;
+}
+@layer components {
+  .banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background: linear-gradient(120deg, var(--from), var(--to));
+    color: #fff;
+    box-shadow: 0 10px 24px -12px var(--from);
+  }
+  .banner:has(.banner-photo) {
+    padding-top: 6rem;
+  }
+  .banner :focus-visible {
+    outline-color: #fff;
+  }
+  .banner-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .banner-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--from) 15%, color-mix(in srgb, var(--from) 80%, transparent) 50%, color-mix(in srgb, var(--from) 25%, transparent));
+  }
+  .banner-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.18);
+    color: #fff;
+    font-weight: 500;
+  }
+  .banner-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+    border-radius: 0.75rem;
+    background: #fff;
+    color: var(--from);
+    font-weight: 600;
+  }
+  .banner-btn:hover {
+    background: rgb(255 255 255 / 0.9);
+  }
+  .banner-btn-quiet {
+    background: rgb(255 255 255 / 0.18);
+    color: #fff;
+  }
+  .banner-btn-quiet:hover {
+    background: rgb(255 255 255 / 0.3);
+  }
+  .drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 1.5rem;
+    border: 2px dashed #7fa8d6;
+    border-radius: 1rem;
+    background: var(--color-accent-soft);
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .drop-zone:is(:hover, [data-dropping]) {
+    background: #d6e5f5;
+  }
+  .drop-zone:has(:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .drop-zone:has(:disabled) {
+    opacity: 0.6;
+  }
+  .photo-tile {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    background: var(--color-canvas);
+  }
+  .photo-tile-cover {
+    outline: 3px solid #b7791f;
+    outline-offset: 2px;
+  }
+  .photo-tile-bar {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 1.5rem 0.75rem 0;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.8) 45%);
+    color: #fff;
+  }
+  .photo-tile-bar :focus-visible {
+    outline-color: #fff;
+    outline-offset: -2px;
+  }
+}
+
+@layer components {
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.625rem;
+    color: var(--color-muted);
+  }
+  .icon-btn:hover {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+  .icon-btn-danger:hover {
+    background: #fee2e2;
+    color: #b42318;
+  }
+
+  /* A date as a leaf of a calendar */
+  .date-leaf {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+    width: 4rem;
+    border-radius: 0.75rem;
+    background: #fff;
+    color: var(--color-ink);
+    text-align: center;
+    box-shadow: 0 0 0 1px var(--color-line), 0 4px 10px -4px rgb(20 26 36 / 0.25);
+  }
+  .date-leaf-month {
+    background: linear-gradient(135deg, #003f80, #0a66c2);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.375rem;
+  }
+  .date-leaf-day {
+    padding-top: 0.25rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.75rem;
+  }
+  .date-leaf-year {
+    padding-bottom: 0.25rem;
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+  .date-leaf-passed {
+    box-shadow: 0 0 0 1px var(--color-line);
+  }
+  .date-leaf-passed .date-leaf-month {
+    background: #64748b;
+  }
+  .date-leaf-passed .date-leaf-day {
+    color: var(--color-muted);
+  }
+  .date-leaf-large {
+    width: 6rem;
+  }
+  .date-leaf-large .date-leaf-month {
+    background: linear-gradient(135deg, #854d0e, #a16207);
+    font-size: 0.875rem;
+    line-height: 1.75rem;
+  }
+  .date-leaf-large .date-leaf-day {
+    font-size: 2.5rem;
+    line-height: 2.75rem;
+  }
+  .date-leaf-large .date-leaf-year {
+    font-size: 0.8125rem;
+    line-height: 1.375rem;
+  }
+  .next-date {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background: linear-gradient(120deg, #fde9b0, #fff6db);
+    box-shadow: 0 8px 24px -10px rgb(133 77 14 / 0.35);
+  }
+  .next-date .icon-btn {
+    color: #713f12;
+  }
+  .next-date .icon-btn:hover {
+    background: rgb(255 255 255 / 0.7);
+  }
+}
+
+@layer components {
+  /* A number that filters the inquiries */
+  .status-card {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(20 26 36 / 0.05), 0 8px 24px -8px rgb(20 26 36 / 0.12);
+  }
+  .status-card:hover {
+    box-shadow: 0 0 0 1px var(--to), 0 8px 24px -8px rgb(20 26 36 / 0.2);
+  }
+  .status-card[aria-current='true'] {
+    background: linear-gradient(135deg, var(--from), var(--to));
+    color: #fff;
+  }
+  .status-card[aria-current='true'] .tone-chip {
+    background: rgb(255 255 255 / 0.2);
+  }
+  .message-link {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+  }
+  .message-link:hover {
+    background: var(--color-canvas);
+  }
+  .message-link[aria-current='true'] {
+    background: var(--color-accent-soft);
+    box-shadow: inset 3px 0 0 var(--color-accent);
+  }
+  .message-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: #e3e6eb;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .message-new {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  .status-choice {
+    display: grid;
+    place-items: center;
+    min-height: 2.5rem;
+    padding-inline: 0.5rem;
+    border-radius: 0.625rem;
+    color: var(--color-muted);
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+  .status-choice:hover {
+    color: var(--color-ink);
+  }
+  .status-choice:has(:checked) {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  .status-choice-in_progress:has(:checked) {
+    background: #a16207;
+  }
+  .status-choice-resolved:has(:checked) {
+    background: #0f766e;
+  }
+  .choice-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.875rem;
+    cursor: pointer;
+  }
+  .choice-card:hover {
+    background: var(--color-canvas);
+  }
+  .choice-card:has(:checked) {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
+  :is(.status-choice, .choice-card):has(:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }

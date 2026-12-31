@@ -36,6 +36,28 @@ class ImportantDate extends Model
     }
 
     /**
+     * How far away the date is, such as "In 12 days", or null when there is no date.
+     */
+    public function countdown(): ?string
+    {
+        $date = $this->calendarDate();
+
+        if ($date === null) {
+            return null;
+        }
+
+        $days = (int) round(Carbon::today('Asia/Karachi')->diffInDays($date));
+
+        return match (true) {
+            $days === 0 => 'Today',
+            $days === 1 => 'Tomorrow',
+            $days === -1 => 'Yesterday',
+            $days > 0 => "In {$days} days",
+            default => abs($days).' days ago',
+        };
+    }
+
+    /**
      * Renumber the records so links keep their order and dated items follow by date.
      */
     public static function putInOrder(): void

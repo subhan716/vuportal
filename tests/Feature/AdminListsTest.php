@@ -46,17 +46,17 @@ class AdminListsTest extends TestCase
     #[DataProvider('lists')]
     public function test_a_list_has_pages_a_search_and_a_status_filter(string $list, string $model, string $title, array $attributes): void
     {
-        foreach (range(1, 12) as $number) {
+        foreach (range(1, 14) as $number) {
             $record = [...$attributes, $title => sprintf('Item %02d', $number), 'sort_order' => $number, 'is_active' => $number !== 3];
             $model::create(in_array('slug', (new $model)->getFillable(), true) ? [...$record, 'slug' => "item-{$number}"] : $record);
         }
         $index = fn (array $query = []): string => route("admin.{$list}.index", $query);
 
-        $this->get($index())->assertOk()->assertSee(['Item 01', 'Item 10', '1 to 10 of 12', 'aria-label="Page 2"'], false)->assertDontSee('Item 11');
-        $this->get($index(['search' => 'item 1']))->assertSee(['Item 10', 'Item 11', 'Item 12', '3 in total'])->assertDontSee('Item 01');
+        $this->get($index())->assertOk()->assertSee(['Item 01', 'Item 12', '1 to 12 of 14', 'aria-label="Page 2"'], false)->assertDontSee('Item 13');
+        $this->get($index(['search' => 'item 1']))->assertSee(['Item 10', 'Item 11', 'Item 14', '5 in total'])->assertDontSee('Item 01');
         $this->get($index(['search' => '%']))->assertSee('Nothing matches your search and filters.');
         $this->get($index(['status' => 'hidden']))->assertSee('Item 03')->assertDontSee(['Item 01', 'Move Item 03']);
-        $this->get('/admin/'.$list.'?search[]=x&status[]=y&page=99')->assertOk()->assertSee('Item 12');
+        $this->get('/admin/'.$list.'?search[]=x&status[]=y&page=99')->assertOk()->assertSee('Item 14');
 
         $third = $model::where($title, 'Item 03')->sole();
         $this->patch(route('admin.lists.status', [$list, $third->id]), ['is_active' => '1'])->assertRedirect();
@@ -64,11 +64,26 @@ class AdminListsTest extends TestCase
         $this->patch(route('admin.lists.status', [$list, $third->id]), ['is_active' => '0'])->assertRedirect();
         $this->assertFalse($third->fresh()->is_active);
 
-        $this->get($index(['page' => 2]))->assertSee(['Item 11', 'Item 12'])->assertDontSee('Item 10');
-        foreach ([11, 12] as $number) {
+        $this->get($index(['page' => 2]))->assertSee(['Item 13', 'Item 14'])->assertDontSee('Item 12');
+        foreach ([13, 14] as $number) {
             $record = $model::where($title, "Item {$number}")->sole();
-            $this->followingRedirects()->delete(route("admin.{$list}.destroy", $record))->assertOk()->assertSee($number === 11 ? 'Item 12' : 'Item 10');
+            $this->followingRedirects()->delete(route("admin.{$list}.destroy", $record))->assertOk()->assertSee($number === 13 ? 'Item 14' : 'Item 12');
         }
+    }
+
+    public function test_only_lists_with_photos_can_be_shown_as_cards(): void
+    {
+        Event::create(['title' => 'Without photos', 'slug' => 'without-photos', 'thumbnail_path' => '']);
+        Achiever::create(['type' => 'gold_medalist', 'name' => 'Some Student']);
+        SuccessStory::create(['name' => 'Some Graduate', 'slug' => 'some-graduate', 'image_path' => 'images/none.jpg', 'target_url' => '']);
+        FacultyMember::create(['name' => 'Some Teacher', 'designation' => 'Lecturer']);
+        Course::firstOrCreate(['slug' => 'some-course'], ['title' => 'Some Course']);
+
+        foreach (['events' => 'wide', 'achievers' => 'compact', 'courses' => 'compact', 'success-stories' => 'compact'] as $list => $shape) {
+            $this->get(route("admin.{$list}.index"))->assertOk()->assertSee(['data-view-button="table"', 'data-view="cards" data-shape="'.$shape.'"'], false);
+        }
+        $this->get(route('admin.events.index'))->assertSee('row-no-photo');
+        $this->get(route('admin.faculty.index'))->assertOk()->assertDontSee(['data-view', 'row-no-photo']);
     }
 
     public function test_achievers_filter_by_convocation_and_stories_by_kind(): void

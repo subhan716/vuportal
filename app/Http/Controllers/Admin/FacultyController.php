@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FacultyMember;
 use App\Services\ActivityLogger;
 use App\Services\AdminList;
+use App\Services\PortalLayout;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class FacultyController extends Controller
 
     public function create(): View
     {
-        return view('admin.faculty.form', ['member' => new FacultyMember(['is_active' => true])]);
+        return $this->form(new FacultyMember(['is_active' => true]));
     }
 
     public function store(Request $request): RedirectResponse
@@ -37,7 +38,7 @@ class FacultyController extends Controller
 
     public function edit(FacultyMember $faculty): View
     {
-        return view('admin.faculty.form', ['member' => $faculty]);
+        return $this->form($faculty);
     }
 
     public function update(Request $request, FacultyMember $faculty): RedirectResponse
@@ -54,6 +55,14 @@ class FacultyController extends Controller
         ActivityLogger::log('deleted_faculty', null, "Deleted staff member: {$faculty->name}");
 
         return redirect()->to(AdminList::url('faculty'))->with('success', "“{$faculty->name}” deleted.");
+    }
+
+    /**
+     * The labels are for the preview of the Faculty page.
+     */
+    private function form(FacultyMember $member): View
+    {
+        return view('admin.faculty.form', ['member' => $member, 'labels' => app(PortalLayout::class)->labels()]);
     }
 
     /**

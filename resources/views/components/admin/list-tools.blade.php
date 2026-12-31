@@ -1,6 +1,7 @@
-@props(['list', 'action', 'label', 'keep' => [], 'text' => null])
+@props(['list', 'action', 'label', 'keep' => [], 'text' => null, 'cards' => false])
 {{-- Search and filters above a list. The slot holds the add button. "keep" holds query values that are not filters,
-     and "text" is the page and section with the headings around the list on the website. --}}
+     "text" is the page and section with the headings around the list on the website, and "cards" adds the choice
+     between a table and photo cards. --}}
 
 <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
     <form action="{{ $action }}" method="GET" role="search" data-filter-form class="flex min-w-0 flex-1 flex-wrap items-center gap-2 max-sm:basis-full">
@@ -26,6 +27,13 @@
         @endif
     </form>
     <div class="flex flex-wrap gap-2">
+        @if ($cards)
+            <div role="group" aria-label="Show the list as" class="flex rounded-md bg-[#e9ecf1] p-1">
+                @foreach (['table' => 'Table', 'cards' => 'Cards'] as $view => $name)
+                    <button type="button" data-view-button="{{ $view }}" title="{{ $name }}" aria-pressed="{{ $view === 'cards' ? 'true' : 'false' }}" class="inline-flex min-h-8 items-center gap-1.5 rounded px-2.5 font-medium text-muted aria-pressed:bg-white aria-pressed:text-accent aria-pressed:shadow-sm"><x-admin.icon :name="$view" class="h-4 w-4" /> <span class="sm:max-2xl:sr-only">{{ $name }}</span></button>
+                @endforeach
+            </div>
+        @endif
         @if ($text)
             <a href="{{ route('admin.pages.edit', $text) }}" class="admin-btn min-h-10"><x-admin.icon name="edit" class="h-4 w-4" /> Edit headings</a>
         @endif

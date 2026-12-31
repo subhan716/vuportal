@@ -37,6 +37,7 @@ class DashboardController extends Controller
             'now' => Carbon::now(config('app.display_timezone')),
             'days' => $days,
             'step' => $this->axisStep(max(array_column($days, 'count'))),
+            'ranges' => $managesInquiries ? $this->inquiryRanges() : null,
             'figures' => [
                 ...($managesInquiries ? $this->inquiryFigures($statuses, $managesContent) : []),
                 ...($managesContent ? $this->contentFigures($nextDate, $managesInquiries) : []),
@@ -45,17 +46,71 @@ class DashboardController extends Controller
                 ...($managesInquiries ? $this->inquiryTasks($statuses['new'] ?? 0) : []),
                 ...($managesContent ? $this->contentTasks($nextDate) : []),
             ],
-            'dates' => $managesContent ? $this->comingDates() : null,
             'content' => $managesContent ? $this->contentSummary() : [],
-            'events' => $managesContent ? Event::active()->with(['photos' => fn ($query) => $query->limit(1)])->withCount('photos')->take(4)->get() : null,
-            'statuses' => $statuses,
-            'inquiries' => $managesInquiries ? ContactInquiry::latest()->take(4)->get() : null,
+            'inquiries' => $managesInquiries ? ContactInquiry::latest()->take(5)->get() : null,
             'activity' => ActivityLog::with('user')
                 ->when($user->role !== 'super_admin', fn ($query) => $query->where('user_id', $user->id))
                 ->latest('created_at')
                 ->take(5)
                 ->get(),
         ]);
+    }
+
+    /**
+     * Inquiries received in the last 14 days, 30 days and 12 months, each compared with the same time before it.
+     *
+     * @return array<string, array{name: string, heading: string, total: int, comparison: string, step: int, columns: list<array{label: string, count: int}>}>
+     */
+    private function inquiryRanges(): array
+    {
+        $now = Carbon::now(config('app.display_timezone'));
+        $received = ContactInquiry::where('created_at', '>=', $now->copy()->startOfMonth()->subMonths(23)->utc())
+            ->toBase()->pluck('created_at')
+            ->map(fn (string $time): Carbon => Carbon::parse($time, 'UTC')->setTimezone($now->getTimezone()));
+
+        return [
+            '14d' => $this->inquiryRange($received, $now, 'day', 14, '14 days'),
+            '30d' => $this->inquiryRange($received, $now, 'day', 30, '30 days'),
+            '12m' => $this->inquiryRange($received, $now, 'month', 12, '12 months'),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, Carbon>  $received
+     * @param  'day'|'month'  $unit
+     * @return array{name: string, heading: string, total: int, comparison: string, step: int, columns: list<array{label: string, count: int}>}
+     */
+    private function inquiryRange(Collection $received, Carbon $now, string $unit, int $length, string $name): array
+    {
+        $start = $now->copy()->startOf($unit)->sub($unit, $length - 1);
+        $format = $unit === 'day' ? 'j M' : 'M Y';
+        $counts = $received->filter(fn (Carbon $time): bool => $time->gte($start))->countBy(fn (Carbon $time): string => $time->format($format));
+
+        $columns = array_map(function (int $place) use ($start, $unit, $format, $counts): array {
+            $label = $start->copy()->add($unit, $place)->format($format);
+
+            return ['label' => $label, 'count' => $counts->get($label, 0)];
+        }, range(0, $length - 1));
+
+        // Today or this month is not over yet, so the time before it ends at the same moment.
+        $from = $start->copy()->sub($unit, $length);
+        $until = $unit === 'day' ? $now->copy()->subDays($length) : $now->copy()->subMonthsNoOverflow($length);
+        $before = $received->filter(fn (Carbon $time): bool => $time->gte($from) && $time->lte($until))->count();
+        $total = array_sum(array_column($columns, 'count'));
+
+        return [
+            'name' => $name,
+            'heading' => Str::ucfirst($unit),
+            'total' => $total,
+            'comparison' => match (true) {
+                $before === 0 && $total === 0 => "None in the last {$name}",
+                $before === 0 => "None in the {$name} before",
+                $total === $before => "The same as the {$name} before",
+                default => number_format(abs($total - $before)).($total > $before ? ' more' : ' fewer')." than the {$name} before",
+            },
+            'step' => $this->axisStep(max(array_column($columns, 'count'))),
+            'columns' => $columns,
+        ];
     }
 
     /**
@@ -96,12 +151,12 @@ class DashboardController extends Controller
 
     /**
      * @param  Collection<string, int>  $statuses
-     * @return list<array{label: string, value: string, note: string, icon: string, url: string, urgent?: bool}>
+     * @return list<array{label: string, value: string, note: string, icon: string, url: string}>
      */
     private function inquiryFigures(Collection $statuses, bool $isShort): array
     {
         $new = $statuses['new'] ?? 0;
-        $figures = [['label' => 'New inquiries', 'value' => number_format($new), 'note' => number_format($statuses->sum()).' received in total', 'icon' => 'inbox', 'url' => route('admin.inquiries.index', ['status' => 'new']), 'urgent' => $new > 0]];
+        $figures = [['label' => 'New inquiries', 'value' => number_format($new), 'note' => number_format($statuses->sum()).' received in total', 'icon' => 'inbox', 'url' => route('admin.inquiries.index', ['status' => 'new'])]];
 
         if ($isShort) {
             return $figures;
@@ -132,19 +187,6 @@ class DashboardController extends Controller
             ...($isShort ? [] : [['label' => 'Announcements', 'value' => number_format($announcements), 'note' => 'Turned on', 'icon' => 'megaphone', 'url' => route('admin.announcements.index')]]),
             ['label' => 'Next important date', 'value' => $nextDate?->calendarDate()->format('j M') ?? 'None', 'note' => $nextDate?->title ?? 'Every date has passed', 'icon' => 'calendar', 'url' => route('admin.important-dates.index')],
         ];
-    }
-
-    /**
-     * @return list<array{day: string, month: string, title: string, url: string}>
-     */
-    private function comingDates(): array
-    {
-        return ImportantDate::active()->get()
-            ->filter(fn (ImportantDate $date): bool => $date->calendarDate() !== null && ! $date->hasPassed())
-            ->sortBy(fn (ImportantDate $date): int => $date->calendarDate()->getTimestamp())
-            ->take(3)
-            ->map(fn (ImportantDate $date): array => ['day' => $date->calendarDate()->format('j'), 'month' => $date->calendarDate()->format('M'), 'title' => $date->title, 'url' => route('admin.important-dates.edit', $date)])
-            ->values()->all();
     }
 
     /**
@@ -199,7 +241,7 @@ class DashboardController extends Controller
     /**
      * Published and hidden totals for every kind of content.
      *
-     * @return list<array{label: string, icon: string, published: int, hidden: int, index: string, create: string}>
+     * @return list<array{label: string, icon: string, published: int, hidden: int, index: string}>
      */
     private function contentSummary(): array
     {
@@ -222,7 +264,6 @@ class DashboardController extends Controller
                 'published' => $published,
                 'hidden' => $model::count() - $published,
                 'index' => route("admin.{$route}.index"),
-                'create' => route("admin.{$route}.create"),
             ];
         })->values()->all();
     }

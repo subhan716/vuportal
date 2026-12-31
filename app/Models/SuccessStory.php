@@ -39,6 +39,14 @@ class SuccessStory extends Model
     }
 
     /**
+     * How the homepage shows this graduate, in words for the admin panel.
+     */
+    public function kind(): string
+    {
+        return ! $this->hasArticle() ? 'Photo only' : ($this->is_featured ? 'Featured story' : 'Full story');
+    }
+
+    /**
      * Address of the graduate's own story, or of the page chosen for a graduate without one.
      */
     public function link(): ?string

@@ -23,7 +23,8 @@ class AnnouncementController extends Controller
         return view('admin.announcements.index', [
             'list' => $list,
             'announcements' => $list->paginate(Announcement::query(), ['title', 'body']),
-            'popupId' => Announcement::live()->where('in_popup', true)->value('id'),
+            'popup' => Announcement::popup(''),
+            'bar' => Announcement::bar(),
         ]);
     }
 

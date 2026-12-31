@@ -30,7 +30,9 @@ class AdminEventsTest extends TestCase
         $this->post(route('admin.events.store'), $details)->assertSessionHasNoErrors();
         $event = Event::where('slug', 'sports-gala')->sole();
         $this->assertSame(['Sports Gala', 'Older event'], Event::orderBy('sort_order')->pluck('title')->all());
-        $this->get(route('admin.events.index'))->assertOk()->assertSee(['0 photos', 'Hidden']);
+        $this->get(route('admin.events.index'))->assertOk()->assertSee(['0 photos', 'Hidden', '1 on the website', '1 hidden']);
+        $this->get(route('admin.events.create'))->assertOk()->assertSee(['New event', 'Continue to photos']);
+        $this->get(route('admin.events.edit', $event))->assertOk()->assertSee('data-drop-zone', false)->assertDontSee(['Open this page', 'data-cover-form'], false);
 
         $this->put(route('admin.events.update', $event), [...$details, 'is_active' => '1'])->assertSessionHasErrors('is_active');
         $this->upload($event, 2);

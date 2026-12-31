@@ -25,6 +25,7 @@ class EventController extends Controller
 
         return view('admin.events.index', [
             'list' => $list,
+            'counts' => ['shown' => Event::where('is_active', true)->count(), 'hidden' => Event::where('is_active', false)->count(), 'photos' => EventPhoto::count()],
             'events' => $list->paginate(
                 Event::with(['photos' => fn ($query) => $query->limit(1)])->withCount('photos'),
                 ['title', 'subtitle'],

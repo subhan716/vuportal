@@ -1,13 +1,10 @@
-<dl class="grid grid-cols-2 gap-3 sm:gap-5 lg:col-span-12 lg:grid-cols-4">
+<dl class="grid grid-cols-2 gap-4 md:col-span-12 md:grid-cols-4 lg:gap-5">
     @foreach ($figures as $figure)
-        @php($isUrgent = $figure['urgent'] ?? false)
-        <div @class(['relative flex flex-col rounded-lg border p-4 transition-colors sm:p-5', 'border-accent bg-accent text-white hover:bg-[#004080]' => $isUrgent, 'border-line bg-white hover:border-accent' => ! $isUrgent])>
-            <dt class="flex items-start justify-between gap-2 font-medium">
-                <a href="{{ $figure['url'] }}" class="after:absolute after:inset-0 after:rounded-lg">{{ $figure['label'] }}</a>
-                <span @class(['grid h-9 w-9 shrink-0 place-items-center rounded-md max-sm:hidden', 'bg-white/15' => $isUrgent, 'bg-accent-soft text-accent' => ! $isUrgent])><x-admin.icon :name="$figure['icon']" /></span>
-            </dt>
-            <dd class="mt-2 text-3xl font-semibold tracking-tight">{{ $figure['value'] }}</dd>
-            <dd @class(['mt-1 line-clamp-1', 'text-white/85' => $isUrgent, 'text-muted' => ! $isUrgent])>{{ $figure['note'] }}</dd>
+        <div class="figure-card figure-{{ $loop->iteration }}">
+            <dt class="font-medium"><a href="{{ $figure['url'] }}" class="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">{{ $figure['label'] }}</a></dt>
+            <dd class="mt-1 text-3xl font-bold tracking-tight">{{ $figure['value'] }}</dd>
+            <dd class="mt-1 line-clamp-1 text-white/90">{{ $figure['note'] }}</dd>
+            <x-admin.icon :name="$figure['icon']" class="absolute -right-3 -bottom-4 h-24! w-24! text-white/15" />
         </div>
     @endforeach
 </dl>
