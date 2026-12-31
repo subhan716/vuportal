@@ -92,6 +92,9 @@ class AdminHomepageTest extends TestCase
         $this->get(route('admin.sliders.index'))->assertOk()->assertSeeInOrder(['data-sortable', 'Second', 'First', 'Save order']);
         $this->get(route('home'))->assertSeeInOrder(['data-caption="Second"', 'data-caption="First"'], false);
 
+        $this->patch(route('admin.lists.status', ['sliders', $second->id]), ['is_active' => '0'])->assertRedirect(route('admin.sliders.index'));
+        $this->get(route('home'))->assertDontSee('data-caption="Second"', false);
+
         $oldPhoto = substr($first->image_path, 8);
         $this->put(route('admin.sliders.update', $first), [...$details, 'title' => 'First', 'is_active' => null, 'image' => UploadedFile::fake()->image('new.png', 900, 500)])->assertSessionHasNoErrors();
         Storage::disk('public')->assertMissing($oldPhoto);
