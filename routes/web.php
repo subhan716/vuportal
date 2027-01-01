@@ -140,8 +140,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::middleware('admin:super_admin,inquiry_officer')->group(function () {
             Route::get('/inquiries', [AdminInquiryController::class, 'index'])->name('inquiries.index');
-            Route::get('/inquiries/export', [AdminInquiryController::class, 'exportCsv'])->name('inquiries.export');
+            Route::get('/inquiries/export', [AdminInquiryController::class, 'export'])->name('inquiries.export');
             Route::get('/inquiries/check', [AdminInquiryController::class, 'check'])->middleware('throttle:30,1')->name('inquiries.check');
+            Route::patch('/inquiries/selected', [AdminInquiryController::class, 'updateMany'])->name('inquiries.selected');
             Route::get('/inquiries/{inquiry}', [AdminInquiryController::class, 'show'])->name('inquiries.show');
             Route::patch('/inquiries/{inquiry}', [AdminInquiryController::class, 'update'])->name('inquiries.update');
             Route::delete('/inquiries/{inquiry}', [AdminInquiryController::class, 'destroy'])->name('inquiries.destroy');

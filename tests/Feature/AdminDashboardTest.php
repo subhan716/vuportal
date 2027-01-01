@@ -73,7 +73,7 @@ class AdminDashboardTest extends TestCase
             ->assertSeeInOrder(['Late Sender', 'Today, 1:30 AM'])->assertSee('Yesterday, 11:30 PM')
             ->assertViewHas('ranges', fn (array $ranges): bool => $ranges['14d']['columns'][13] === ['label' => '24 Dec', 'count' => 1] && $ranges['12m']['columns'][11]['label'] === 'Dec 2026');
         $this->get(route('admin.inquiries.index'))->assertOk()->assertSee('Today, 1:30 AM');
-        $this->get(route('admin.inquiries.export'))->assertDownload('inquiries-2026-12-24.csv');
+        $this->get(route('admin.inquiries.export'))->assertDownload('inquiries-2026-12-24.xlsx');
     }
 
     public function test_the_inquiry_chart_compares_with_the_same_time_before(): void

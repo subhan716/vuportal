@@ -1,7 +1,8 @@
-@props(['list', 'action', 'label', 'keep' => [], 'text' => null, 'cards' => false, 'selectable' => false])
+@props(['list', 'action', 'label', 'keep' => [], 'text' => null, 'cards' => false, 'selectable' => false, 'tabs' => null])
 {{-- Search and filters above a list. The slot holds the add button. "keep" holds query values that are not filters,
      "text" is the page and section with the headings around the list on the website, and "cards" adds the choice
-     between a table and photo cards. "selectable" adds the button that shows a tick box on every row. --}}
+     between a table and photo cards. "selectable" adds the button that shows a tick box on every row.
+     "tabs" names a filter that is shown as tabs somewhere else on the page. --}}
 
 <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
     <form action="{{ $action }}" method="GET" role="search" data-filter-form class="flex min-w-0 flex-1 flex-wrap items-center gap-2 max-sm:basis-full">
@@ -13,7 +14,10 @@
             <input id="list-search" type="search" name="search" value="{{ $list->search }}" maxlength="100" placeholder="{{ $label }}" class="admin-input min-h-10 min-w-0 flex-1 py-1.5">
             <button type="submit" class="admin-btn min-h-10">Search</button>
         </div>
-        @foreach ($list->filters as $key => $filter)
+        @isset($list->chosen[$tabs])
+            <input type="hidden" name="{{ $tabs }}" value="{{ $list->chosen[$tabs] }}">
+        @endisset
+        @foreach (Arr::except($list->filters, $tabs) as $key => $filter)
             <label for="filter-{{ $key }}" class="sr-only">{{ $filter['label'] }}</label>
             @if (! isset($filter['options']))
                 <input id="filter-{{ $key }}" type="date" name="{{ $key }}" value="{{ $list->chosen[$key] ?? '' }}" min="2000-01-01" max="{{ now(config('app.display_timezone'))->toDateString() }}" title="{{ $filter['label'] }}" class="admin-input min-h-10 w-auto min-w-0 py-1.5 max-sm:flex-1 max-sm:basis-2/5">

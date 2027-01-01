@@ -1045,10 +1045,14 @@ function initSelection() {
             hide: ['Hide', 'Visitors will no longer see them. Nothing is deleted.'],
             delete: ['Delete', 'They move to Recently deleted, where you can restore them for 30 days.'],
             restore: ['Restore', 'They go back to their lists. What was on the website stays hidden until you show it.'],
+            in_progress: ['Mark as in progress', 'You can change the status again at any time.'],
+            resolved: ['Mark as resolved', 'You can change the status again at any time.'],
             purge: ['Delete permanently', 'They are removed now, with any photos, and cannot be restored.'],
         }[action];
         form.elements.action.value = action;
-        form.dataset.confirmTitle = `${verb.split(' ')[0]} ${chosen.length === 1 ? 'this item' : `these ${chosen.length} items`}${action === 'purge' ? ' permanently' : ''}?`;
+        // "Mark as resolved" asks "Mark these 3 items as resolved?"
+        const [first, ...rest] = verb.split(' ');
+        form.dataset.confirmTitle = `${[first, chosen.length === 1 ? 'this item' : `these ${chosen.length} items`, ...rest].join(' ')}?`;
         form.dataset.confirm = `${names}. ${result}`;
         form.dataset.confirmAction = verb;
         form.toggleAttribute('data-confirm-safe', !['delete', 'purge'].includes(action));

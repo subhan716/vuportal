@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Carbon\CarbonInterface;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -14,23 +13,6 @@ class ContactInquiry extends Model
     public const STATUSES = ['new' => 'New', 'in_progress' => 'In progress', 'resolved' => 'Resolved'];
 
     protected $fillable = ['name', 'phone', 'email', 'inquiry', 'status', 'admin_notes'];
-
-    /**
-     * @param  array{status?: string, search?: string}  $filters
-     */
-    public function scopeFiltered(Builder $query, array $filters): Builder
-    {
-        return $query
-            ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))
-            ->when($filters['search'] ?? null, function (Builder $query, string $search): void {
-                $term = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%';
-                $query->where(function (Builder $query) use ($term): void {
-                    foreach (['name', 'email', 'phone', 'inquiry'] as $column) {
-                        $query->orWhereRaw("{$column} like ? escape '!'", [$term]);
-                    }
-                });
-            });
-    }
 
     public function receivedAt(): CarbonInterface
     {

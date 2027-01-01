@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -18,6 +19,12 @@ class AdminList
 
     public const array STATUS = ['label' => 'Status', 'all' => 'Shown and hidden', 'options' => ['shown' => 'Shown', 'hidden' => 'Hidden']];
 
+    /** Two filters on when something happened. They are applied with inPeriod(). */
+    public const array DATES = [
+        'period' => ['label' => 'Period', 'all' => 'Any time', 'options' => ['1' => 'Today', '7' => 'Last 7 days', '30' => 'Last 30 days']],
+        'date' => ['label' => 'Date'],
+    ];
+
     public readonly string $search;
 
     /** @var array<string, string> Chosen filters, without the ones left on "all" */
@@ -26,8 +33,9 @@ class AdminList
     /**
      * @param  string  $name  Route name of the list, such as "courses", with an optional part after a dot
      * @param  array<string, array{label: string, all?: string, options?: array<string, string>}>  $filters  One without options is a date
+     * @param  bool  $isRemembered  False for other pages that only need to know what was filtered
      */
-    public function __construct(Request $request, string $name, public readonly array $filters = ['status' => self::STATUS])
+    public function __construct(Request $request, string $name, public readonly array $filters = ['status' => self::STATUS], bool $isRemembered = true)
     {
         $search = $request->query('search');
         $this->search = is_string($search) ? Str::limit(trim($search), 100, '') : '';
@@ -36,7 +44,9 @@ class AdminList
             ->filter(fn (mixed $value, string $key): bool => is_string($value) && (isset($filters[$key]['options']) ? isset($filters[$key]['options'][$value]) : self::isDate($value)))
             ->all();
 
-        $request->session()->put("admin_lists.{$name}", $request->fullUrl());
+        if ($isRemembered) {
+            $request->session()->put("admin_lists.{$name}", $request->fullUrl());
+        }
     }
 
     /**
@@ -84,6 +94,31 @@ class AdminList
                 $query->orWhereRaw("{$column} like ? escape '!'", [$term]);
             }
         }));
+    }
+
+    /**
+     * Keep the rows created in the chosen period or on the chosen date, by the calendar in Pakistan.
+     */
+    public function inPeriod(Builder $query): Builder
+    {
+        $timezone = config('app.display_timezone');
+
+        return $query
+            ->when($this->chosen['period'] ?? null, fn (Builder $query, string $days) => $query->where('created_at', '>=', Carbon::today($timezone)->subDays((int) $days - 1)->utc()))
+            ->when($this->chosen['date'] ?? null, function (Builder $query, string $date) use ($timezone): void {
+                $day = Carbon::parse($date, $timezone)->startOfDay();
+                $query->where('created_at', '>=', $day->copy()->utc())->where('created_at', '<', $day->copy()->addDay()->utc());
+            });
+    }
+
+    /**
+     * What is chosen now, for links that keep it.
+     *
+     * @return array<string, string>
+     */
+    public function query(): array
+    {
+        return array_filter([...$this->chosen, 'search' => $this->search], filled(...));
     }
 
     /**

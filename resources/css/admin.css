@@ -916,54 +916,6 @@ details > summary::-webkit-details-marker {
 }
 
 @layer components {
-  /* A number that filters the inquiries */
-  .status-card {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-    padding: 1rem;
-    border-radius: 1rem;
-    background: var(--color-surface);
-    box-shadow: var(--card-shadow);
-  }
-  .status-card:hover {
-    box-shadow: 0 0 0 1px var(--to), 0 8px 24px -8px rgb(20 26 36 / 0.2);
-  }
-  .status-card[aria-current='true'] {
-    background: linear-gradient(135deg, var(--from), var(--to));
-    color: #fff;
-  }
-  .status-card[aria-current='true'] .tone-chip {
-    background: rgb(255 255 255 / 0.2);
-  }
-  .message-link {
-    display: flex;
-    gap: 0.75rem;
-    padding: 0.75rem;
-    border-radius: 0.75rem;
-  }
-  .message-link:hover {
-    background: var(--color-canvas);
-  }
-  .message-link[aria-current='true'] {
-    background: var(--color-accent-soft);
-    box-shadow: inset 3px 0 0 var(--color-accent);
-  }
-  .message-avatar {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 999px;
-    background: var(--color-line);
-    color: var(--color-ink);
-    font-weight: 600;
-  }
-  .message-new {
-    background: var(--color-accent-fill);
-    color: #fff;
-  }
   .status-choice {
     display: grid;
     place-items: center;
